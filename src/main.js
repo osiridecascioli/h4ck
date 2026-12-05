@@ -29,12 +29,50 @@ canvas.addEventListener('mouseleave', () => {
 // --- Mouse wheel (target list scroll) ---
 canvas.addEventListener('wheel', (e) => {
   if (state.showSkillTree || state.showDayEnd || state.gameOver) return;
-  // Solo se mouse è nel pannello sinistro
   if (!state.mouse || state.mouse.x > 280) return;
   e.preventDefault();
   state.targetScroll += e.deltaY > 0 ? 40 : -40;
   state.targetScroll = Math.max(0, state.targetScroll);
 }, { passive: false });
+
+// --- Scrollbar drag ---
+let scrollDrag = null; // { startY, startScroll }
+
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (CANVAS.width / rect.width),
+    y: (e.clientY - rect.top) * (CANVAS.height / rect.height),
+  };
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  if (state.showSkillTree || state.showDayEnd || state.gameOver) return;
+  const sb = state.scrollBarThumb;
+  if (!sb) return;
+  const { x, y } = getCanvasCoords(e);
+  if (hitTest(x, y, sb)) {
+    scrollDrag = { startY: y, startScroll: state.targetScroll };
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!scrollDrag) return;
+  const { y } = getCanvasCoords(e);
+  const sb = state.scrollBarTrack;
+  if (!sb) return;
+  const dy = y - scrollDrag.startY;
+  const scrollRange = sb.maxScroll;
+  const trackRange = sb.trackH - sb.thumbH;
+  if (trackRange <= 0) return;
+  state.targetScroll = Math.max(0, Math.min(scrollRange,
+    scrollDrag.startScroll + (dy / trackRange) * scrollRange));
+});
+
+window.addEventListener('mouseup', () => {
+  scrollDrag = null;
+});
 
 /** Aggiorna il cursore in base a cosa si sta hovering. */
 function updateCursor(state) {
@@ -68,6 +106,7 @@ function updateCursor(state) {
       }
     }
     if (!pointer && hitTest(mx, my, state.buttons.endDay)) pointer = true;
+    if (!pointer && state.scrollBarThumb && hitTest(mx, my, state.scrollBarThumb)) pointer = true;
   } else if (!state.hack.feedback) {
     for (const b of state.optionBoxes) {
       if (hitTest(mx, my, b)) { pointer = true; break; }

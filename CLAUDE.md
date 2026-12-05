@@ -23,18 +23,41 @@ Documentazione:
 ├── index.html          # Entry point, canvas element
 ├── CLAUDE.md           # Questo file
 ├── docs/
-│   └── design.md       # Game design document
+│   ├── design.md       # Spec implementabile (leggi questo per sviluppare)
+│   ├── backlog.md      # Idee future, non da implementare ora
+│   └── notes.md        # Ragionamenti di design, decisioni e perché
 ├── src/
 │   ├── main.js         # Entry point JS, setup canvas, avvia game loop
-│   ├── game.js         # Game state e loop principale (update/render)
-│   ├── scenes/         # Scene del gioco (menu, gameplay, ending)
-│   ├── systems/        # Sistemi: hack, combo, day, skilltree, detection
-│   ├── ui/             # Rendering UI: bottoni, skill tree, rig, HUD
-│   └── utils/          # Utility: math, random, easing, constants
-└── assets/
-    ├── audio/          # Suoni (quando aggiunti)
-    └── sprites/        # Sprite/immagini (se necessarie, altrimenti tutto canvas-drawn)
+│   ├── game.js         # Game state init e loop principale (snello)
+│   ├── systems/
+│   │   ├── combo.js    # Calcolo moltiplicatori combo
+│   │   ├── day.js      # Logica inizio/fine giorno, progressione tutorial
+│   │   ├── detection.js # Detection: crescita, game over, proxy
+│   │   ├── input.js    # Gestione click e tastiera
+│   │   ├── pattern.js  # Generazione pattern e confronto
+│   │   ├── targets.js  # Generazione target, pool, tier
+│   │   └── upgrades.js # Definizioni e logica acquisto upgrade
+│   ├── ui/
+│   │   ├── admin-panel.js    # Pannello admin/debug
+│   │   ├── render-day-end.js # Schermata fine giorno
+│   │   ├── render-feedback.js # Flash, numeri che volano
+│   │   ├── render-hud.js     # Soldi, detection, giorno, azioni
+│   │   ├── render-pattern.js # Area hack, timer, opzioni
+│   │   ├── render-targets.js # Lista target con stati
+│   │   ├── render-utils.js   # Utility rendering condivise
+│   │   └── skill-tree.js     # UI skill tree
+│   └── utils/
+│       └── constants.js # Costanti di gioco
+├── test/               # Test unitari (node:test)
+└── tools/
+    └── simulate.py     # Simulatore build per bilanciamento
 ```
+
+## Regole per i file
+
+- **Max 150 righe per file**. Se un file supera le 150 righe, spezzalo in moduli con responsabilità chiara.
+- **Ogni nuova feature deve avere test**. Non solo fixare i test che rompono: aggiungere test per il comportamento nuovo.
+- **Lancia i test dopo ogni modifica**: `node --test 'test/*.test.js'`
 
 ## Architettura
 

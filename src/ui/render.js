@@ -131,10 +131,12 @@ function drawLeft(state, ctx, H) {
   ctx.fillText('TARGETS [1-4]', L.leftW / 2, 125);
 
   // Target cards (scrollable)
-  const cardH = 65;
-  const gap = 10;
+  const cardH = 50;
+  const gap = 6;
   const startY = 138;
   const clipBottom = 455;
+  const scrollBarW = 6;
+  const cardW = w - scrollBarW - 4; // spazio per scrollbar a destra
   const totalContentH = state.targets.length * (cardH + gap) - gap;
   const maxScroll = Math.max(0, totalContentH - (clipBottom - startY));
   state.targetScroll = Math.min(state.targetScroll, maxScroll);
@@ -155,7 +157,7 @@ function drawLeft(state, ctx, H) {
     const st = t.status || 'available';
     const selectable = (st === 'available' || st === 'skipped') && st !== 'auto-hacked';
     const canClick = !state.hack && state.actionsLeft > 0 && selectable;
-    const box = { x: x0, y, w, h: cardH };
+    const box = { x: x0, y, w: cardW, h: cardH };
     const hovered = canClick && isHovered(state, box);
 
     // Background per stato
@@ -179,79 +181,78 @@ function drawLeft(state, ctx, H) {
     }
 
     ctx.fillStyle = bgColor;
-    roundRect(ctx, x0, y, w, cardH, 4);
+    roundRect(ctx, x0, y, cardW, cardH, 4);
     ctx.fill();
     ctx.strokeStyle = borderColor;
     ctx.lineWidth = isActive ? 2 : hovered ? 1.5 : 1;
-    roundRect(ctx, x0, y, w, cardH, 4);
+    roundRect(ctx, x0, y, cardW, cardH, 4);
     ctx.stroke();
 
-    // Number key hint
+    // Number key hint + Name (stessa riga)
     ctx.fillStyle = isActive ? COLORS.cyan : selectable ? COLORS.gray : COLORS.grayDark;
-    ctx.font = FONT.bold(12);
+    ctx.font = FONT.bold(11);
     ctx.textAlign = 'left';
-    ctx.fillText(`${i + 1}`, x0 + 10, y + 22);
+    ctx.fillText(`${i + 1}`, x0 + 8, y + 16);
 
-    // Name
     const nameColor = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
       : st === 'failed' ? COLORS.magenta
       : st === 'skipped' ? COLORS.gray
       : (canClick || isActive) ? COLORS.white : COLORS.gray;
     ctx.fillStyle = nameColor;
-    ctx.font = FONT.bold(13);
-    ctx.fillText(t.name, x0 + 28, y + 22);
+    ctx.font = FONT.bold(12);
+    ctx.fillText(t.name, x0 + 24, y + 16);
 
-    // Variant + tier + cost
+    // Variant + tier + cost + status (seconda riga)
     const varLabel = t.variant ? t.variant.label : 'MAIL';
     const tier = t.variant ? t.variant.tier : 1;
-    ctx.fillStyle = COLORS.grayLight;
-    ctx.font = FONT.size(10);
     const actCost = t.variant ? (t.variant.actionCost || 1) : 1;
-    ctx.fillText(`T${tier} ${varLabel} • ${actCost} ACT`, x0 + 28, y + 42);
+    ctx.fillStyle = COLORS.grayLight;
+    ctx.font = FONT.size(9);
+    let line2 = `T${tier} ${varLabel} • ${actCost} ACT`;
+    if (st === 'auto-hacked') line2 += `  ⚡AUTO +$${t.autoReward || 0}`;
+    else if (st === 'hacked') line2 += '  DONE';
+    else if (st === 'failed') line2 += '  DETECTED';
+    else if (st === 'skipped') line2 += '  SKIPPED';
+    ctx.fillText(line2, x0 + 24, y + 32);
 
-    // Status badge
-    if (st === 'auto-hacked') {
+    // Status color for second line badge
+    if (st === 'auto-hacked' || st === 'hacked') {
       ctx.fillStyle = COLORS.greenDim;
-      ctx.font = FONT.bold(10);
-      ctx.fillText('⚡ AUTO +$' + (t.autoReward || 0), x0 + 28, y + 56);
-    } else if (st === 'hacked') {
-      ctx.fillStyle = COLORS.greenDim;
-      ctx.font = FONT.bold(10);
-      ctx.fillText('DONE', x0 + 28, y + 56);
     } else if (st === 'failed') {
       ctx.fillStyle = COLORS.magenta;
-      ctx.font = FONT.bold(10);
-      ctx.fillText('DETECTED', x0 + 28, y + 56);
-    } else if (st === 'skipped') {
-      ctx.fillStyle = COLORS.gray;
-      ctx.font = FONT.size(10);
-      ctx.fillText('SKIPPED', x0 + 28, y + 56);
     }
 
     // Reward
     ctx.fillStyle = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
       : st === 'failed' ? COLORS.grayDark
       : COLORS.green;
-    ctx.font = FONT.bold(16);
+    ctx.font = FONT.bold(14);
     ctx.textAlign = 'right';
-    ctx.fillText(`$${t.reward}`, x0 + w - 10, y + 33);
+    ctx.fillText(`$${t.reward}`, x0 + cardW - 8, y + 26);
 
     // Solo registra hitbox se visibile nell'area clip
     if (y + cardH > startY && y < clipBottom) {
-      state.targetBoxes.push({ x: x0, y, w, h: cardH, index: i });
+      state.targetBoxes.push({ x: x0, y, w: cardW, h: cardH, index: i });
     }
   }
 
-  // Scroll indicator
+  ctx.restore();
+
+  // Scroll indicator (fuori dal clip, a destra delle card)
+  state.scrollBarThumb = null;
+  state.scrollBarTrack = null;
   if (maxScroll > 0) {
+    const trackX = x0 + cardW + 3;
     const trackH = clipBottom - startY;
     const thumbH = Math.max(20, trackH * (trackH / totalContentH));
     const thumbY = startY + (scroll / maxScroll) * (trackH - thumbH);
-    ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    ctx.fillRect(x0 + w - 3, thumbY, 3, thumbH);
+    const thumbHovered = isHovered(state, { x: trackX, y: thumbY, w: scrollBarW, h: thumbH });
+    ctx.fillStyle = thumbHovered ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.15)';
+    roundRect(ctx, trackX, thumbY, scrollBarW, thumbH, 3);
+    ctx.fill();
+    state.scrollBarThumb = { x: trackX, y: thumbY, w: scrollBarW, h: thumbH };
+    state.scrollBarTrack = { trackH, thumbH, maxScroll };
   }
-
-  ctx.restore();
 
   // Rig status
   drawRig(state, ctx, x0, w);
