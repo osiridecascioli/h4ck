@@ -1,0 +1,103 @@
+/**
+ * Day progression: next day, auto-hack, day end, game over check.
+ */
+import { generateTargets } from './targets.js';
+import {
+  getDetectionMax,
+  getDailyDetectionDelta,
+  getAutoHackInfo,
+  getTargetPoolSize,
+} from './upgrades.js';
+import { TIMING } from '../utils/constants.js';
+
+/** Aggiunge un testo volante. */
+function addFlyingText(state, text, color, offsetY) {
+  state.effects.push({
+    text,
+    color,
+    x: 610,
+    y: 150 + (offsetY || 0),
+    vy: -1.5,
+    alpha: 1.0,
+    time: TIMING.flyDuration,
+  });
+}
+
+/** Controlla se azioni esaurite → mostra day end. */
+export function checkDayEnd(state) {
+  if (state.actionsLeft <= 0) {
+    state.showDayEnd = true;
+  }
+}
+
+/**
+ * Controlla se detection ha raggiunto il max → game over.
+ * @returns {boolean}
+ */
+export function checkGameOver(state) {
+  const max = getDetectionMax(state.upgrades);
+  if (state.detection >= max) {
+    state.gameOver = true;
+    return true;
+  }
+  return false;
+}
+
+/** Avanza al giorno successivo. */
+export function nextDay(state) {
+  // Detection giornaliera
+  const delta = getDailyDetectionDelta(state.upgrades);
+  state.detection = Math.max(0, state.detection + delta);
+
+  // Check game over da detection giornaliera
+  if (checkGameOver(state)) return;
+
+  state.day += 1;
+  state.actionsLeft = state.actionsPerDay;
+  state.combo = 0;
+  const poolSize = getTargetPoolSize(state.upgrades);
+  state.targets = generateTargets(state.day, poolSize);
+
+  // Auto-hack da Scripts
+  runAutoHacks(state);
+  state.showDayEnd = false;
+  state.showSkillTree = false;
+  state.hack = null;
+  state.targetScroll = 0;
+}
+
+/**
+ * Esegue auto-hack da Scripts a inizio giorno.
+ * Segna target tier 1 nel pool come 'auto-hacked' e aggiunge il reward.
+ */
+function runAutoHacks(state) {
+  const { count, rewardPct } = getAutoHackInfo(state.upgrades);
+  if (count <= 0) return;
+
+  let done = 0;
+  for (const t of state.targets) {
+    if (done >= count) break;
+    if (t.status !== 'available') continue;
+    if (t.variant.tier !== 1) continue;
+    const reward = Math.round(t.reward * rewardPct);
+    state.money += reward;
+    t.status = 'auto-hacked';
+    t.autoReward = reward;
+    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + done * 30);
+    done++;
+  }
+}
+
+/** Termina il giorno anticipatamente. */
+export function endDayEarly(state) {
+  if (state.hack) return;
+  state.showDayEnd = true;
+}
+
+/** Toggle skill tree. */
+export function toggleSkillTree(state) {
+  if (state.hack) return;
+  if (state.showDayEnd) return;
+  if (state.gameOver) return;
+  state.showSkillTree = !state.showSkillTree;
+}
