@@ -78,11 +78,13 @@ canvas.addEventListener('click', (e) => {
   if (state.gameOver) return;
   if (handleAdminClick(state, mx, my)) return;
 
-  // Skill tree click
+  // Skill tree click — buy upgrade or close on empty area
   if (state.showSkillTree) {
     for (const b of state.skillTreeBoxes) {
       if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
     }
+    // Click fuori dai nodi → chiudi
+    state.showSkillTree = false;
     return;
   }
 

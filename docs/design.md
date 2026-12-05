@@ -251,6 +251,12 @@ Più target disponibili ogni giorno.
 | Scanner v2 | 6° target nel pool | $7,000 |
 | Scanner v3 | 7° target nel pool | $16,000 |
 
+### Regole acquisto upgrade
+
+- **Si possono saltare livelli intermedi**: il giocatore paga solo il costo del livello che compra, non i livelli saltati. Il malus è naturale: ha giocato senza i bonus intermedi.
+- **Non è possibile comprare tutto in una run**: il bilanciamento economico deve garantire che i soldi totali guadagnabili siano inferiori al costo totale di tutti gli upgrade (~60-70% acquistabile). Il giocatore deve scegliere la sua "build".
+- Questo crea rigiocabilità naturale: build diverse = run diverse (heavy CPU vs heavy Scripts vs combo RAM+Overclock).
+
 ### Sblocco categorie upgrade per giorno
 
 Non tutte le categorie sono visibili da subito. Si sbloccano organicamente:
