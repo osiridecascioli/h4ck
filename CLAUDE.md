@@ -110,10 +110,11 @@ function getComboMultiplier(comboCount) {
 ## Costanti di design (da `/docs/design.md`)
 
 - Durata partita: 10-20 minuti, ~13 giorni di gioco
-- 3 rami skill tree: CPU, RAM, SCRIPTS (4-5 nodi ciascuno)
-- 4 tier di target con difficoltà crescente
-- Combo multiplier: x1.0 → x3.0
-- Detection max: 3 (upgradabile a 4)
+- 7 categorie upgrade: CPU (tempo), RAM (azioni), Scripts (automazione), VPN (detection max), Proxy (riduzione detection), Exploit Kit (vantaggio pattern), Overclock (combo)
+- 1 nome = 1 funzione, ogni upgrade fa una sola cosa
+- Tier 1 con 3 varianti (mail/web/dns), tier 2+ da definire
+- Combo multiplier: x1.0 → x3.0 (x4.0 con Overclock v2)
+- Detection max: 5 (base), aumentabile con VPN. NON si resetta, +1/giorno. Sperimentale.
 - Regola d'oro bilanciamento: il prossimo upgrade costa ~1-2 giorni di guadagno
 
 ## Comandi utili

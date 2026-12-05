@@ -90,18 +90,26 @@ Ogni target ha un **livello di detection** che parte da 0.
 | Corretto | Consumata | Sì + combo bonus | +1 | Invariata |
 | Skip | Consumata | $0 | Reset | Invariata |
 | Sbagliato | Consumata | $0 | Reset | +1 |
-| Detection al massimo (3) | -- | Hack fallito | Reset | -- |
+| Detection al massimo | -- | Hack fallito | Reset | -- |
 
 **Tre scelte tattiche:**
 - Sicuro della risposta → rispondi, prendi reward e combo
 - Insicuro → skippa, perdi azione e combo ma salvi la detection
 - Rischi → se sbagli perdi tutto + detection sale
 
+**Detection persistente:**
+- Detection max: **5** (base, aumentabile con VPN)
+- Detection **NON si resetta** tra i giorni
+- A fine giorno: detection +1 automatico (la polizia ti cerca)
+- Hack sbagliato: detection +1 come prima
+- Proxy v1 ferma la crescita giornaliera, Proxy v2 la inverte (-1/giorno)
+- **Game over** se detection raggiunge il max senza modo di ridurla
+
+> **Nota**: la detection crescente è sperimentale. Se i playtest mostrano che mette troppa pressione e toglie il piacere, rimuoverla e ribilanciare VPN/Proxy.
+
 **Nota futura:** a tier alti lo skip non sarà disponibile (sistemi di sicurezza avanzati non ti lasciano disconnettere).
 
 Il rischio non è nel timer ma nella **scelta del target**: target difficili hanno pattern più complessi (4+ simboli, opzioni molto simili) → più chance di sbagliare → più chance di detection.
-
-Upgrade del ramo CPU riducono la velocità con cui sale la detection o rendono i pattern più leggibili.
 
 ---
 
@@ -147,43 +155,82 @@ Strategia: il ramo RAM potenzia i combo (moltiplicatori più alti, bonus azione 
 
 ## 7. Skill Tree
 
-Tre rami, ognuno con 4-5 nodi. Costi a scalare ma il guadagno per giorno scala insieme → **il giocatore compra ~1 upgrade per giorno di gioco** per tutta la partita.
+Ogni upgrade ha 1 nome = 1 funzione. Costi a scalare, regola d'oro: ~1 upgrade per giorno di gioco.
 
-### Ramo CPU — Potenza
+### CPU — Tempo memorizzazione
 
-Rende l'hacking più facile e meno rischioso.
+Più tempo per guardare il pattern. Include bottone "skip timer" per non aspettare se non serve.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
-| CPU v2 | Pattern: 1 opzione sbagliata evidenziata | $1,500 |
-| CPU v3 | Detection max +1 (da 3 a 4) | $4,000 |
-| CPU v4 | Pattern: opzioni ridotte di 1 | $8,000 |
-| CPU v5 | Sblocca Sequence Memory (nuovo tipo minigame) | $18,000 |
+| CPU v2 | +1.5s tempo memorizzazione | $1,500 |
+| CPU v3 | +1.5s tempo memorizzazione | $4,000 |
+| CPU v4 | +2s tempo memorizzazione | $8,000 |
 
-### Ramo RAM — Parallelo & Combo
+### RAM — Azioni per giorno
 
-Più azioni, combo più potenti.
+Più azioni = più hack = più soldi.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
 | RAM v2 | +1 azione/giorno | $2,000 |
-| RAM v3 | Combo moltiplicatori +0.5 per tier | $4,500 |
-| RAM v4 | +2 azioni/giorno | $9,000 |
-| RAM v5 | Combo 5+ = x4.0 invece di x3.0 | $20,000 |
+| RAM v3 | +1 azione/giorno | $5,000 |
+| RAM v4 | +2 azioni/giorno | $12,000 |
 
-### Ramo SCRIPTS — Automazione
+### Scripts — Automazione
 
-Hack passivi e income automatico.
+Hack passivi a inizio giorno, senza spendere azioni.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
-| Script v1 | Auto-hack 1 target tier 1/giorno (no azione) | $2,500 |
-| Script v2 | Auto-hack guadagna il 100% (invece del 50%) | $5,000 |
-| Bot v1 | Auto-hack 2 target tier 1/giorno | $10,000 |
-| Botnet | Auto-hack 1 target tier 2/giorno | $22,000 |
+| Script v1 | Auto-hack 1 target tier 1/giorno (reward 50%) | $2,500 |
+| Script v2 | Auto-hack al 100% del reward | $6,000 |
+| Script v3 | Auto-hack 2 target/giorno | $14,000 |
+
+### VPN — Detection max
+
+Alza il tetto massimo di detection. Critico perché la detection sale di +1/giorno e non resetta.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| VPN v1 | Detection max +2 (da 5 a 7) | $3,000 |
+| VPN v2 | Detection max +3 (da 7 a 10) | $8,000 |
+| VPN v3 | Detection max +5 (da 10 a 15) | $18,000 |
+
+### Proxy — Riduzione detection
+
+Costoso. Ferma o inverte la crescita giornaliera della detection.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| Proxy v1 | Detection NON sale a fine giorno | $5,000 |
+| Proxy v2 | Detection -1 a fine giorno | $15,000 |
+
+> **Nota**: non sicuri al 100% che la detection crescente sia divertente. Se mette troppa pressione e toglie il piacere, rimuovere la crescita giornaliera e ribilanciare VPN/Proxy. Da valutare con playtest.
+
+### Exploit Kit — Vantaggio nel pattern
+
+Rivela informazioni durante l'hack.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| Exploit v1 | 1 opzione sbagliata evidenziata | $3,500 |
+| Exploit v2 | Opzioni ridotte di 1 | $10,000 |
+
+### Overclock — Combo
+
+Combo più potenti.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| Overclock v1 | Combo moltiplicatori +0.5 per tier | $4,000 |
+| Overclock v2 | Combo 5+ = x4.0 invece di x3.0 | $12,000 |
 
 > **Nota bilanciamento**: i costi sono indicativi. Il bilanciamento reale verrà fatto con playtest.
 > Regola d'oro: a qualsiasi punto della partita, il prossimo upgrade dovrebbe costare circa 1-2 giorni di guadagno.
+
+### Futuro: detection scaling
+La detection giornaliera (+1/giorno) potrebbe accelerare nei giorni avanzati (+2/giorno dal giorno 8?). Da valutare.
 
 ---
 
@@ -320,6 +367,7 @@ Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "casca
 ### Idee future (backlog UX)
 - **Azioni: quadratini → numero arabo**: quando le azioni per giorno superano N (da calibrare, probabilmente 6-8), i quadratini diventano illeggibili. Passare a numero arabo (es. "7/10") oltre quella soglia.
 - **Speed bonus**: rispondi prima che il timer scada per un moltiplicatore extra sul reward. Più tempo resta, più guadagni. Crea tensione: aspetto per essere sicuro (safe) o rispondo subito per il bonus (rischio)?
+- **Bilanciamento difficoltà varianti**: 5 simboli (dns) percepiti come molto più difficili di 4. Potrebbe servire compensare con più tempo, meno opzioni, o reward più alto. Da calibrare con playtest.
 
 ### Idee future (backlog visivo)
 - **Grafico live hack/soldi**: un grafico che si muove in tempo reale mostrando l'andamento dei guadagni e degli hack completati. Dà movimento allo schermo e senso di progressione.
