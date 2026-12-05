@@ -26,6 +26,16 @@ canvas.addEventListener('mouseleave', () => {
   canvas.style.cursor = 'default';
 });
 
+// --- Mouse wheel (target list scroll) ---
+canvas.addEventListener('wheel', (e) => {
+  if (state.showSkillTree || state.showDayEnd || state.gameOver) return;
+  // Solo se mouse è nel pannello sinistro
+  if (!state.mouse || state.mouse.x > 280) return;
+  e.preventDefault();
+  state.targetScroll += e.deltaY > 0 ? 40 : -40;
+  state.targetScroll = Math.max(0, state.targetScroll);
+}, { passive: false });
+
 /** Aggiorna il cursore in base a cosa si sta hovering. */
 function updateCursor(state) {
   const mx = state.mouse.x;
@@ -39,8 +49,7 @@ function updateCursor(state) {
       if (hitTest(mx, my, b)) {
         const def = UPGRADE_DEFS.find((u) => u.id === b.id);
         if (def && !state.upgrades.has(def.id) && state.money >= def.cost) {
-          const reqMet = !def.requires || state.upgrades.has(def.requires);
-          if (reqMet) pointer = true;
+          pointer = true;
         }
         break;
       }

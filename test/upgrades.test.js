@@ -25,12 +25,13 @@ describe('UPGRADE_DEFS', () => {
 });
 
 describe('getAvailableUpgrades', () => {
-  it('restituisce tutti gli upgrade senza requisiti se nessuno posseduto', () => {
+  it('restituisce tutti gli upgrade se nessuno posseduto', () => {
     const available = getAvailableUpgrades(new Set());
-    // cpu_v3 richiede cpu_v2, quindi non dovrebbe apparire
-    assert.ok(!available.some((u) => u.id === 'cpu_v3'));
+    // Senza requires, tutti gli upgrade sono disponibili
     assert.ok(available.some((u) => u.id === 'cpu_v2'));
+    assert.ok(available.some((u) => u.id === 'cpu_v3'));
     assert.ok(available.some((u) => u.id === 'ram_v2'));
+    assert.strictEqual(available.length, UPGRADE_DEFS.length);
   });
 
   it('esclude gli upgrade già posseduti', () => {
@@ -103,17 +104,19 @@ describe('buyUpgrade', () => {
     assert.equal(result, false);
   });
 
-  it('non compra cpu_v3 senza cpu_v2', () => {
-    const result = buyUpgrade(state, 'cpu_v3');
-    assert.equal(result, false);
-    assert.ok(!state.upgrades.has('cpu_v3'));
-  });
-
-  it('compra cpu_v3 dopo cpu_v2', () => {
-    buyUpgrade(state, 'cpu_v2');
+  it('compra cpu_v3 direttamente senza cpu_v2', () => {
     const result = buyUpgrade(state, 'cpu_v3');
     assert.equal(result, true);
     assert.ok(state.upgrades.has('cpu_v3'));
+    assert.ok(!state.upgrades.has('cpu_v2'));
+  });
+
+  it('compra cpu_v3 e cpu_v2 indipendentemente', () => {
+    buyUpgrade(state, 'cpu_v3');
+    const result = buyUpgrade(state, 'cpu_v2');
+    assert.equal(result, true);
+    assert.ok(state.upgrades.has('cpu_v3'));
+    assert.ok(state.upgrades.has('cpu_v2'));
   });
 
   it('RAM v2 incrementa actionsPerDay e actionsLeft', () => {

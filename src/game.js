@@ -46,6 +46,9 @@ export function createState() {
     shakeTime: 0,
     flash: null, // { color, time }
 
+    // Target list scroll offset (pixels)
+    targetScroll: 0,
+
     // Day end overlay
     showDayEnd: false,
 
@@ -260,6 +263,7 @@ export function nextDay(state) {
   state.showDayEnd = false;
   state.showSkillTree = false;
   state.hack = null;
+  state.targetScroll = 0;
 }
 
 /**

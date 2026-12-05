@@ -7,40 +7,40 @@
 export const UPGRADE_DEFS = [
   // CPU — Tempo memorizzazione
   { id: 'cpu_v2', category: 'cpu', name: 'CPU v2', desc: 'Memorize +1.5s', cost: 1500 },
-  { id: 'cpu_v3', category: 'cpu', name: 'CPU v3', desc: 'Memorize +1.5s', cost: 4000, requires: 'cpu_v2' },
-  { id: 'cpu_v4', category: 'cpu', name: 'CPU v4', desc: 'Memorize +2s', cost: 8000, requires: 'cpu_v3' },
+  { id: 'cpu_v3', category: 'cpu', name: 'CPU v3', desc: 'Memorize +1.5s', cost: 4000 },
+  { id: 'cpu_v4', category: 'cpu', name: 'CPU v4', desc: 'Memorize +2s', cost: 8000 },
 
   // RAM — Azioni per giorno
   { id: 'ram_v2', category: 'ram', name: 'RAM v2', desc: '+1 action/day', cost: 2000 },
-  { id: 'ram_v3', category: 'ram', name: 'RAM v3', desc: '+1 action/day', cost: 5000, requires: 'ram_v2' },
-  { id: 'ram_v4', category: 'ram', name: 'RAM v4', desc: '+2 actions/day', cost: 12000, requires: 'ram_v3' },
+  { id: 'ram_v3', category: 'ram', name: 'RAM v3', desc: '+1 action/day', cost: 5000 },
+  { id: 'ram_v4', category: 'ram', name: 'RAM v4', desc: '+2 actions/day', cost: 12000 },
 
   // Scripts — Automazione
   { id: 'script_v1', category: 'scripts', name: 'Script v1', desc: 'Auto-hack 1 T1/day (50%)', cost: 2500 },
-  { id: 'script_v2', category: 'scripts', name: 'Script v2', desc: 'Auto-hack at 100%', cost: 6000, requires: 'script_v1' },
-  { id: 'script_v3', category: 'scripts', name: 'Script v3', desc: 'Auto-hack 2 targets/day', cost: 14000, requires: 'script_v2' },
+  { id: 'script_v2', category: 'scripts', name: 'Script v2', desc: 'Auto-hack at 100%', cost: 6000 },
+  { id: 'script_v3', category: 'scripts', name: 'Script v3', desc: 'Auto-hack 2 targets/day', cost: 14000 },
 
   // VPN — Detection max
   { id: 'vpn_v1', category: 'vpn', name: 'VPN v1', desc: 'Detection max +2', cost: 3000 },
-  { id: 'vpn_v2', category: 'vpn', name: 'VPN v2', desc: 'Detection max +3', cost: 8000, requires: 'vpn_v1' },
-  { id: 'vpn_v3', category: 'vpn', name: 'VPN v3', desc: 'Detection max +5', cost: 18000, requires: 'vpn_v2' },
+  { id: 'vpn_v2', category: 'vpn', name: 'VPN v2', desc: 'Detection max +3', cost: 8000 },
+  { id: 'vpn_v3', category: 'vpn', name: 'VPN v3', desc: 'Detection max +5', cost: 18000 },
 
   // Proxy — Riduzione detection
   { id: 'proxy_v1', category: 'proxy', name: 'Proxy v1', desc: 'No daily detection +1', cost: 5000 },
-  { id: 'proxy_v2', category: 'proxy', name: 'Proxy v2', desc: 'Detection -1/day', cost: 15000, requires: 'proxy_v1' },
+  { id: 'proxy_v2', category: 'proxy', name: 'Proxy v2', desc: 'Detection -1/day', cost: 15000 },
 
   // Exploit Kit — Vantaggio pattern
   { id: 'exploit_v1', category: 'exploit', name: 'Exploit v1', desc: '1 wrong option marked', cost: 3500 },
-  { id: 'exploit_v2', category: 'exploit', name: 'Exploit v2', desc: 'Options reduced by 1', cost: 10000, requires: 'exploit_v1' },
+  { id: 'exploit_v2', category: 'exploit', name: 'Exploit v2', desc: 'Options reduced by 1', cost: 10000 },
 
   // Overclock — Combo
   { id: 'overclock_v1', category: 'overclock', name: 'Overclock v1', desc: 'Combo +0.5 per tier', cost: 4000 },
-  { id: 'overclock_v2', category: 'overclock', name: 'Overclock v2', desc: 'Combo 5+ = x4.0', cost: 12000, requires: 'overclock_v1' },
+  { id: 'overclock_v2', category: 'overclock', name: 'Overclock v2', desc: 'Combo 5+ = x4.0', cost: 12000 },
 
   // Scanner — Target nel pool
   { id: 'scanner_v1', category: 'scanner', name: 'Scanner v1', desc: '5th target in pool', cost: 2500 },
-  { id: 'scanner_v2', category: 'scanner', name: 'Scanner v2', desc: '6th target in pool', cost: 7000, requires: 'scanner_v1' },
-  { id: 'scanner_v3', category: 'scanner', name: 'Scanner v3', desc: '7th target in pool', cost: 16000, requires: 'scanner_v2' },
+  { id: 'scanner_v2', category: 'scanner', name: 'Scanner v2', desc: '6th target in pool', cost: 7000 },
+  { id: 'scanner_v3', category: 'scanner', name: 'Scanner v3', desc: '7th target in pool', cost: 16000 },
 ];
 
 /** Categorie per la skill tree UI. */
@@ -61,11 +61,7 @@ export const UPGRADE_CATEGORIES = [
  * @returns {object[]}
  */
 export function getAvailableUpgrades(owned) {
-  return UPGRADE_DEFS.filter((u) => {
-    if (owned.has(u.id)) return false;
-    if (u.requires && !owned.has(u.requires)) return false;
-    return true;
-  });
+  return UPGRADE_DEFS.filter((u) => !owned.has(u.id));
 }
 
 /**
@@ -121,7 +117,8 @@ export function getDailyDetectionDelta(owned) {
  * @returns {{ count: number, rewardPct: number }}
  */
 export function getAutoHackInfo(owned) {
-  if (!owned.has('script_v1')) return { count: 0, rewardPct: 0 };
+  const hasAny = owned.has('script_v1') || owned.has('script_v2') || owned.has('script_v3');
+  if (!hasAny) return { count: 0, rewardPct: 0 };
   const count = owned.has('script_v3') ? 2 : 1;
   const rewardPct = owned.has('script_v2') ? 1.0 : 0.5;
   return { count, rewardPct };
@@ -196,7 +193,6 @@ export function buyUpgrade(state, upgradeId) {
   const def = UPGRADE_DEFS.find((u) => u.id === upgradeId);
   if (!def) return false;
   if (state.upgrades.has(def.id)) return false;
-  if (def.requires && !state.upgrades.has(def.requires)) return false;
   if (state.money < def.cost) return false;
 
   state.money -= def.cost;

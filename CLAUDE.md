@@ -3,7 +3,10 @@
 ## Cosa è questo progetto
 
 Incremental game 2D browser-based a tema hacker. Canvas + vanilla JS, zero dipendenze.
-Design doc completo in `/docs/design.md`.
+Documentazione:
+- `/docs/design.md` - Spec implementabile. **Leggi questo per sviluppare.**
+- `/docs/backlog.md` - Idee future, non da implementare ora.
+- `/docs/notes.md` - Ragionamenti di design, decisioni prese e perché.
 
 ## Stack
 

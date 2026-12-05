@@ -1,6 +1,6 @@
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { UPGRADE_DEFS } from '../systems/upgrades.js';
+import { UPGRADE_DEFS, getDailyDetectionDelta, getDetectionMax, getTargetPoolSize } from '../systems/upgrades.js';
 import { generateTargets } from '../systems/targets.js';
 
 const BAR_H = 28;
@@ -34,17 +34,27 @@ export function handleAdminKey(state, key) {
   return false;
 }
 
+/** Avanza N giorni con detection, senza game over. */
+function adminAdvanceDays(s, n) {
+  for (let i = 0; i < n; i++) {
+    const delta = getDailyDetectionDelta(s.upgrades);
+    s.detection = Math.max(0, s.detection + delta);
+  }
+  s.day += n;
+  s.actionsLeft = s.actionsPerDay;
+  s.combo = 0;
+  const poolSize = getTargetPoolSize(s.upgrades);
+  s.targets = generateTargets(s.day, poolSize);
+  s.showDayEnd = false;
+  s.showSkillTree = false;
+  s.hack = null;
+}
+
 const ACTIONS = [
   { label: '+$5k', action: (s) => { s.money += 5000; } },
   { label: '+$50k', action: (s) => { s.money += 50000; } },
-  { label: 'Day+1', action: (s) => {
-    s.day += 1; s.actionsLeft = s.actionsPerDay; s.combo = 0;
-    s.targets = generateTargets(); s.showDayEnd = false; s.hack = null;
-  }},
-  { label: 'Day+5', action: (s) => {
-    s.day += 5; s.actionsLeft = s.actionsPerDay; s.combo = 0;
-    s.targets = generateTargets(); s.showDayEnd = false; s.hack = null;
-  }},
+  { label: 'Day+1', action: (s) => adminAdvanceDays(s, 1) },
+  { label: 'Day+5', action: (s) => adminAdvanceDays(s, 5) },
   { label: 'All Upgr', action: (s) => {
     for (const u of UPGRADE_DEFS) s.upgrades.add(u.id);
     // RAM totale: +1 +1 +2 = 4 extra
@@ -55,7 +65,7 @@ const ACTIONS = [
   { label: 'Reset', action: (s) => {
     s.money = 0; s.day = 1; s.actionsLeft = 3; s.actionsPerDay = 3;
     s.combo = 0; s.detection = 0; s.upgrades.clear();
-    s.targets = generateTargets(); s.showDayEnd = false;
+    s.targets = generateTargets(1, 4); s.showDayEnd = false;
     s.showSkillTree = false; s.gameOver = false;
     s.hack = null; s.effects = [];
   }},

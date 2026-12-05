@@ -130,15 +130,27 @@ function drawLeft(state, ctx, H) {
   ctx.textAlign = 'center';
   ctx.fillText('TARGETS [1-4]', L.leftW / 2, 125);
 
-  // Target cards
+  // Target cards (scrollable)
   const cardH = 65;
   const gap = 10;
   const startY = 138;
+  const clipBottom = 455;
+  const totalContentH = state.targets.length * (cardH + gap) - gap;
+  const maxScroll = Math.max(0, totalContentH - (clipBottom - startY));
+  state.targetScroll = Math.min(state.targetScroll, maxScroll);
+  const scroll = state.targetScroll;
+
+  // Clip region per le card
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0 - 2, startY - 2, w + 4, clipBottom - startY + 4);
+  ctx.clip();
+
   state.targetBoxes = [];
 
   for (let i = 0; i < state.targets.length; i++) {
     const t = state.targets[i];
-    const y = startY + i * (cardH + gap);
+    const y = startY + i * (cardH + gap) - scroll;
     const isActive = state.hack && state.hack.targetIndex === i;
     const st = t.status || 'available';
     const selectable = (st === 'available' || st === 'skipped') && st !== 'auto-hacked';
@@ -224,8 +236,22 @@ function drawLeft(state, ctx, H) {
     ctx.textAlign = 'right';
     ctx.fillText(`$${t.reward}`, x0 + w - 10, y + 33);
 
-    state.targetBoxes.push({ x: x0, y, w, h: cardH, index: i });
+    // Solo registra hitbox se visibile nell'area clip
+    if (y + cardH > startY && y < clipBottom) {
+      state.targetBoxes.push({ x: x0, y, w, h: cardH, index: i });
+    }
   }
+
+  // Scroll indicator
+  if (maxScroll > 0) {
+    const trackH = clipBottom - startY;
+    const thumbH = Math.max(20, trackH * (trackH / totalContentH));
+    const thumbY = startY + (scroll / maxScroll) * (trackH - thumbH);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillRect(x0 + w - 3, thumbY, 3, thumbH);
+  }
+
+  ctx.restore();
 
   // Rig status
   drawRig(state, ctx, x0, w);

@@ -84,9 +84,7 @@ export function renderSkillTree(state, ctx) {
       const nw = colW - 4;
 
       const owned = state.upgrades.has(u.id);
-      const reqMet = !u.requires || state.upgrades.has(u.requires);
-      const canBuy = !owned && reqMet && state.money >= u.cost;
-      const locked = !owned && !reqMet;
+      const canBuy = !owned && state.money >= u.cost;
 
       const box = { x: nx, y: ny, w: nw, h: nodeH, id: u.id };
       const hovered = canBuy && isHovered(state, box);
@@ -107,10 +105,8 @@ export function renderSkillTree(state, ctx) {
         ctx.strokeStyle = COLORS.greenDim;
       } else if (hovered) {
         ctx.strokeStyle = COLORS.cyan;
-      } else if (locked) {
-        ctx.strokeStyle = COLORS.grayDark;
       } else {
-        ctx.strokeStyle = COLORS.gray;
+        ctx.strokeStyle = canBuy ? COLORS.gray : COLORS.grayDark;
       }
       ctx.lineWidth = owned ? 1.5 : 1;
       roundRect(ctx, nx, ny, nw, nodeH, 3);
@@ -119,7 +115,6 @@ export function renderSkillTree(state, ctx) {
       // Name
       ctx.fillStyle = owned ? COLORS.greenDim
         : canBuy ? COLORS.white
-        : locked ? COLORS.grayDark
         : COLORS.gray;
       ctx.font = FONT.bold(11);
       ctx.textAlign = 'left';
@@ -137,11 +132,6 @@ export function renderSkillTree(state, ctx) {
         ctx.font = FONT.bold(11);
         ctx.textAlign = 'right';
         ctx.fillText('OWNED', nx + nw - 6, ny + 46);
-      } else if (locked) {
-        ctx.fillStyle = COLORS.grayDark;
-        ctx.font = FONT.size(10);
-        ctx.textAlign = 'right';
-        ctx.fillText('LOCKED', nx + nw - 6, ny + 46);
       } else {
         ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
         ctx.font = FONT.bold(12);
