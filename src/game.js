@@ -51,14 +51,15 @@ export function startHack(state, targetIndex) {
   const target = state.targets[targetIndex];
   if (!target) return;
 
+  const v = target.variant;
   state.hack = {
     targetIndex,
     target,
-    round: generateRound(),
+    round: generateRound(v),
     detection: 0,
     feedback: null,
-    phase: 'memorize',  // 'memorize' | 'choose'
-    memorizeTimer: getMemorizeTime(state),
+    phase: 'memorize',
+    memorizeTimer: getMemorizeTime(state, v),
   };
 }
 
@@ -121,16 +122,18 @@ export function finishFeedback(state) {
       checkDayEnd(state);
     } else {
       // Nuovo pattern, continua — torna in memorize
-      h.round = generateRound();
+      const v = h.target.variant;
+      h.round = generateRound(v);
       h.phase = 'memorize';
-      h.memorizeTimer = getMemorizeTime(state);
+      h.memorizeTimer = getMemorizeTime(state, v);
     }
   }
 }
 
-/** Tempo memorize corrente in ms (base + bonus CPU). */
-export function getMemorizeTime(state) {
-  return BASE_MEMORIZE_MS + getMemorizeBonusMs(state.upgrades);
+/** Tempo memorize corrente in ms (variante base + bonus CPU). */
+export function getMemorizeTime(state, variant) {
+  const base = (variant && variant.memorizeMs) || BASE_MEMORIZE_MS;
+  return base + getMemorizeBonusMs(state.upgrades);
 }
 
 function checkDayEnd(state) {

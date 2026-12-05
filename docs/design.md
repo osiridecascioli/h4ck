@@ -193,11 +193,13 @@ Hack passivi e income automatico.
 
 Varianti con difficoltà percepita simile ma challenge diverso:
 
-| Variante | Servizio | Simboli | Opzioni | Tempo memo | Note |
-|----------|----------|---------|---------|------------|------|
-| A | Mail (dovecot, postfix) | 4 | 3 | 3s | Base, opzioni distinte |
-| B | Web (nginx, apache) | 4 | 3 | 3s | Opzioni molto simili (1 simbolo diverso) |
-| C | DNS (bind, dnsmasq) | 5 | 3 | 2.5s | Più simboli, meno tempo |
+| Variante | Nome visibile | Simboli | Opzioni | Tempo memo | Note |
+|----------|---------------|---------|---------|------------|------|
+| A | mail_server | 4 | 3 | 3s | Base, opzioni distinte |
+| B | web_server | 4 | 3 | 3s | Opzioni molto simili (1 simbolo diverso) |
+| C | dns_server | 5 | 3 | 2.5s | Più simboli, meno tempo |
+
+Naming: per il prototipo usiamo nomi generici espliciti ("mail_server_04", "web_server_12"). I nomi realistici dei servizi (dovecot, postfix, nginx, apache, bind, dnsmasq, exim, sendmail, lighttpd, caddy, unbound, coredns) sono riservati per il futuro come progressione narrativa: all'inizio hackeri "mail_server", quando sei esperto hackeri "dovecot".
 
 Il pool giornaliero pesca un mix di varianti. Stessa fascia economica, pattern diverso = il giocatore non si annoia.
 
@@ -211,9 +213,20 @@ Multi-round (3-5 pattern di fila), 6 simboli, 5 opzioni molto simili. Reward $50
 
 ### Pool di target
 
-Ogni giorno il giocatore vede 4-6 target disponibili, mix di varianti/tier.
-I target si rigenerano ogni giorno (nuovi nomi, stesse regole di tier).
-Nomi realistici legati al tipo di servizio (flavour hacker).
+Ogni giorno il giocatore vede **4 target unici** (5 o 6 con upgrade). Mix di varianti/tier.
+
+**Stato dei target durante il giorno:**
+
+| Stato | UI | Riselezionabile | Note |
+|-------|-----|----------------|------|
+| Disponibile | Normale | Sì | Stato iniziale |
+| Hackerato | Verde, barrato/cambiato | No | Hack riuscito, reward ottenuto |
+| Skippato | Segnato (es. grigio) | Sì, con pattern nuovo | Il giocatore ha skippato il pattern |
+| Fallito | Rosso | No | Detection al massimo, $0 |
+
+I 4 target restano sempre visibili per tutto il giorno. Non spariscono mai: cambiano stato. Questo dà feedback visivo sulla giornata (quanti verdi, quanti rossi).
+
+Fine giorno: tutti i target spariscono, il giorno dopo ne arrivano 4 nuovi.
 
 ---
 

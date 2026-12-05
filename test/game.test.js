@@ -202,7 +202,9 @@ describe('finishFeedback — risposta sbagliata', () => {
 
     assert.notEqual(s.hack.round, oldRound);
     assert.equal(s.hack.phase, 'memorize');
-    assert.equal(s.hack.memorizeTimer, 3000);
+    // Timer = variant base + eventuali bonus upgrade
+    const expectedMs = s.hack.target.variant.memorizeMs;
+    assert.equal(s.hack.memorizeTimer, expectedMs);
   });
 
   it('detection al max → hack fallito, combo reset', () => {
@@ -313,9 +315,10 @@ describe('update — memorize timer', () => {
     const s = createState();
     startHack(s, 0);
     assert.equal(s.hack.phase, 'memorize');
+    const initial = s.hack.memorizeTimer;
 
     update(s, 1000);
-    assert.equal(s.hack.memorizeTimer, 2000);
+    assert.equal(s.hack.memorizeTimer, initial - 1000);
     assert.equal(s.hack.phase, 'memorize');
   });
 

@@ -55,7 +55,7 @@ canvas.addEventListener('click', (e) => {
 
 // --- Keyboard ---
 window.addEventListener('keydown', (e) => {
-  if (e.key === '`') { toggleAdmin(); return; }
+  if (e.key === 'F2') { e.preventDefault(); toggleAdmin(); return; }
 
   if (state.showDayEnd) {
     if (e.key === 'Enter' || e.key === ' ' || e.key === '1') nextDay(state);

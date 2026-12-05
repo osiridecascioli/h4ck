@@ -1,10 +1,37 @@
 import { DAY, REWARD } from '../utils/constants.js';
 
-/** Pool di nomi target tier 1 */
-const TARGET_NAMES = [
-  'mail_srv_04', 'smtp_relay_11', 'pop3_node_07', 'imap_gw_02',
-  'mail_bkup_19', 'mx_handler_03', 'postfix_dm_08', 'dovecot_01',
-  'exim_srv_14', 'sendgrid_px_06', 'maildir_rt_22', 'zimbra_nd_05',
+/**
+ * Definizioni varianti tier 1.
+ * Ogni variante ha pool nomi, parametri pattern e tempo memorize.
+ */
+export const TIER1_VARIANTS = [
+  {
+    id: 'mail',
+    label: 'MAIL',
+    names: ['dovecot_mail_07', 'postfix_mail_03', 'exim_mail_14', 'sendmail_relay_09'],
+    symbolCount: 4,
+    optionCount: 3,
+    similarOptions: false, // opzioni distinte (possono differire di >1 simbolo)
+    memorizeMs: 3000,
+  },
+  {
+    id: 'web',
+    label: 'WEB',
+    names: ['nginx_web_12', 'apache_web_05', 'lighttpd_web_18', 'caddy_web_02'],
+    symbolCount: 4,
+    optionCount: 3,
+    similarOptions: true, // opzioni molto simili (1 solo simbolo diverso)
+    memorizeMs: 3000,
+  },
+  {
+    id: 'dns',
+    label: 'DNS',
+    names: ['bind_dns_03', 'dnsmasq_dns_11', 'unbound_dns_06', 'coredns_dns_15'],
+    symbolCount: 5,
+    optionCount: 3,
+    similarOptions: false,
+    memorizeMs: 2500,
+  },
 ];
 
 /**
@@ -17,17 +44,33 @@ export function randomReward() {
 }
 
 /**
+ * Sceglie una variante casuale.
+ * @returns {object}
+ */
+function pickVariant() {
+  return TIER1_VARIANTS[Math.floor(Math.random() * TIER1_VARIANTS.length)];
+}
+
+/**
  * Genera la lista di target disponibili per il giorno.
- * @returns {{ name: string, reward: number }[]}
+ * Mix delle 3 varianti.
+ * @returns {{ name: string, reward: number, variant: object }[]}
  */
 export function generateTargets() {
-  const shuffled = [...TARGET_NAMES].sort(() => Math.random() - 0.5);
   const targets = [];
+  // Garantisci almeno 1 di ogni variante, poi riempi random
+  const guaranteed = [...TIER1_VARIANTS].sort(() => Math.random() - 0.5);
+
   for (let i = 0; i < DAY.targetCount; i++) {
+    const variant = i < guaranteed.length ? guaranteed[i] : pickVariant();
+    const name = variant.names[Math.floor(Math.random() * variant.names.length)];
     targets.push({
-      name: shuffled[i % shuffled.length],
+      name,
       reward: randomReward(),
+      variant,
     });
   }
-  return targets;
+
+  // Mescola l'ordine finale
+  return targets.sort(() => Math.random() - 0.5);
 }

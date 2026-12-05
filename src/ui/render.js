@@ -141,10 +141,11 @@ function drawLeft(state, ctx, H) {
     ctx.font = FONT.bold(14);
     ctx.fillText(t.name, x0 + 28, y + 22);
 
-    // Tier + cost
+    // Variant + cost
+    const varLabel = t.variant ? t.variant.label : 'MAIL';
     ctx.fillStyle = COLORS.grayLight;
     ctx.font = FONT.size(11);
-    ctx.fillText('TIER 1 • 1 ACT', x0 + 28, y + 44);
+    ctx.fillText(`${varLabel} • 1 ACT`, x0 + 28, y + 44);
 
     // Reward
     ctx.fillStyle = COLORS.green;

@@ -27,9 +27,25 @@ export function generateWrongPattern(correct) {
 }
 
 /**
- * Genera un round completo: pattern chiave + opzioni (una corretta, le altre sbagliate).
- * @returns {{ key: string[], options: string[][], correctIndex: number }}
+ * Genera un pattern sbagliato cambiando 2-3 simboli (opzioni più distinte).
+ * @param {string[]} correct - Il pattern corretto
+ * @returns {string[]}
  */
+export function generateDistinctWrongPattern(correct) {
+  const wrong = [...correct];
+  const changes = Math.min(2 + Math.floor(Math.random() * 2), wrong.length); // 2 o 3
+  const indices = [];
+  while (indices.length < changes) {
+    const idx = Math.floor(Math.random() * wrong.length);
+    if (!indices.includes(idx)) indices.push(idx);
+  }
+  for (const idx of indices) {
+    const available = SYMBOLS.filter((s) => s !== wrong[idx]);
+    wrong[idx] = available[Math.floor(Math.random() * available.length)];
+  }
+  return wrong;
+}
+
 /**
  * Controlla se due pattern sono identici.
  */
@@ -37,24 +53,36 @@ export function patternsEqual(a, b) {
   return a.length === b.length && a.every((s, i) => s === b[i]);
 }
 
-export function generateRound() {
-  const key = generatePattern(PATTERN.symbolCount);
-  const correctIndex = Math.floor(Math.random() * PATTERN.optionCount);
+/**
+ * Genera un round completo.
+ * @param {object} [opts] - Opzioni della variante
+ * @param {number} [opts.symbolCount] - Numero simboli nel pattern
+ * @param {number} [opts.optionCount] - Numero opzioni
+ * @param {boolean} [opts.similarOptions] - true = 1 simbolo diverso, false = 2-3 simboli diversi
+ * @returns {{ key: string[], options: string[][], correctIndex: number }}
+ */
+export function generateRound(opts) {
+  const symbolCount = (opts && opts.symbolCount) || PATTERN.symbolCount;
+  const optionCount = (opts && opts.optionCount) || PATTERN.optionCount;
+  const similar = opts ? opts.similarOptions !== false : true;
+
+  const key = generatePattern(symbolCount);
+  const correctIndex = Math.floor(Math.random() * optionCount);
+  const wrongFn = similar ? generateWrongPattern : generateDistinctWrongPattern;
 
   const options = [];
-  for (let i = 0; i < PATTERN.optionCount; i++) {
+  for (let i = 0; i < optionCount; i++) {
     if (i === correctIndex) {
       options.push([...key]);
     } else {
-      // Genera opzione sbagliata unica (diversa dal key e dalle altre)
       let wrong;
       let attempts = 0;
       do {
-        wrong = generateWrongPattern(key);
+        wrong = wrongFn(key);
         attempts++;
       } while (
         attempts < 20 &&
-        options.some((o) => patternsEqual(o, wrong))
+        (patternsEqual(wrong, key) || options.some((o) => patternsEqual(o, wrong)))
       );
       options.push(wrong);
     }

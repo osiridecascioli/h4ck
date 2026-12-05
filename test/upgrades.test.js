@@ -151,7 +151,9 @@ describe('integrazione upgrade + gameplay', () => {
     state.money = 5000;
     buyUpgrade(state, 'cpu_v2');
     startHack(state, 0);
-    assert.equal(state.hack.memorizeTimer, 4500);
+    // Timer = variant base + bonus CPU (1500ms per cpu_v2)
+    const expectedBase = state.targets[0].variant.memorizeMs;
+    assert.equal(state.hack.memorizeTimer, expectedBase + 1500);
   });
 
   it('RAM v2 persiste al cambio giorno', () => {
