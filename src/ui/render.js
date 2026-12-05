@@ -117,41 +117,84 @@ function drawLeft(state, ctx, H) {
     const t = state.targets[i];
     const y = startY + i * (cardH + gap);
     const isActive = state.hack && state.hack.targetIndex === i;
-    const canClick = !state.hack && state.actionsLeft > 0;
+    const st = t.status || 'available';
+    const selectable = (st === 'available' || st === 'skipped');
+    const canClick = !state.hack && state.actionsLeft > 0 && selectable;
     const box = { x: x0, y, w, h: cardH };
     const hovered = canClick && isHovered(state, box);
 
-    ctx.fillStyle = isActive ? 'rgba(0,229,255,0.08)'
-      : hovered ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
+    // Background per stato
+    let bgColor = COLORS.bgLight;
+    let borderColor = COLORS.grayDark;
+    if (isActive) {
+      bgColor = 'rgba(0,229,255,0.08)';
+      borderColor = COLORS.cyan;
+    } else if (st === 'hacked') {
+      bgColor = 'rgba(0,255,65,0.06)';
+      borderColor = COLORS.greenDim;
+    } else if (st === 'failed') {
+      bgColor = 'rgba(255,0,64,0.06)';
+      borderColor = 'rgba(255,0,64,0.3)';
+    } else if (st === 'skipped') {
+      bgColor = COLORS.bg;
+      borderColor = COLORS.grayLight;
+    } else if (hovered) {
+      bgColor = 'rgba(0,229,255,0.04)';
+      borderColor = COLORS.cyan;
+    }
+
+    ctx.fillStyle = bgColor;
     roundRect(ctx, x0, y, w, cardH, 4);
     ctx.fill();
-    ctx.strokeStyle = isActive ? COLORS.cyan : hovered ? COLORS.cyan : COLORS.grayDark;
+    ctx.strokeStyle = borderColor;
     ctx.lineWidth = isActive ? 2 : hovered ? 1.5 : 1;
     roundRect(ctx, x0, y, w, cardH, 4);
     ctx.stroke();
 
     // Number key hint
-    ctx.fillStyle = isActive ? COLORS.cyan : COLORS.gray;
+    ctx.fillStyle = isActive ? COLORS.cyan : selectable ? COLORS.gray : COLORS.grayDark;
     ctx.font = FONT.bold(12);
     ctx.textAlign = 'left';
     ctx.fillText(`${i + 1}`, x0 + 10, y + 22);
 
     // Name
-    ctx.fillStyle = canClick || isActive ? COLORS.white : COLORS.gray;
-    ctx.font = FONT.bold(14);
+    const nameColor = st === 'hacked' ? COLORS.greenDim
+      : st === 'failed' ? COLORS.magenta
+      : st === 'skipped' ? COLORS.gray
+      : (canClick || isActive) ? COLORS.white : COLORS.gray;
+    ctx.fillStyle = nameColor;
+    ctx.font = FONT.bold(13);
     ctx.fillText(t.name, x0 + 28, y + 22);
 
-    // Variant + cost
+    // Variant + tier + cost
     const varLabel = t.variant ? t.variant.label : 'MAIL';
+    const tier = t.variant ? t.variant.tier : 1;
     ctx.fillStyle = COLORS.grayLight;
-    ctx.font = FONT.size(11);
-    ctx.fillText(`${varLabel} • 1 ACT`, x0 + 28, y + 44);
+    ctx.font = FONT.size(10);
+    ctx.fillText(`T${tier} ${varLabel} • 1 ACT`, x0 + 28, y + 42);
+
+    // Status badge
+    if (st === 'hacked') {
+      ctx.fillStyle = COLORS.greenDim;
+      ctx.font = FONT.bold(10);
+      ctx.fillText('DONE', x0 + 28, y + 56);
+    } else if (st === 'failed') {
+      ctx.fillStyle = COLORS.magenta;
+      ctx.font = FONT.bold(10);
+      ctx.fillText('DETECTED', x0 + 28, y + 56);
+    } else if (st === 'skipped') {
+      ctx.fillStyle = COLORS.gray;
+      ctx.font = FONT.size(10);
+      ctx.fillText('SKIPPED', x0 + 28, y + 56);
+    }
 
     // Reward
-    ctx.fillStyle = COLORS.green;
-    ctx.font = FONT.bold(18);
+    ctx.fillStyle = st === 'hacked' ? COLORS.greenDim
+      : st === 'failed' ? COLORS.grayDark
+      : COLORS.green;
+    ctx.font = FONT.bold(16);
     ctx.textAlign = 'right';
-    ctx.fillText(`$${t.reward}`, x0 + w - 10, y + 35);
+    ctx.fillText(`$${t.reward}`, x0 + w - 10, y + 33);
 
     state.targetBoxes.push({ x: x0, y, w, h: cardH, index: i });
   }

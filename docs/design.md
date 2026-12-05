@@ -217,6 +217,8 @@ Ogni giorno il giocatore vede **4 target unici** (5 o 6 con upgrade). Mix di var
 
 **Stato dei target durante il giorno:**
 
+Ogni target mostra: nome, variante (mail/web/dns), reward esatto e costo azione. Il giocatore vede tutto prima di scegliere.
+
 | Stato | UI | Riselezionabile | Note |
 |-------|-----|----------------|------|
 | Disponibile | Normale | Sì | Stato iniziale |

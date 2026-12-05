@@ -50,6 +50,8 @@ export function startHack(state, targetIndex) {
   if (state.actionsLeft <= 0) return;
   const target = state.targets[targetIndex];
   if (!target) return;
+  // Solo available e skipped sono selezionabili
+  if (target.status !== 'available' && target.status !== 'skipped') return;
 
   const v = target.variant;
   state.hack = {
@@ -81,6 +83,7 @@ export function skipHack(state) {
 
   state.actionsLeft -= 1;
   state.combo = 0;
+  h.target.status = 'skipped';
   addFlyingText(state, 'SKIP', 'grayLight');
   state.hack = null;
   checkDayEnd(state);
@@ -106,27 +109,19 @@ export function finishFeedback(state) {
     if (mult > 1) {
       addFlyingText(state, `x${mult} COMBO`, 'yellow', 40);
     }
+    h.target.status = 'hacked';
     state.hack = null;
     checkDayEnd(state);
   } else {
-    // Sbagliato
-    h.detection += 1;
+    // Sbagliato — hack fallito immediatamente
+    state.actionsLeft -= 1;
+    state.combo = 0;
     state.shakeTime = TIMING.shakeDecay;
-    if (h.detection >= PATTERN.detectionMax) {
-      // Detected — hack fallito
-      state.actionsLeft -= 1;
-      state.combo = 0;
-      state.flash = { color: 'magenta', time: TIMING.flashDuration };
-      addFlyingText(state, 'DETECTED', 'magenta');
-      state.hack = null;
-      checkDayEnd(state);
-    } else {
-      // Nuovo pattern, continua — torna in memorize
-      const v = h.target.variant;
-      h.round = generateRound(v);
-      h.phase = 'memorize';
-      h.memorizeTimer = getMemorizeTime(state, v);
-    }
+    state.flash = { color: 'magenta', time: TIMING.flashDuration };
+    addFlyingText(state, 'FAILED', 'magenta');
+    h.target.status = 'failed';
+    state.hack = null;
+    checkDayEnd(state);
   }
 }
 

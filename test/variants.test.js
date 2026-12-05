@@ -13,7 +13,8 @@ describe('TIER1_VARIANTS', () => {
     for (const v of TIER1_VARIANTS) {
       assert.ok(v.id);
       assert.ok(v.label);
-      assert.ok(v.names.length > 0);
+      assert.ok(v.namePrefix, 'variante senza namePrefix');
+      assert.ok(v.tier >= 1, 'variante senza tier');
       assert.ok(v.symbolCount >= 3);
       assert.ok(v.optionCount >= 3);
       assert.ok(typeof v.similarOptions === 'boolean');
@@ -66,13 +67,20 @@ describe('generateTargets con varianti', () => {
     assert.ok(allPresent, 'dopo 10 tentativi non tutte le varianti presenti');
   });
 
-  it('i nomi dei target corrispondono alla variante', () => {
+  it('i nomi dei target usano il namePrefix della variante', () => {
     for (let i = 0; i < 20; i++) {
       const targets = generateTargets();
       for (const t of targets) {
-        assert.ok(t.variant.names.includes(t.name),
-          `${t.name} non è nel pool di ${t.variant.id}`);
+        assert.ok(t.name.startsWith(t.variant.namePrefix),
+          `${t.name} non inizia con ${t.variant.namePrefix}`);
       }
+    }
+  });
+
+  it('ogni target ha status available', () => {
+    const targets = generateTargets();
+    for (const t of targets) {
+      assert.equal(t.status, 'available');
     }
   });
 });

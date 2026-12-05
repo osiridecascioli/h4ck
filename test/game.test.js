@@ -182,35 +182,9 @@ describe('finishFeedback — risposta corretta', () => {
 });
 
 describe('finishFeedback — risposta sbagliata', () => {
-  it('incrementa detection sull\'hack', () => {
-    const s = stateWithHack();
-    s.hack.feedback = { type: 'wrong', index: 0 };
-
-    finishFeedback(s);
-
-    // Detection era 0, ora 1 — non ancora al max, hack continua
-    assert.notEqual(s.hack, null);
-    assert.equal(s.hack.detection, 1);
-  });
-
-  it('genera un nuovo round e torna in memorize', () => {
-    const s = stateWithHack();
-    const oldRound = s.hack.round;
-    s.hack.feedback = { type: 'wrong', index: 0 };
-
-    finishFeedback(s);
-
-    assert.notEqual(s.hack.round, oldRound);
-    assert.equal(s.hack.phase, 'memorize');
-    // Timer = variant base + eventuali bonus upgrade
-    const expectedMs = s.hack.target.variant.memorizeMs;
-    assert.equal(s.hack.memorizeTimer, expectedMs);
-  });
-
-  it('detection al max → hack fallito, combo reset', () => {
+  it('hack fallito immediatamente, combo reset', () => {
     const s = stateWithHack();
     s.combo = 3;
-    s.hack.detection = PATTERN.detectionMax - 1; // Un errore porta al max
     s.hack.feedback = { type: 'wrong', index: 0 };
 
     const actionsBefore = s.actionsLeft;
@@ -221,10 +195,19 @@ describe('finishFeedback — risposta sbagliata', () => {
     assert.equal(s.actionsLeft, actionsBefore - 1);
   });
 
-  it('detection al max con azioni esaurite → day end', () => {
+  it('target diventa failed', () => {
+    const s = stateWithHack();
+    const target = s.hack.target;
+    s.hack.feedback = { type: 'wrong', index: 0 };
+
+    finishFeedback(s);
+
+    assert.equal(target.status, 'failed');
+  });
+
+  it('con azioni esaurite → day end', () => {
     const s = stateWithHack();
     s.actionsLeft = 1;
-    s.hack.detection = PATTERN.detectionMax - 1;
     s.hack.feedback = { type: 'wrong', index: 0 };
 
     finishFeedback(s);
@@ -370,5 +353,51 @@ describe('update — effetti visivi', () => {
     });
     update(s, 200);
     assert.equal(s.effects.length, 0);
+  });
+});
+
+describe('target status transitions', () => {
+  it('startHack non seleziona target hacked', () => {
+    const s = createState();
+    s.targets[0].status = 'hacked';
+    startHack(s, 0);
+    assert.equal(s.hack, null);
+  });
+
+  it('startHack non seleziona target failed', () => {
+    const s = createState();
+    s.targets[0].status = 'failed';
+    startHack(s, 0);
+    assert.equal(s.hack, null);
+  });
+
+  it('startHack seleziona target skipped', () => {
+    const s = createState();
+    s.targets[0].status = 'skipped';
+    startHack(s, 0);
+    assert.notEqual(s.hack, null);
+  });
+
+  it('hack riuscito → status hacked', () => {
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
+    const target = s.hack.target;
+    finishFeedback(s);
+    assert.equal(target.status, 'hacked');
+  });
+
+  it('risposta sbagliata → status failed', () => {
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    const target = s.hack.target;
+    finishFeedback(s);
+    assert.equal(target.status, 'failed');
+  });
+
+  it('skip → status skipped', () => {
+    const s = stateWithHack();
+    const target = s.hack.target;
+    skipHack(s);
+    assert.equal(target.status, 'skipped');
   });
 });
