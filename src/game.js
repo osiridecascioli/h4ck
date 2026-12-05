@@ -1,8 +1,15 @@
 import { generateRound } from './systems/pattern.js';
-import { generateTargets } from './systems/targets.js';
+import { generateTargets, randomReward } from './systems/targets.js';
 import { getComboMultiplier } from './systems/combo.js';
-import { getMemorizeBonusMs } from './systems/upgrades.js';
-import { PATTERN, TIMING, DAY } from './utils/constants.js';
+import {
+  getMemorizeBonusMs,
+  getDetectionMax,
+  getDailyDetectionDelta,
+  getAutoHackInfo,
+  getExploitMarkedCount,
+  getExploitReduceCount,
+} from './systems/upgrades.js';
+import { TIMING, DAY, DETECTION } from './utils/constants.js';
 
 /** Tempo memorize base in ms. */
 const BASE_MEMORIZE_MS = 3000;
@@ -17,6 +24,7 @@ export function createState() {
     actionsLeft: DAY.actionsPerDay,
     actionsPerDay: DAY.actionsPerDay,
     combo: 0,
+    detection: 0,
     targets: generateTargets(),
 
     // Upgrade comprati
@@ -24,7 +32,13 @@ export function createState() {
 
     // Hack attivo (null = idle, mostra "select target")
     hack: null,
-    // { targetIndex, target, round, detection, feedback }
+    // { targetIndex, target, round, feedback, phase, memorizeTimer, markedWrong, hiddenOptions }
+
+    // Skill tree aperto
+    showSkillTree: false,
+
+    // Game over
+    gameOver: false,
 
     // Effetti visivi
     effects: [], // { type, text, x, y, vy, alpha, color, time }
@@ -41,6 +55,7 @@ export function createState() {
     targetBoxes: [],
     optionBoxes: [],
     buttons: {},
+    skillTreeBoxes: [],
   };
 }
 
@@ -48,27 +63,85 @@ export function createState() {
 export function startHack(state, targetIndex) {
   if (state.hack) return;
   if (state.actionsLeft <= 0) return;
+  if (state.showSkillTree) return;
   const target = state.targets[targetIndex];
   if (!target) return;
   // Solo available e skipped sono selezionabili
   if (target.status !== 'available' && target.status !== 'skipped') return;
 
   const v = target.variant;
+  const round = generateRound(v);
+
+  // Exploit Kit: segna opzioni sbagliate ed eventualmente riducile
+  const markedWrong = computeMarkedWrong(state, round);
+  const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
+
   state.hack = {
     targetIndex,
     target,
-    round: generateRound(v),
-    detection: 0,
+    round,
     feedback: null,
     phase: 'memorize',
     memorizeTimer: getMemorizeTime(state, v),
+    markedWrong,
+    hiddenOptions,
   };
+}
+
+/**
+ * Calcola quali opzioni sbagliate evidenziare (Exploit v1).
+ * @returns {Set<number>}
+ */
+function computeMarkedWrong(state, round) {
+  const count = getExploitMarkedCount(state.upgrades);
+  const marked = new Set();
+  if (count <= 0) return marked;
+
+  // Prendi indici sbagliati, shuffla, prendi i primi 'count'
+  const wrongIndices = [];
+  for (let i = 0; i < round.options.length; i++) {
+    if (i !== round.correctIndex) wrongIndices.push(i);
+  }
+  for (let i = wrongIndices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [wrongIndices[i], wrongIndices[j]] = [wrongIndices[j], wrongIndices[i]];
+  }
+  for (let i = 0; i < Math.min(count, wrongIndices.length); i++) {
+    marked.add(wrongIndices[i]);
+  }
+  return marked;
+}
+
+/**
+ * Calcola quali opzioni nascondere (Exploit v2).
+ * @returns {Set<number>}
+ */
+function computeHiddenOptions(state, round, alreadyMarked) {
+  const count = getExploitReduceCount(state.upgrades);
+  const hidden = new Set();
+  if (count <= 0) return hidden;
+
+  // Nascondi opzioni sbagliate non già marcate
+  const candidates = [];
+  for (let i = 0; i < round.options.length; i++) {
+    if (i !== round.correctIndex && !alreadyMarked.has(i)) candidates.push(i);
+  }
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  for (let i = 0; i < Math.min(count, candidates.length); i++) {
+    hidden.add(candidates[i]);
+  }
+  return hidden;
 }
 
 /** Seleziona un'opzione pattern. */
 export function selectOption(state, index) {
   const h = state.hack;
   if (!h || h.feedback || h.phase !== 'choose') return;
+  // Non permettere click su opzioni nascoste
+  if (h.hiddenOptions && h.hiddenOptions.has(index)) return;
 
   const correct = index === h.round.correctIndex;
   h.feedback = { type: correct ? 'correct' : 'wrong', index };
@@ -89,6 +162,14 @@ export function skipHack(state) {
   checkDayEnd(state);
 }
 
+/** Salta il timer di memorizzazione (Space). */
+export function skipMemorize(state) {
+  const h = state.hack;
+  if (!h || h.phase !== 'memorize') return;
+  h.memorizeTimer = 0;
+  h.phase = 'choose';
+}
+
 /** Dopo il feedback, risolvi l'esito. */
 export function finishFeedback(state) {
   const h = state.hack;
@@ -100,7 +181,7 @@ export function finishFeedback(state) {
   if (wasCorrect) {
     // Hack riuscito
     state.combo += 1;
-    const mult = getComboMultiplier(state.combo);
+    const mult = getComboMultiplier(state.combo, state.upgrades);
     const reward = Math.round(h.target.reward * mult);
     state.money += reward;
     state.actionsLeft -= 1;
@@ -113,14 +194,18 @@ export function finishFeedback(state) {
     state.hack = null;
     checkDayEnd(state);
   } else {
-    // Sbagliato — hack fallito immediatamente
+    // Sbagliato — hack fallito, detection +1
+    state.detection += 1;
     state.actionsLeft -= 1;
     state.combo = 0;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
-    addFlyingText(state, 'FAILED', 'magenta');
+    addFlyingText(state, 'FAILED +1 DET', 'magenta');
     h.target.status = 'failed';
     state.hack = null;
+
+    // Check game over
+    if (checkGameOver(state)) return;
     checkDayEnd(state);
   }
 }
@@ -137,20 +222,66 @@ function checkDayEnd(state) {
   }
 }
 
+/**
+ * Controlla se detection ha raggiunto il max → game over.
+ * @returns {boolean}
+ */
+function checkGameOver(state) {
+  const max = getDetectionMax(state.upgrades);
+  if (state.detection >= max) {
+    state.gameOver = true;
+    return true;
+  }
+  return false;
+}
+
 /** Avanza al giorno successivo. */
 export function nextDay(state) {
+  // Detection giornaliera
+  const delta = getDailyDetectionDelta(state.upgrades);
+  state.detection = Math.max(0, state.detection + delta);
+
+  // Check game over da detection giornaliera
+  if (checkGameOver(state)) return;
+
+  // Auto-hack da Scripts
+  runAutoHacks(state);
+
   state.day += 1;
   state.actionsLeft = state.actionsPerDay;
   state.combo = 0;
   state.targets = generateTargets();
   state.showDayEnd = false;
+  state.showSkillTree = false;
   state.hack = null;
+}
+
+/**
+ * Esegue auto-hack da Scripts a inizio giorno.
+ */
+function runAutoHacks(state) {
+  const { count, rewardPct } = getAutoHackInfo(state.upgrades);
+  if (count <= 0) return;
+
+  for (let i = 0; i < count; i++) {
+    const reward = Math.round(randomReward() * rewardPct);
+    state.money += reward;
+    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + i * 30);
+  }
 }
 
 /** Termina il giorno anticipatamente. */
 export function endDayEarly(state) {
   if (state.hack) return;
   state.showDayEnd = true;
+}
+
+/** Toggle skill tree. */
+export function toggleSkillTree(state) {
+  if (state.hack) return;
+  if (state.showDayEnd) return;
+  if (state.gameOver) return;
+  state.showSkillTree = !state.showSkillTree;
 }
 
 /** Aggiunge un testo volante. */

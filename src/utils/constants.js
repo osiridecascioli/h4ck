@@ -42,7 +42,12 @@ export const LAYOUT = {
 export const PATTERN = {
   symbolCount: 4,
   optionCount: 3,
-  detectionMax: 3,
+};
+
+/** Detection */
+export const DETECTION = {
+  maxBase: 5,
+  dailyIncrease: 1,
 };
 
 /** Parametri giorno */
