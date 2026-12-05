@@ -1,0 +1,291 @@
+# HACK_RIG — Game Design Document
+
+> Incrementale 2D browser-based a tema hacker.
+> Una run, 10-20 minuti, zero grinding.
+
+---
+
+## 1. Concept
+
+Sei un hacker alle prime armi. Parti con un PC scrauso e hackeri account email.
+Fai soldi, potenzi il rig, sblocchi target sempre più grossi.
+Finisci con un muro di schermi e un hack epico contro una mega-corporation.
+
+**Genere**: Incremental / clicker ibrido con minigame attivo
+**Piattaforma**: Browser (Canvas 2D + vanilla JS)
+**Durata**: 10-20 minuti, una sola run, niente prestigio/NG+
+
+---
+
+## 2. Core Loop
+
+```
+┌─────────────────────────────────────────────────┐
+│                                                   │
+│   Scegli target → Minigame (pattern matching)     │
+│        ↑              ↓                           │
+│        │         Reward ($) + combo bonus          │
+│        │              ↓                           │
+│        └──── Spendi $ in skill tree ←─────────┘   │
+│                                                   │
+└─────────────────────────────────────────────────┘
+```
+
+Il giocatore ripete questo loop per tutta la partita. Ogni iterazione dura pochi secondi.
+La soddisfazione viene da: pattern risolto → soldi → upgrade → target più grossi → più soldi.
+
+---
+
+## 3. Minigame: Hacking
+
+### Fase 1 — Pattern Matching (MVP)
+
+Il gioco mostra un **pattern chiave** (sequenza di simboli) e 3-4 opzioni.
+Il giocatore deve trovare quello identico.
+
+```
+  HACK: mail_server_04
+
+  Key:  [◆ ▲ ● ◆]
+
+  A) [◆ ▲ ■ ◆]
+  B) [◆ ▲ ● ◆]  ← corretto
+  C) [◆ ● ▲ ◆]
+```
+
+**Scalabilità della difficoltà:**
+- Simboli nel pattern: 3 (easy) → 6+ (hard)
+- Opzioni: 3 (easy) → 4-5 (hard)
+- Somiglianza tra opzioni: bassa (easy) → altissima (hard, 1 simbolo diverso)
+
+### Fase 2 — Sequence Memory (unlock via skill tree)
+
+Stile Simon Says. Il gioco mostra una sequenza, poi la nasconde. Il giocatore la riproduce.
+
+```
+  HACK: corp_db_01
+
+  Watch:  [◆] [▲] [◆] [●]  (mostrati uno alla volta)
+
+  Now:    [●] [◆] [▲] [■]   (clicca nell'ordine giusto)
+```
+
+**Scalabilità**: lunghezza sequenza 3→7, numero di simboli disponibili 4→6.
+
+### Regole comuni
+
+- **Zero timer**. Nessuna pressione temporale sull'azione.
+- Errore → detection sale (vedi sezione Risk/Reward).
+- Pattern matching disponibile da subito; sequence memory si sblocca come upgrade.
+
+---
+
+## 4. Risk / Reward
+
+Ogni target ha un **livello di detection** che parte da 0.
+
+| Evento | Effetto |
+|--------|---------|
+| Pattern sbagliato | Detection +1 |
+| Pattern corretto | Hack progredisce |
+| Detection al massimo (3) | Hack fallito, $0, azione sprecata |
+| Hack completato | Reward pieno + eventuali bonus |
+
+Il rischio non è nel timer ma nella **scelta del target**: target difficili hanno pattern più complessi → più chance di sbagliare → più chance di detection.
+
+Upgrade del ramo CPU riducono la velocità con cui sale la detection o rendono i pattern più leggibili.
+
+---
+
+## 5. Sistema a Giorni
+
+Il tempo di gioco è scandito in **giorni** (non tempo reale, non timer).
+
+| Proprietà | Valore iniziale | Con upgrade |
+|-----------|----------------|-------------|
+| Azioni per giorno | 3 | fino a 8-10 |
+| Costo azione per hack | 1 (tier 1), 2 (tier 2), 3 (tier 3) | ridotto da upgrade |
+| Durata reale di un giorno | ~30-45 sec | ~45-60 sec (più azioni) |
+
+**Fine giorno:**
+- Tieni tutti i soldi guadagnati
+- Azioni si resettano
+- Possibili nuovi target disponibili
+- Combo si resetta
+
+Il giorno dà ritmo senza stress. Il giocatore decide come spendere le azioni: tanti hack facili (combo alto) o pochi hack difficili (reward alto per hack).
+
+---
+
+## 6. Combo System
+
+Hack completati con successo **nello stesso giorno** generano combo.
+
+| Hack nel giorno | Moltiplicatore |
+|-----------------|---------------|
+| 1 | x1.0 |
+| 2 | x1.5 |
+| 3 | x2.0 |
+| 4 | x2.5 |
+| 5+ | x3.0 |
+
+**Il combo si applica al reward dell'hack che lo triggera**, non retroattivamente.
+
+Feedback visivo: numeri grandi, colori che cambiano, screen shake crescente, suono escalation.
+
+Strategia: il ramo RAM potenzia i combo (moltiplicatori più alti, bonus azione extra su combo alto).
+
+---
+
+## 7. Skill Tree
+
+Tre rami, ognuno con 4-5 nodi. Costi a scalare ma il guadagno per giorno scala insieme → **il giocatore compra ~1 upgrade per giorno di gioco** per tutta la partita.
+
+### Ramo CPU — Potenza
+
+Rende l'hacking più facile e meno rischioso.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| CPU v2 | Pattern: 1 opzione sbagliata evidenziata | $500 |
+| CPU v3 | Detection max +1 (da 3 a 4) | $1,500 |
+| CPU v4 | Pattern: opzioni ridotte di 1 | $4,000 |
+| CPU v5 | Sblocca Sequence Memory (nuovo tipo minigame) | $10,000 |
+
+### Ramo RAM — Parallelo & Combo
+
+Più azioni, combo più potenti.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| RAM v2 | +1 azione/giorno | $600 |
+| RAM v3 | Combo moltiplicatori +0.5 per tier | $2,000 |
+| RAM v4 | +2 azioni/giorno | $5,000 |
+| RAM v5 | Combo 5+ = x4.0 invece di x3.0 | $12,000 |
+
+### Ramo SCRIPTS — Automazione
+
+Hack passivi e income automatico.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| Script v1 | Auto-hack 1 target tier 1/giorno (no azione) | $800 |
+| Script v2 | Auto-hack guadagna il 100% (invece del 50%) | $2,500 |
+| Bot v1 | Auto-hack 2 target tier 1/giorno | $6,000 |
+| Botnet | Auto-hack 1 target tier 2/giorno | $15,000 |
+
+> **Nota bilanciamento**: i costi sono indicativi. Il bilanciamento reale verrà fatto con playtest.
+> Regola d'oro: a qualsiasi punto della partita, il prossimo upgrade dovrebbe costare circa 1-2 giorni di guadagno.
+
+---
+
+## 8. Target e Progressione
+
+### Tier dei target
+
+| Tier | Tipo | Reward base | Pattern | Costo azione | Sbloccato da |
+|------|------|-------------|---------|-------------|-------------|
+| 1 | Mail servers | $200-500 | 3 simboli, 3 opzioni | 1 | Inizio |
+| 2 | Database | $800-2,000 | 4 simboli, 4 opzioni | 2 | Giorno ~4 |
+| 3 | Corporate servers | $3,000-8,000 | 5 simboli, 4 opzioni simili | 3 | Giorno ~8 |
+| 4 | Mega-corp (finale) | $50,000 | 6 simboli, 5 opzioni, multi-round | Tutte | Giorno ~12 |
+
+### Pool di target
+
+Ogni giorno il giocatore vede 4-6 target disponibili, mix di tier.
+I target si rigenerano ogni giorno (nuovi nomi, stessi tier).
+
+### Target Finale
+
+L'ultimo hack è speciale: multi-round (3-5 pattern di fila), reward enorme, triggera l'ending.
+Il giocatore deve averlo preparato con upgrade sufficienti.
+
+---
+
+## 9. Progressione Visiva — Il Rig
+
+Il rig del giocatore è visibile come sfondo/area decorativa del canvas.
+Cresce automaticamente in base al numero totale di upgrade acquistati.
+
+| Upgrade totali | Rig |
+|---------------|-----|
+| 0 | 1 monitor piccolo, tastiera, scrivania vuota |
+| 3-4 | 2 monitor, qualche cavo |
+| 7-8 | 4 monitor, server rack piccolo, LED verdi |
+| 10-12 | 6 monitor, rack pieno, LED multicolore, cavi ovunque |
+| 15+ (endgame) | Muro di schermi, 2 rack, LED che pulsano, effetto Matrix |
+
+Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "cascate di roba" di Berry Bury Berry.
+
+---
+
+## 10. Fasi di Gioco
+
+| Fase | Giorni | Tempo reale | Cosa succede |
+|------|--------|-------------|-------------|
+| **Tutorial** | 1-3 | 0-3 min | 1 target alla volta, pattern semplice, impari il loop, compri primo upgrade |
+| **Crescita** | 4-6 | 3-7 min | Target tier 2, sblocchi rami skill tree, primi combo, rig cresce |
+| **Potenza** | 7-10 | 7-12 min | Scripts auto-hackano tier 1, combo multipli, target corporate, rig impressionante |
+| **Finale** | 11-13 | 12-16 min | Target mega-corp disponibile, hack epico multi-round, ending |
+
+---
+
+## 11. Audio / Visual (linee guida)
+
+### Estetica
+- Sfondo scuro (#0a0a0a → #1a1a1a)
+- Colori neon: verde hacker (#00ff41), ciano (#00e5ff), magenta per errori (#ff0040)
+- Font monospace
+- Effetto scanline leggero opzionale
+
+### Audio (placeholder, da definire)
+- Click tastiera meccanica su ogni azione
+- Beep progressivo durante hack
+- Suono soddisfacente su breach completata
+- Fanfare crescente su combo (pitch sale col moltiplicatore)
+- Suono errore discreto su detection
+
+### Effetti visivi
+- Numeri $ che volano verso il totale
+- Screen shake su combo (intensità scala col moltiplicatore)
+- Flash verde su breach
+- Flash rosso su detection
+- Particelle/cascata di testo stile Matrix come decorazione al crescere del rig
+
+---
+
+## 12. Scope e Priorità
+
+### MVP (prima sessione di coding)
+1. Canvas setup + game loop
+2. Pattern matching minigame (tier 1)
+3. Sistema soldi + 1 upgrade
+4. Sistema giorni con azioni
+
+### V1 (giocabile end-to-end)
+5. Tutti i tier di target
+6. Skill tree completo (3 rami)
+7. Sistema combo
+8. Sistema detection
+9. Rig visivo (4 stadi)
+10. Target finale + ending screen
+
+### Polish
+11. Audio
+12. Effetti visivi (particelle, shake, flash)
+13. Sequence memory minigame (upgrade CPU v5)
+14. Bilanciamento con playtest
+15. Trama (sessione futura)
+
+---
+
+## 13. Note di Design
+
+- **No idle**: il gioco non progredisce da solo (a parte gli auto-hack da Scripts). Il giocatore è sempre attivo.
+- **No prestigio**: una run, un ending. Se vuoi rigiocare, ricominci da zero.
+- **No timer reale**: il ritmo viene dal sistema a giorni, non da secondi/minuti.
+- **Cadenza costante**: il giocatore compra sempre qualcosa ogni 1-2 giorni. Mai "devo grindare 10 giorni per il prossimo upgrade".
+- **Trama**: verrà aggiunta in una sessione futura. Il framework è pronto (target con nomi narrativi, possibili messaggi tra un giorno e l'altro).
+- **Salvataggio**: localStorage. Il gioco salva lo stato automaticamente tra i giorni.
+- **Piattaforma**: solo desktop. Nessun supporto mobile per ora.
+- **Priorità assoluta**: il minigame di pattern matching deve essere divertente *prima* di costruire tutto il resto. La prima sessione di coding produce solo quello, giocabile e testabile.
