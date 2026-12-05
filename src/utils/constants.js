@@ -40,7 +40,7 @@ export const LAYOUT = {
 
 /** Parametri minigame */
 export const PATTERN = {
-  symbolCount: 3,
+  symbolCount: 4,
   optionCount: 3,
   detectionMax: 3,
 };

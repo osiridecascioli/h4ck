@@ -1,76 +1,78 @@
-import { createState, startHack, selectOption, dismissResult, nextDay, update, render } from './game.js';
+import { createState, startHack, selectOption, skipHack, nextDay, endDayEarly, update } from './game.js';
+import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
 
-/** @type {HTMLCanvasElement} */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-
 canvas.width = CANVAS.width;
 canvas.height = CANVAS.height;
 
 const state = createState();
 
-// --- Input ---
+// --- Mouse move (hover) ---
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  state.mouse = {
+    x: (e.clientX - rect.left) * (CANVAS.width / rect.width),
+    y: (e.clientY - rect.top) * (CANVAS.height / rect.height),
+  };
+});
+canvas.addEventListener('mouseleave', () => { state.mouse = null; });
 
+// --- Click ---
 canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = CANVAS.width / rect.width;
-  const scaleY = CANVAS.height / rect.height;
-  const mx = (e.clientX - rect.left) * scaleX;
-  const my = (e.clientY - rect.top) * scaleY;
+  const mx = (e.clientX - rect.left) * (CANVAS.width / rect.width);
+  const my = (e.clientY - rect.top) * (CANVAS.height / rect.height);
 
-  if (state.phase === 'day') {
-    // Click su target
-    for (const box of state.targetBoxes) {
-      if (hitTest(mx, my, box)) {
-        startHack(state, box.index);
-        return;
-      }
-    }
-    // Click su end day
-    if (hitTest(mx, my, state.buttons.endDay)) {
-      state.phase = 'day_end';
-      return;
-    }
+  if (state.showDayEnd) {
+    if (hitTest(mx, my, state.buttons.nextDay)) nextDay(state);
+    return;
   }
 
-  if (state.phase === 'hacking') {
-    for (const box of state.optionBoxes) {
-      if (hitTest(mx, my, box)) {
-        selectOption(state, box.index, performance.now());
-        return;
-      }
+  if (!state.hack) {
+    for (const b of state.targetBoxes) {
+      if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
     }
-  }
-
-  if (state.phase === 'result') {
-    if (hitTest(mx, my, state.buttons.dismiss)) {
-      dismissResult(state);
-      return;
+    if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
+  } else if (!state.hack.feedback) {
+    for (const b of state.optionBoxes) {
+      if (hitTest(mx, my, b)) { selectOption(state, b.index); return; }
     }
-  }
-
-  if (state.phase === 'day_end') {
-    if (hitTest(mx, my, state.buttons.nextDay)) {
-      nextDay(state);
-      return;
-    }
+    if (hitTest(mx, my, state.buttons.skip)) { skipHack(state); return; }
   }
 });
 
-// --- Game Loop ---
+// --- Keyboard ---
+window.addEventListener('keydown', (e) => {
+  if (state.showDayEnd) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === '1') nextDay(state);
+    return;
+  }
 
+  if ((e.key === 's' || e.key === 'S') && state.hack && !state.hack.feedback) {
+    skipHack(state);
+    return;
+  }
+
+  const n = parseInt(e.key, 10);
+  if (isNaN(n) || n < 1) return;
+
+  if (!state.hack) {
+    if (n >= 1 && n <= state.targets.length) startHack(state, n - 1);
+  } else if (!state.hack.feedback) {
+    if (n >= 1 && n <= state.hack.round.options.length) selectOption(state, n - 1);
+  }
+});
+
+// --- Loop ---
 let lastTime = performance.now();
-
-function gameLoop(timestamp) {
-  const dt = timestamp - lastTime;
-  lastTime = timestamp;
-
+function gameLoop(ts) {
+  const dt = ts - lastTime;
+  lastTime = ts;
   update(state, dt);
   render(state, ctx);
-
   requestAnimationFrame(gameLoop);
 }
-
 requestAnimationFrame(gameLoop);

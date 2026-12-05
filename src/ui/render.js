@@ -1,7 +1,12 @@
 import { COLORS, FONT, CANVAS, LAYOUT, PATTERN, TIMING } from '../utils/constants.js';
-import { roundRect } from './render-utils.js';
+import { roundRect, hitTest } from './render-utils.js';
 
 const L = LAYOUT;
+
+/** Controlla se il mouse è sopra un box. */
+function isHovered(state, box) {
+  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
+}
 
 /** Render completo — schermo unico, left + right. */
 export function render(state, ctx) {
@@ -59,11 +64,21 @@ function drawLeft(state, ctx, H) {
   ctx.textAlign = 'left';
   ctx.fillText(`$${state.money}`, x0, 70);
 
-  // Actions
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(13);
+  // Actions — quadratini pieni/vuoti
+  ctx.font = FONT.bold(11);
   ctx.textAlign = 'right';
-  ctx.fillText(`ACT: ${state.actionsLeft}/${state.actionsPerDay}`, L.leftW - 15, 70);
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillText('ACT', L.leftW - 15, 60);
+  const blockSize = 14;
+  const blockGap = 4;
+  const totalBlocksW = state.actionsPerDay * (blockSize + blockGap) - blockGap;
+  const blocksX = L.leftW - 15 - totalBlocksW;
+  for (let i = 0; i < state.actionsPerDay; i++) {
+    const bx = blocksX + i * (blockSize + blockGap);
+    const by = 65;
+    ctx.fillStyle = i < state.actionsLeft ? COLORS.cyan : COLORS.grayDark;
+    ctx.fillRect(bx, by, blockSize, blockSize);
+  }
 
   // Combo
   if (state.combo > 0) {
@@ -98,12 +113,15 @@ function drawLeft(state, ctx, H) {
     const y = startY + i * (cardH + gap);
     const isActive = state.hack && state.hack.targetIndex === i;
     const canClick = !state.hack && state.actionsLeft > 0;
+    const box = { x: x0, y, w, h: cardH };
+    const hovered = canClick && isHovered(state, box);
 
-    ctx.fillStyle = isActive ? 'rgba(0,229,255,0.08)' : COLORS.bgLight;
+    ctx.fillStyle = isActive ? 'rgba(0,229,255,0.08)'
+      : hovered ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
     roundRect(ctx, x0, y, w, cardH, 4);
     ctx.fill();
-    ctx.strokeStyle = isActive ? COLORS.cyan : COLORS.grayDark;
-    ctx.lineWidth = isActive ? 2 : 1;
+    ctx.strokeStyle = isActive ? COLORS.cyan : hovered ? COLORS.cyan : COLORS.grayDark;
+    ctx.lineWidth = isActive ? 2 : hovered ? 1.5 : 1;
     roundRect(ctx, x0, y, w, cardH, 4);
     ctx.stroke();
 
@@ -158,11 +176,25 @@ function drawRight(state, ctx, H) {
   const h = state.hack;
 
   if (!h) {
-    // Idle
+    // Idle — testo con cursore lampeggiante
+    const msgs = [
+      'Awaiting target selection...',
+      'Ready for breach.',
+      'Standing by.',
+    ];
+    const msgIdx = state.day % msgs.length;
+    const blink = Math.floor(performance.now() / 530) % 2 === 0;
+    const cursor = blink ? '█' : ' ';
+
     ctx.fillStyle = COLORS.grayDark;
-    ctx.font = FONT.size(16);
+    ctx.font = FONT.size(14);
     ctx.textAlign = 'center';
-    ctx.fillText('Select a target to begin.', cx, H / 2);
+    ctx.fillText(`> ${msgs[msgIdx]}${cursor}`, cx, H / 2 - 10);
+
+    ctx.fillStyle = COLORS.gray;
+    ctx.font = FONT.size(11);
+    ctx.fillText('[1-4] select target', cx, H / 2 + 20);
+
     state.optionBoxes = [];
     return;
   }
@@ -198,42 +230,77 @@ function drawRight(state, ctx, H) {
   ctx.lineTo(L.rightX + L.rightW - 15, 50);
   ctx.stroke();
 
-  // Breach key label
-  ctx.fillStyle = COLORS.cyan;
-  ctx.font = FONT.bold(14);
-  ctx.textAlign = 'center';
-  ctx.fillText('[ BREACH KEY ]', cx, 85);
+  if (h.phase === 'memorize') {
+    // Fase memorizzazione — mostra pattern + timer
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = FONT.bold(14);
+    ctx.textAlign = 'center';
+    ctx.fillText('[ MEMORIZE ]', cx, 85);
 
-  // Key pattern
-  ctx.fillStyle = COLORS.white;
+    ctx.fillStyle = COLORS.white;
+    ctx.font = FONT.bold(34);
+    ctx.fillText(round.key.join('  '), cx, 140);
+
+    // Timer bar
+    const barW = 200;
+    const barH = 4;
+    const barX = cx - barW / 2;
+    const barY = 170;
+    const pct = Math.max(0, h.memorizeTimer / 3000);
+    ctx.fillStyle = COLORS.grayDark;
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = pct > 0.3 ? COLORS.cyan : COLORS.magenta;
+    ctx.fillRect(barX, barY, barW * pct, barH);
+
+    ctx.fillStyle = COLORS.grayLight;
+    ctx.font = FONT.size(11);
+    ctx.fillText(`${Math.ceil(h.memorizeTimer / 1000)}s`, cx, barY + 20);
+
+    state.optionBoxes = [];
+    state.buttons.skip = null;
+    return;
+  }
+
+  // Fase scelta — pattern nascosto
+  ctx.fillStyle = COLORS.grayDark;
+  ctx.font = FONT.size(14);
+  ctx.textAlign = 'center';
+  ctx.fillText('[ KEY HIDDEN ]', cx, 85);
+
+  // Pattern offuscato
+  const hidden = round.key.map(() => '?').join('  ');
+  ctx.fillStyle = COLORS.grayDark;
   ctx.font = FONT.bold(34);
-  ctx.fillText(round.key.join('  '), cx, 130);
+  ctx.fillText(hidden, cx, 140);
 
   // Separator
   ctx.strokeStyle = COLORS.grayDark;
   ctx.beginPath();
-  ctx.moveTo(cx - 120, 155);
-  ctx.lineTo(cx + 120, 155);
+  ctx.moveTo(cx - 120, 165);
+  ctx.lineTo(cx + 120, 165);
   ctx.stroke();
 
   // Label
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('MATCH PATTERN [1-3]', cx, 175);
+  ctx.fillText('MATCH PATTERN [1-3]', cx, 185);
 
   // Options
   const optW = 240;
   const optH = 60;
   const gap = 14;
-  const startY = 195;
+  const startY = 205;
   state.optionBoxes = [];
 
   for (let i = 0; i < round.options.length; i++) {
     const x = cx - optW / 2;
     const y = startY + i * (optH + gap);
 
-    let bg = COLORS.bgLight;
-    let border = COLORS.grayDark;
+    const optBox = { x, y, w: optW, h: optH };
+    const optHover = !feedback && isHovered(state, optBox);
+
+    let bg = optHover ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
+    let border = optHover ? COLORS.cyan : COLORS.grayDark;
     let txt = COLORS.white;
 
     if (feedback && feedback.index === i) {
@@ -272,6 +339,33 @@ function drawRight(state, ctx, H) {
     ctx.fillText(round.options[i].join('  '), cx + 8, y + optH / 2 + 8);
 
     state.optionBoxes.push({ x, y, w: optW, h: optH, index: i });
+  }
+
+  // Skip button
+  if (!feedback) {
+    const skipW = 120;
+    const skipH = 32;
+    const skipX = cx - skipW / 2;
+    const skipY = startY + round.options.length * (optH + gap) + 10;
+    const skipBox = { x: skipX, y: skipY, w: skipW, h: skipH };
+    const skipHover = isHovered(state, skipBox);
+
+    ctx.fillStyle = skipHover ? 'rgba(136,136,136,0.1)' : 'transparent';
+    roundRect(ctx, skipX, skipY, skipW, skipH, 4);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.gray;
+    ctx.lineWidth = 1;
+    roundRect(ctx, skipX, skipY, skipW, skipH, 4);
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.grayLight;
+    ctx.font = FONT.size(12);
+    ctx.textAlign = 'center';
+    ctx.fillText('SKIP [S]', cx, skipY + skipH / 2 + 4);
+
+    state.buttons.skip = skipBox;
+  } else {
+    state.buttons.skip = null;
   }
 }
 
@@ -312,7 +406,10 @@ function drawDayEndOverlay(state, ctx, W, H) {
   const btnX = cx - btnW / 2;
   const btnY = 330;
 
-  ctx.fillStyle = COLORS.bgLight;
+  const dayBtn = { x: btnX, y: btnY, w: btnW, h: btnH };
+  const dayBtnHover = isHovered(state, dayBtn);
+
+  ctx.fillStyle = dayBtnHover ? 'rgba(0,229,255,0.1)' : COLORS.bgLight;
   roundRect(ctx, btnX, btnY, btnW, btnH, 4);
   ctx.fill();
   ctx.strokeStyle = COLORS.cyan;
@@ -324,5 +421,9 @@ function drawDayEndOverlay(state, ctx, W, H) {
   ctx.font = FONT.bold(16);
   ctx.fillText(`[ DAY ${state.day + 1} ]`, cx, btnY + btnH / 2 + 5);
 
-  state.buttons.nextDay = { x: btnX, y: btnY, w: btnW, h: btnH };
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.size(11);
+  ctx.fillText('press ENTER', cx, btnY + btnH + 22);
+
+  state.buttons.nextDay = dayBtn;
 }

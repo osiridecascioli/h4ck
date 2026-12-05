@@ -30,6 +30,13 @@ function generateWrongPattern(correct) {
  * Genera un round completo: pattern chiave + opzioni (una corretta, le altre sbagliate).
  * @returns {{ key: string[], options: string[][], correctIndex: number }}
  */
+/**
+ * Controlla se due pattern sono identici.
+ */
+function patternsEqual(a, b) {
+  return a.length === b.length && a.every((s, i) => s === b[i]);
+}
+
 export function generateRound() {
   const key = generatePattern(PATTERN.symbolCount);
   const correctIndex = Math.floor(Math.random() * PATTERN.optionCount);
@@ -39,7 +46,17 @@ export function generateRound() {
     if (i === correctIndex) {
       options.push([...key]);
     } else {
-      options.push(generateWrongPattern(key));
+      // Genera opzione sbagliata unica (diversa dal key e dalle altre)
+      let wrong;
+      let attempts = 0;
+      do {
+        wrong = generateWrongPattern(key);
+        attempts++;
+      } while (
+        attempts < 20 &&
+        options.some((o) => patternsEqual(o, wrong))
+      );
+      options.push(wrong);
     }
   }
 

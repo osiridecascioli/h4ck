@@ -38,15 +38,14 @@ La soddisfazione viene da: pattern risolto → soldi → upgrade → target più
 
 ## 3. Minigame: Hacking
 
-### Fase 1 — Pattern Matching (MVP)
+### Fase 1 — Pattern Matching con Memoria (MVP)
 
-Il gioco mostra un **pattern chiave** (sequenza di simboli) e 3-4 opzioni.
-Il giocatore deve trovare quello identico.
+Il gioco mostra un **pattern chiave** (sequenza di simboli) per alcuni secondi, poi lo nasconde. Il giocatore deve scegliere l'opzione identica a memoria.
 
 ```
   HACK: mail_server_04
 
-  Key:  [◆ ▲ ● ◆]
+  Key:  [◆ ▲ ● ◆]    ← visibile per 2-3 secondi, poi scompare
 
   A) [◆ ▲ ■ ◆]
   B) [◆ ▲ ● ◆]  ← corretto
@@ -54,9 +53,11 @@ Il giocatore deve trovare quello identico.
 ```
 
 **Scalabilità della difficoltà:**
-- Simboli nel pattern: 3 (easy) → 6+ (hard)
-- Opzioni: 3 (easy) → 4-5 (hard)
-- Somiglianza tra opzioni: bassa (easy) → altissima (hard, 1 simbolo diverso)
+- Simboli nel pattern: 4 (base) → 6+ (hard)
+- Opzioni: 3 (base) → 4-5 (hard)
+- Tempo di visualizzazione: 3s (base) → più lungo per pattern complessi (tier alti)
+- Somiglianza tra opzioni: media (base) → altissima (hard, 1 simbolo diverso)
+- **Futuro (tier alti):** pattern troppo complessi per pochi secondi → il pattern resta visibile ma le opzioni sono estremamente simili (mix approccio A/B)
 
 ### Fase 2 — Sequence Memory (unlock via skill tree)
 
@@ -84,14 +85,21 @@ Stile Simon Says. Il gioco mostra una sequenza, poi la nasconde. Il giocatore la
 
 Ogni target ha un **livello di detection** che parte da 0.
 
-| Evento | Effetto |
-|--------|---------|
-| Pattern sbagliato | Detection +1 |
-| Pattern corretto | Hack progredisce |
-| Detection al massimo (3) | Hack fallito, $0, azione sprecata |
-| Hack completato | Reward pieno + eventuali bonus |
+| Esito | Azione | Reward | Combo | Detection |
+|-------|--------|--------|-------|-----------|
+| Corretto | Consumata | Sì + combo bonus | +1 | Invariata |
+| Skip | Consumata | $0 | Reset | Invariata |
+| Sbagliato | Consumata | $0 | Reset | +1 |
+| Detection al massimo (3) | -- | Hack fallito | Reset | -- |
 
-Il rischio non è nel timer ma nella **scelta del target**: target difficili hanno pattern più complessi → più chance di sbagliare → più chance di detection.
+**Tre scelte tattiche:**
+- Sicuro della risposta → rispondi, prendi reward e combo
+- Insicuro → skippa, perdi azione e combo ma salvi la detection
+- Rischi → se sbagli perdi tutto + detection sale
+
+**Nota futura:** a tier alti lo skip non sarà disponibile (sistemi di sicurezza avanzati non ti lasciano disconnettere).
+
+Il rischio non è nel timer ma nella **scelta del target**: target difficili hanno pattern più complessi (4+ simboli, opzioni molto simili) → più chance di sbagliare → più chance di detection.
 
 Upgrade del ramo CPU riducono la velocità con cui sale la detection o rendono i pattern più leggibili.
 
@@ -147,10 +155,10 @@ Rende l'hacking più facile e meno rischioso.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
-| CPU v2 | Pattern: 1 opzione sbagliata evidenziata | $500 |
-| CPU v3 | Detection max +1 (da 3 a 4) | $1,500 |
-| CPU v4 | Pattern: opzioni ridotte di 1 | $4,000 |
-| CPU v5 | Sblocca Sequence Memory (nuovo tipo minigame) | $10,000 |
+| CPU v2 | Pattern: 1 opzione sbagliata evidenziata | $1,500 |
+| CPU v3 | Detection max +1 (da 3 a 4) | $4,000 |
+| CPU v4 | Pattern: opzioni ridotte di 1 | $8,000 |
+| CPU v5 | Sblocca Sequence Memory (nuovo tipo minigame) | $18,000 |
 
 ### Ramo RAM — Parallelo & Combo
 
@@ -158,10 +166,10 @@ Più azioni, combo più potenti.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
-| RAM v2 | +1 azione/giorno | $600 |
-| RAM v3 | Combo moltiplicatori +0.5 per tier | $2,000 |
-| RAM v4 | +2 azioni/giorno | $5,000 |
-| RAM v5 | Combo 5+ = x4.0 invece di x3.0 | $12,000 |
+| RAM v2 | +1 azione/giorno | $2,000 |
+| RAM v3 | Combo moltiplicatori +0.5 per tier | $4,500 |
+| RAM v4 | +2 azioni/giorno | $9,000 |
+| RAM v5 | Combo 5+ = x4.0 invece di x3.0 | $20,000 |
 
 ### Ramo SCRIPTS — Automazione
 
@@ -169,10 +177,10 @@ Hack passivi e income automatico.
 
 | Nodo | Effetto | Costo indicativo |
 |------|---------|-------------------|
-| Script v1 | Auto-hack 1 target tier 1/giorno (no azione) | $800 |
-| Script v2 | Auto-hack guadagna il 100% (invece del 50%) | $2,500 |
-| Bot v1 | Auto-hack 2 target tier 1/giorno | $6,000 |
-| Botnet | Auto-hack 1 target tier 2/giorno | $15,000 |
+| Script v1 | Auto-hack 1 target tier 1/giorno (no azione) | $2,500 |
+| Script v2 | Auto-hack guadagna il 100% (invece del 50%) | $5,000 |
+| Bot v1 | Auto-hack 2 target tier 1/giorno | $10,000 |
+| Botnet | Auto-hack 1 target tier 2/giorno | $22,000 |
 
 > **Nota bilanciamento**: i costi sono indicativi. Il bilanciamento reale verrà fatto con playtest.
 > Regola d'oro: a qualsiasi punto della partita, il prossimo upgrade dovrebbe costare circa 1-2 giorni di guadagno.
@@ -286,6 +294,13 @@ Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "casca
 - **No timer reale**: il ritmo viene dal sistema a giorni, non da secondi/minuti.
 - **Cadenza costante**: il giocatore compra sempre qualcosa ogni 1-2 giorni. Mai "devo grindare 10 giorni per il prossimo upgrade".
 - **Trama**: verrà aggiunta in una sessione futura. Il framework è pronto (target con nomi narrativi, possibili messaggi tra un giorno e l'altro).
+
+### Idee future (backlog UX)
+- **Azioni: quadratini → numero arabo**: quando le azioni per giorno superano N (da calibrare, probabilmente 6-8), i quadratini diventano illeggibili. Passare a numero arabo (es. "7/10") oltre quella soglia.
+
+### Idee future (backlog visivo)
+- **Grafico live hack/soldi**: un grafico che si muove in tempo reale mostrando l'andamento dei guadagni e degli hack completati. Dà movimento allo schermo e senso di progressione.
+- **Ticker secondario**: un pannello più piccolo con "rumore di fondo" del mondo hacker. Possibilità: hack globali che avvengono nel mondo, andamento finto di crypto, newsfeed con titoli generati. Pura atmosfera, non gameplay.
 - **Salvataggio**: localStorage. Il gioco salva lo stato automaticamente tra i giorni.
 - **Piattaforma**: solo desktop. Nessun supporto mobile per ora.
 - **Priorità assoluta**: il minigame di pattern matching deve essere divertente *prima* di costruire tutto il resto. La prima sessione di coding produce solo quello, giocabile e testabile.

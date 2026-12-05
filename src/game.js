@@ -27,6 +27,9 @@ export function createState() {
     // Day end overlay
     showDayEnd: false,
 
+    // Input
+    mouse: null, // { x, y } or null
+
     // Hitbox (populate during render)
     targetBoxes: [],
     optionBoxes: [],
@@ -47,18 +50,32 @@ export function startHack(state, targetIndex) {
     round: generateRound(),
     detection: 0,
     feedback: null,
+    phase: 'memorize',  // 'memorize' | 'choose'
+    memorizeTimer: 3000, // ms rimanenti per memorizzare
   };
 }
 
 /** Seleziona un'opzione pattern. */
 export function selectOption(state, index) {
   const h = state.hack;
-  if (!h || h.feedback) return;
+  if (!h || h.feedback || h.phase !== 'choose') return;
 
   const correct = index === h.round.correctIndex;
   h.feedback = { type: correct ? 'correct' : 'wrong', index };
 
   setTimeout(() => finishFeedback(state), TIMING.newPatternDelay);
+}
+
+/** Skip: abbandona l'hack. Perdi azione e combo, detection invariata. */
+export function skipHack(state) {
+  const h = state.hack;
+  if (!h || h.feedback || h.phase !== 'choose') return;
+
+  state.actionsLeft -= 1;
+  state.combo = 0;
+  addFlyingText(state, 'SKIP', 'grayLight');
+  state.hack = null;
+  checkDayEnd(state);
 }
 
 /** Dopo il feedback, risolvi l'esito. */
@@ -96,8 +113,10 @@ function finishFeedback(state) {
       state.hack = null;
       checkDayEnd(state);
     } else {
-      // Nuovo pattern, continua
+      // Nuovo pattern, continua — torna in memorize
       h.round = generateRound();
+      h.phase = 'memorize';
+      h.memorizeTimer = 3000;
     }
   }
 }
@@ -139,6 +158,15 @@ function addFlyingText(state, text, color, offsetY) {
 
 /** Update loop. */
 export function update(state, dt) {
+  // Memorize timer
+  const h = state.hack;
+  if (h && h.phase === 'memorize') {
+    h.memorizeTimer -= dt;
+    if (h.memorizeTimer <= 0) {
+      h.phase = 'choose';
+    }
+  }
+
   if (state.shakeTime > 0) {
     state.shakeTime = Math.max(0, state.shakeTime - dt);
   }
