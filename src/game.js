@@ -1,7 +1,11 @@
 import { generateRound } from './systems/pattern.js';
 import { generateTargets } from './systems/targets.js';
 import { getComboMultiplier } from './systems/combo.js';
+import { getMemorizeBonusMs } from './systems/upgrades.js';
 import { PATTERN, TIMING, DAY } from './utils/constants.js';
+
+/** Tempo memorize base in ms. */
+const BASE_MEMORIZE_MS = 3000;
 
 /**
  * Crea lo stato iniziale.
@@ -54,7 +58,7 @@ export function startHack(state, targetIndex) {
     detection: 0,
     feedback: null,
     phase: 'memorize',  // 'memorize' | 'choose'
-    memorizeTimer: 3000, // ms rimanenti per memorizzare
+    memorizeTimer: getMemorizeTime(state),
   };
 }
 
@@ -107,7 +111,7 @@ export function finishFeedback(state) {
     // Sbagliato
     h.detection += 1;
     state.shakeTime = TIMING.shakeDecay;
-    if (h.detection >= getDetectionMax(state)) {
+    if (h.detection >= PATTERN.detectionMax) {
       // Detected — hack fallito
       state.actionsLeft -= 1;
       state.combo = 0;
@@ -119,14 +123,14 @@ export function finishFeedback(state) {
       // Nuovo pattern, continua — torna in memorize
       h.round = generateRound();
       h.phase = 'memorize';
-      h.memorizeTimer = 3000;
+      h.memorizeTimer = getMemorizeTime(state);
     }
   }
 }
 
-/** Detection max corrente (base + upgrade). */
-export function getDetectionMax(state) {
-  return state.upgrades.has('cpu_v3') ? PATTERN.detectionMax + 1 : PATTERN.detectionMax;
+/** Tempo memorize corrente in ms (base + bonus CPU). */
+export function getMemorizeTime(state) {
+  return BASE_MEMORIZE_MS + getMemorizeBonusMs(state.upgrades);
 }
 
 function checkDayEnd(state) {

@@ -1,8 +1,8 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { UPGRADE_DEFS, getAvailableUpgrades, buyUpgrade } from '../src/systems/upgrades.js';
-import { createState, startHack, getDetectionMax, nextDay } from '../src/game.js';
-import { PATTERN, DAY } from '../src/utils/constants.js';
+import { UPGRADE_DEFS, getAvailableUpgrades, getMemorizeBonusMs, buyUpgrade } from '../src/systems/upgrades.js';
+import { createState, startHack, getMemorizeTime, nextDay } from '../src/game.js';
+import { DAY } from '../src/utils/constants.js';
 
 describe('UPGRADE_DEFS', () => {
   it('contiene almeno 3 upgrade', () => {
@@ -25,16 +25,24 @@ describe('UPGRADE_DEFS', () => {
 });
 
 describe('getAvailableUpgrades', () => {
-  it('restituisce tutti gli upgrade se nessuno posseduto', () => {
+  it('restituisce tutti gli upgrade senza requisiti se nessuno posseduto', () => {
     const available = getAvailableUpgrades(new Set());
-    assert.equal(available.length, UPGRADE_DEFS.length);
+    // cpu_v3 richiede cpu_v2, quindi non dovrebbe apparire
+    assert.ok(!available.some((u) => u.id === 'cpu_v3'));
+    assert.ok(available.some((u) => u.id === 'cpu_v2'));
+    assert.ok(available.some((u) => u.id === 'ram_v2'));
   });
 
   it('esclude gli upgrade già posseduti', () => {
     const owned = new Set(['cpu_v2']);
     const available = getAvailableUpgrades(owned);
     assert.ok(!available.some((u) => u.id === 'cpu_v2'));
-    assert.equal(available.length, UPGRADE_DEFS.length - 1);
+  });
+
+  it('mostra cpu_v3 quando cpu_v2 è posseduto', () => {
+    const owned = new Set(['cpu_v2']);
+    const available = getAvailableUpgrades(owned);
+    assert.ok(available.some((u) => u.id === 'cpu_v3'));
   });
 
   it('restituisce array vuoto se tutti posseduti', () => {
@@ -44,12 +52,26 @@ describe('getAvailableUpgrades', () => {
   });
 });
 
+describe('getMemorizeBonusMs', () => {
+  it('restituisce 0 senza upgrade', () => {
+    assert.equal(getMemorizeBonusMs(new Set()), 0);
+  });
+
+  it('aggiunge 1500ms con cpu_v2', () => {
+    assert.equal(getMemorizeBonusMs(new Set(['cpu_v2'])), 1500);
+  });
+
+  it('aggiunge 4500ms con cpu_v2 + cpu_v3', () => {
+    assert.equal(getMemorizeBonusMs(new Set(['cpu_v2', 'cpu_v3'])), 4500);
+  });
+});
+
 describe('buyUpgrade', () => {
   let state;
 
   beforeEach(() => {
     state = createState();
-    state.money = 5000;
+    state.money = 10000;
   });
 
   it('compra un upgrade valido e scala i soldi', () => {
@@ -57,7 +79,7 @@ describe('buyUpgrade', () => {
     const result = buyUpgrade(state, 'cpu_v2');
     assert.equal(result, true);
     assert.ok(state.upgrades.has('cpu_v2'));
-    assert.equal(state.money, 5000 - cost);
+    assert.equal(state.money, 10000 - cost);
   });
 
   it('non compra se soldi insufficienti', () => {
@@ -81,6 +103,19 @@ describe('buyUpgrade', () => {
     assert.equal(result, false);
   });
 
+  it('non compra cpu_v3 senza cpu_v2', () => {
+    const result = buyUpgrade(state, 'cpu_v3');
+    assert.equal(result, false);
+    assert.ok(!state.upgrades.has('cpu_v3'));
+  });
+
+  it('compra cpu_v3 dopo cpu_v2', () => {
+    buyUpgrade(state, 'cpu_v2');
+    const result = buyUpgrade(state, 'cpu_v3');
+    assert.equal(result, true);
+    assert.ok(state.upgrades.has('cpu_v3'));
+  });
+
   it('RAM v2 incrementa actionsPerDay e actionsLeft', () => {
     const before = state.actionsPerDay;
     const beforeLeft = state.actionsLeft;
@@ -90,35 +125,33 @@ describe('buyUpgrade', () => {
   });
 });
 
-describe('getDetectionMax', () => {
-  it('restituisce il valore base senza upgrade', () => {
+describe('getMemorizeTime', () => {
+  it('restituisce il tempo base senza upgrade', () => {
     const state = createState();
-    assert.equal(getDetectionMax(state), PATTERN.detectionMax);
+    assert.equal(getMemorizeTime(state), 3000);
   });
 
-  it('restituisce base +1 con cpu_v3', () => {
+  it('aumenta con cpu_v2', () => {
     const state = createState();
+    state.upgrades.add('cpu_v2');
+    assert.equal(getMemorizeTime(state), 4500);
+  });
+
+  it('aumenta ancora con cpu_v3', () => {
+    const state = createState();
+    state.upgrades.add('cpu_v2');
     state.upgrades.add('cpu_v3');
-    assert.equal(getDetectionMax(state), PATTERN.detectionMax + 1);
+    assert.equal(getMemorizeTime(state), 7500);
   });
 });
 
 describe('integrazione upgrade + gameplay', () => {
-  it('detection max aumentata permette più errori', () => {
+  it('memorize timer usa il bonus CPU quando si inizia un hack', () => {
     const state = createState();
-    state.money = 10000;
-    buyUpgrade(state, 'cpu_v3');
-
+    state.money = 5000;
+    buyUpgrade(state, 'cpu_v2');
     startHack(state, 0);
-    state.hack.phase = 'choose';
-
-    // Simula errori fino al vecchio max
-    for (let i = 0; i < PATTERN.detectionMax; i++) {
-      state.hack.detection = i;
-    }
-    // Con cpu_v3 non dovrebbe essere ancora game over
-    state.hack.detection = PATTERN.detectionMax;
-    assert.ok(state.hack.detection < getDetectionMax(state));
+    assert.equal(state.hack.memorizeTimer, 4500);
   });
 
   it('RAM v2 persiste al cambio giorno', () => {

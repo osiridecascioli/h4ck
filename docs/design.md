@@ -189,24 +189,31 @@ Hack passivi e income automatico.
 
 ## 8. Target e Progressione
 
-### Tier dei target
+### Tier 1 — Costo 1 azione, $200-500, disponibile da subito
 
-| Tier | Tipo | Reward base | Pattern | Costo azione | Sbloccato da |
-|------|------|-------------|---------|-------------|-------------|
-| 1 | Mail servers | $200-500 | 3 simboli, 3 opzioni | 1 | Inizio |
-| 2 | Database | $800-2,000 | 4 simboli, 4 opzioni | 2 | Giorno ~4 |
-| 3 | Corporate servers | $3,000-8,000 | 5 simboli, 4 opzioni simili | 3 | Giorno ~8 |
-| 4 | Mega-corp (finale) | $50,000 | 6 simboli, 5 opzioni, multi-round | Tutte | Giorno ~12 |
+Varianti con difficoltà percepita simile ma challenge diverso:
+
+| Variante | Servizio | Simboli | Opzioni | Tempo memo | Note |
+|----------|----------|---------|---------|------------|------|
+| A | Mail (dovecot, postfix) | 4 | 3 | 3s | Base, opzioni distinte |
+| B | Web (nginx, apache) | 4 | 3 | 3s | Opzioni molto simili (1 simbolo diverso) |
+| C | DNS (bind, dnsmasq) | 5 | 3 | 2.5s | Più simboli, meno tempo |
+
+Il pool giornaliero pesca un mix di varianti. Stessa fascia economica, pattern diverso = il giocatore non si annoia.
+
+### Tier 2+ — Da definire
+
+Sbloccati quando il giocatore ha più azioni/giorno (upgrade RAM). Costo 2+ azioni, reward più alto, pattern più complessi. Dettagli definiti in sessione futura.
+
+### Target Finale — Mega-corp
+
+Multi-round (3-5 pattern di fila), 6 simboli, 5 opzioni molto simili. Reward $50,000. Triggera l'ending. Sbloccato dal giorno ~12. Il giocatore deve averlo preparato con upgrade sufficienti.
 
 ### Pool di target
 
-Ogni giorno il giocatore vede 4-6 target disponibili, mix di tier.
-I target si rigenerano ogni giorno (nuovi nomi, stessi tier).
-
-### Target Finale
-
-L'ultimo hack è speciale: multi-round (3-5 pattern di fila), reward enorme, triggera l'ending.
-Il giocatore deve averlo preparato con upgrade sufficienti.
+Ogni giorno il giocatore vede 4-6 target disponibili, mix di varianti/tier.
+I target si rigenerano ogni giorno (nuovi nomi, stesse regole di tier).
+Nomi realistici legati al tipo di servizio (flavour hacker).
 
 ---
 

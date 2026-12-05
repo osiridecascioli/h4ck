@@ -3,6 +3,7 @@ import { buyUpgrade } from './systems/upgrades.js';
 import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
+import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -27,7 +28,14 @@ canvas.addEventListener('click', (e) => {
   const mx = (e.clientX - rect.left) * (CANVAS.width / rect.width);
   const my = (e.clientY - rect.top) * (CANVAS.height / rect.height);
 
+  if (handleAdminClick(state, mx, my)) return;
+
   if (state.showDayEnd) {
+    if (state.upgradeBoxes) {
+      for (const b of state.upgradeBoxes) {
+        if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
+      }
+    }
     if (hitTest(mx, my, state.buttons.nextDay)) nextDay(state);
     return;
   }
@@ -35,11 +43,6 @@ canvas.addEventListener('click', (e) => {
   if (!state.hack) {
     for (const b of state.targetBoxes) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
-    }
-    if (state.upgradeBoxes) {
-      for (const b of state.upgradeBoxes) {
-        if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
-      }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
   } else if (!state.hack.feedback) {
@@ -52,6 +55,8 @@ canvas.addEventListener('click', (e) => {
 
 // --- Keyboard ---
 window.addEventListener('keydown', (e) => {
+  if (e.key === '`') { toggleAdmin(); return; }
+
   if (state.showDayEnd) {
     if (e.key === 'Enter' || e.key === ' ' || e.key === '1') nextDay(state);
     return;
