@@ -1,4 +1,5 @@
 import { createState, startHack, selectOption, skipHack, nextDay, endDayEarly, update } from './game.js';
+import { buyUpgrade } from './systems/upgrades.js';
 import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
@@ -34,6 +35,11 @@ canvas.addEventListener('click', (e) => {
   if (!state.hack) {
     for (const b of state.targetBoxes) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
+    }
+    if (state.upgradeBoxes) {
+      for (const b of state.upgradeBoxes) {
+        if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
+      }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
   } else if (!state.hack.feedback) {

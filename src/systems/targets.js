@@ -11,7 +11,7 @@ const TARGET_NAMES = [
  * Genera un reward casuale tra min e max (arrotondato a 50).
  * @returns {number}
  */
-function randomReward() {
+export function randomReward() {
   const raw = REWARD.min + Math.random() * (REWARD.max - REWARD.min);
   return Math.round(raw / 50) * 50;
 }

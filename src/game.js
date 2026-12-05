@@ -15,6 +15,9 @@ export function createState() {
     combo: 0,
     targets: generateTargets(),
 
+    // Upgrade comprati
+    upgrades: new Set(),
+
     // Hack attivo (null = idle, mostra "select target")
     hack: null,
     // { targetIndex, target, round, detection, feedback }
@@ -79,7 +82,7 @@ export function skipHack(state) {
 }
 
 /** Dopo il feedback, risolvi l'esito. */
-function finishFeedback(state) {
+export function finishFeedback(state) {
   const h = state.hack;
   if (!h) return;
 
@@ -104,7 +107,7 @@ function finishFeedback(state) {
     // Sbagliato
     h.detection += 1;
     state.shakeTime = TIMING.shakeDecay;
-    if (h.detection >= PATTERN.detectionMax) {
+    if (h.detection >= getDetectionMax(state)) {
       // Detected — hack fallito
       state.actionsLeft -= 1;
       state.combo = 0;
@@ -119,6 +122,11 @@ function finishFeedback(state) {
       h.memorizeTimer = 3000;
     }
   }
+}
+
+/** Detection max corrente (base + upgrade). */
+export function getDetectionMax(state) {
+  return state.upgrades.has('cpu_v3') ? PATTERN.detectionMax + 1 : PATTERN.detectionMax;
 }
 
 function checkDayEnd(state) {

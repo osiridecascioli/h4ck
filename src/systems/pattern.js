@@ -5,7 +5,7 @@ import { SYMBOLS, PATTERN } from '../utils/constants.js';
  * @param {number} length - Numero di simboli nel pattern
  * @returns {string[]}
  */
-function generatePattern(length) {
+export function generatePattern(length) {
   const pattern = [];
   for (let i = 0; i < length; i++) {
     pattern.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
@@ -18,7 +18,7 @@ function generatePattern(length) {
  * @param {string[]} correct - Il pattern corretto
  * @returns {string[]}
  */
-function generateWrongPattern(correct) {
+export function generateWrongPattern(correct) {
   const wrong = [...correct];
   const idx = Math.floor(Math.random() * wrong.length);
   const available = SYMBOLS.filter((s) => s !== wrong[idx]);
@@ -33,7 +33,7 @@ function generateWrongPattern(correct) {
 /**
  * Controlla se due pattern sono identici.
  */
-function patternsEqual(a, b) {
+export function patternsEqual(a, b) {
   return a.length === b.length && a.every((s, i) => s === b[i]);
 }
 

@@ -62,8 +62,8 @@ export const COMBO_MULTIPLIERS = [1.0, 1.5, 2.0, 2.5, 3.0];
 
 /** Durate animazioni (ms) */
 export const TIMING = {
-  feedbackDuration: 500,
-  newPatternDelay: 600,
+  feedbackDuration: 300,
+  newPatternDelay: 300,
   shakeDecay: 400,
   flashDuration: 400,
   flyDuration: 1000,

@@ -297,6 +297,7 @@ Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "casca
 
 ### Idee future (backlog UX)
 - **Azioni: quadratini → numero arabo**: quando le azioni per giorno superano N (da calibrare, probabilmente 6-8), i quadratini diventano illeggibili. Passare a numero arabo (es. "7/10") oltre quella soglia.
+- **Speed bonus**: rispondi prima che il timer scada per un moltiplicatore extra sul reward. Più tempo resta, più guadagni. Crea tensione: aspetto per essere sicuro (safe) o rispondo subito per il bonus (rischio)?
 
 ### Idee future (backlog visivo)
 - **Grafico live hack/soldi**: un grafico che si muove in tempo reale mostrando l'andamento dei guadagni e degli hack completati. Dà movimento allo schermo e senso di progressione.

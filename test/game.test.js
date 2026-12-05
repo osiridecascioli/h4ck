@@ -1,0 +1,371 @@
+import { describe, it, beforeEach, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createState,
+  startHack,
+  selectOption,
+  skipHack,
+  finishFeedback,
+  nextDay,
+  endDayEarly,
+  update,
+} from '../src/game.js';
+import { DAY, PATTERN, TIMING } from '../src/utils/constants.js';
+
+/** Crea uno stato con un hack attivo in fase 'choose'. */
+function stateWithHack() {
+  const state = createState();
+  startHack(state, 0);
+  // Forza la fase a 'choose' (bypassa il timer memorize)
+  state.hack.phase = 'choose';
+  state.hack.memorizeTimer = 0;
+  return state;
+}
+
+describe('createState', () => {
+  it('restituisce lo stato iniziale con i valori corretti', () => {
+    const s = createState();
+    assert.equal(s.money, 0);
+    assert.equal(s.day, 1);
+    assert.equal(s.actionsLeft, DAY.actionsPerDay);
+    assert.equal(s.combo, 0);
+    assert.equal(s.hack, null);
+    assert.equal(s.targets.length, DAY.targetCount);
+    assert.equal(s.showDayEnd, false);
+  });
+});
+
+describe('startHack', () => {
+  it('inizia un hack su un target valido', () => {
+    const s = createState();
+    startHack(s, 0);
+    assert.notEqual(s.hack, null);
+    assert.equal(s.hack.targetIndex, 0);
+    assert.equal(s.hack.target, s.targets[0]);
+    assert.equal(s.hack.detection, 0);
+    assert.equal(s.hack.phase, 'memorize');
+  });
+
+  it('non inizia se c\'è già un hack attivo', () => {
+    const s = createState();
+    startHack(s, 0);
+    const firstHack = s.hack;
+    startHack(s, 1);
+    assert.equal(s.hack, firstHack); // Invariato
+  });
+
+  it('non inizia se azioni esaurite', () => {
+    const s = createState();
+    s.actionsLeft = 0;
+    startHack(s, 0);
+    assert.equal(s.hack, null);
+  });
+
+  it('non inizia con indice target non valido', () => {
+    const s = createState();
+    startHack(s, 99);
+    assert.equal(s.hack, null);
+  });
+});
+
+describe('selectOption — risposta corretta', () => {
+  it('imposta feedback correct', () => {
+    // Mock setTimeout per evitare side-effect asincrono
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = stateWithHack();
+    const correctIdx = s.hack.round.correctIndex;
+    selectOption(s, correctIdx);
+
+    assert.equal(s.hack.feedback.type, 'correct');
+    assert.equal(s.hack.feedback.index, correctIdx);
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+});
+
+describe('selectOption — risposta sbagliata', () => {
+  it('imposta feedback wrong', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = stateWithHack();
+    const correctIdx = s.hack.round.correctIndex;
+    const wrongIdx = (correctIdx + 1) % PATTERN.optionCount;
+    selectOption(s, wrongIdx);
+
+    assert.equal(s.hack.feedback.type, 'wrong');
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+});
+
+describe('selectOption — guardrail', () => {
+  it('non fa nulla senza hack attivo', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = createState();
+    selectOption(s, 0); // Nessun hack attivo
+    assert.equal(s.hack, null);
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+
+  it('non fa nulla se feedback già presente', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'correct', index: 0 };
+    const fb = s.hack.feedback;
+    selectOption(s, 1);
+    assert.equal(s.hack.feedback, fb); // Invariato
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+
+  it('non fa nulla in fase memorize', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = createState();
+    startHack(s, 0);
+    // phase è 'memorize' di default
+    selectOption(s, 0);
+    assert.equal(s.hack.feedback, null);
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+});
+
+describe('finishFeedback — risposta corretta', () => {
+  it('aggiunge reward e incrementa combo', () => {
+    const s = stateWithHack();
+    const reward = s.hack.target.reward;
+    s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
+
+    const moneyBefore = s.money;
+    const actionsBefore = s.actionsLeft;
+
+    finishFeedback(s);
+
+    assert.equal(s.combo, 1);
+    assert.equal(s.money, moneyBefore + reward); // combo 1 → x1.0
+    assert.equal(s.actionsLeft, actionsBefore - 1);
+    assert.equal(s.hack, null); // hack concluso
+  });
+
+  it('applica il moltiplicatore combo', () => {
+    const s = stateWithHack();
+    s.combo = 2; // Prossimo hack sarà combo 3 → x2.0
+    const reward = s.hack.target.reward;
+    s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
+
+    finishFeedback(s);
+
+    assert.equal(s.combo, 3);
+    assert.equal(s.money, Math.round(reward * 2.0));
+  });
+
+  it('mostra day end se azioni esaurite', () => {
+    const s = stateWithHack();
+    s.actionsLeft = 1;
+    s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
+
+    finishFeedback(s);
+
+    assert.equal(s.actionsLeft, 0);
+    assert.equal(s.showDayEnd, true);
+  });
+});
+
+describe('finishFeedback — risposta sbagliata', () => {
+  it('incrementa detection sull\'hack', () => {
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'wrong', index: 0 };
+
+    finishFeedback(s);
+
+    // Detection era 0, ora 1 — non ancora al max, hack continua
+    assert.notEqual(s.hack, null);
+    assert.equal(s.hack.detection, 1);
+  });
+
+  it('genera un nuovo round e torna in memorize', () => {
+    const s = stateWithHack();
+    const oldRound = s.hack.round;
+    s.hack.feedback = { type: 'wrong', index: 0 };
+
+    finishFeedback(s);
+
+    assert.notEqual(s.hack.round, oldRound);
+    assert.equal(s.hack.phase, 'memorize');
+    assert.equal(s.hack.memorizeTimer, 3000);
+  });
+
+  it('detection al max → hack fallito, combo reset', () => {
+    const s = stateWithHack();
+    s.combo = 3;
+    s.hack.detection = PATTERN.detectionMax - 1; // Un errore porta al max
+    s.hack.feedback = { type: 'wrong', index: 0 };
+
+    const actionsBefore = s.actionsLeft;
+    finishFeedback(s);
+
+    assert.equal(s.hack, null); // hack terminato
+    assert.equal(s.combo, 0); // combo resettato
+    assert.equal(s.actionsLeft, actionsBefore - 1);
+  });
+
+  it('detection al max con azioni esaurite → day end', () => {
+    const s = stateWithHack();
+    s.actionsLeft = 1;
+    s.hack.detection = PATTERN.detectionMax - 1;
+    s.hack.feedback = { type: 'wrong', index: 0 };
+
+    finishFeedback(s);
+
+    assert.equal(s.showDayEnd, true);
+  });
+});
+
+describe('skipHack', () => {
+  it('consuma azione e resetta combo', () => {
+    const s = stateWithHack();
+    s.combo = 3;
+    const actionsBefore = s.actionsLeft;
+
+    skipHack(s);
+
+    assert.equal(s.combo, 0);
+    assert.equal(s.actionsLeft, actionsBefore - 1);
+    assert.equal(s.hack, null);
+  });
+
+  it('non fa nulla senza hack attivo', () => {
+    const s = createState();
+    const actionsBefore = s.actionsLeft;
+    skipHack(s);
+    assert.equal(s.actionsLeft, actionsBefore);
+  });
+
+  it('non fa nulla se feedback presente', () => {
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'correct', index: 0 };
+    const actionsBefore = s.actionsLeft;
+    skipHack(s);
+    assert.equal(s.actionsLeft, actionsBefore); // Invariato
+  });
+
+  it('mostra day end se azioni esaurite', () => {
+    const s = stateWithHack();
+    s.actionsLeft = 1;
+    skipHack(s);
+    assert.equal(s.showDayEnd, true);
+  });
+});
+
+describe('nextDay', () => {
+  it('incrementa il giorno e resetta azioni/combo', () => {
+    const s = createState();
+    s.day = 3;
+    s.actionsLeft = 0;
+    s.combo = 4;
+    s.showDayEnd = true;
+
+    nextDay(s);
+
+    assert.equal(s.day, 4);
+    assert.equal(s.actionsLeft, s.actionsPerDay);
+    assert.equal(s.combo, 0);
+    assert.equal(s.showDayEnd, false);
+    assert.equal(s.hack, null);
+    assert.equal(s.targets.length, DAY.targetCount);
+  });
+
+  it('genera nuovi target', () => {
+    const s = createState();
+    const oldTargets = s.targets;
+    nextDay(s);
+    // Verifica che sia un nuovo array (non stessa ref)
+    assert.notEqual(s.targets, oldTargets);
+  });
+});
+
+describe('endDayEarly', () => {
+  it('attiva showDayEnd se non c\'è hack attivo', () => {
+    const s = createState();
+    endDayEarly(s);
+    assert.equal(s.showDayEnd, true);
+  });
+
+  it('non fa nulla se c\'è un hack attivo', () => {
+    const s = stateWithHack();
+    endDayEarly(s);
+    assert.equal(s.showDayEnd, false);
+  });
+});
+
+describe('update — memorize timer', () => {
+  it('decrementa il timer memorize', () => {
+    const s = createState();
+    startHack(s, 0);
+    assert.equal(s.hack.phase, 'memorize');
+
+    update(s, 1000);
+    assert.equal(s.hack.memorizeTimer, 2000);
+    assert.equal(s.hack.phase, 'memorize');
+  });
+
+  it('passa a choose quando il timer scade', () => {
+    const s = createState();
+    startHack(s, 0);
+
+    update(s, 3000);
+    assert.equal(s.hack.phase, 'choose');
+  });
+
+  it('passa a choose anche con dt superiore al timer', () => {
+    const s = createState();
+    startHack(s, 0);
+
+    update(s, 5000);
+    assert.equal(s.hack.phase, 'choose');
+  });
+});
+
+describe('update — effetti visivi', () => {
+  it('decrementa shakeTime', () => {
+    const s = createState();
+    s.shakeTime = 400;
+    update(s, 100);
+    assert.equal(s.shakeTime, 300);
+  });
+
+  it('shakeTime non va sotto 0', () => {
+    const s = createState();
+    s.shakeTime = 50;
+    update(s, 200);
+    assert.equal(s.shakeTime, 0);
+  });
+
+  it('rimuove il flash quando scade', () => {
+    const s = createState();
+    s.flash = { color: 'green', time: 100 };
+    update(s, 200);
+    assert.equal(s.flash, null);
+  });
+
+  it('rimuove effetti scaduti', () => {
+    const s = createState();
+    s.effects.push({
+      text: '+$200', color: 'green',
+      x: 0, y: 0, vy: -1, alpha: 1,
+      time: 100,
+    });
+    update(s, 200);
+    assert.equal(s.effects.length, 0);
+  });
+});

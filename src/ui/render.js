@@ -1,5 +1,7 @@
 import { COLORS, FONT, CANVAS, LAYOUT, PATTERN, TIMING } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
+import { getAvailableUpgrades } from '../systems/upgrades.js';
+import { getDetectionMax } from '../game.js';
 
 const L = LAYOUT;
 
@@ -176,26 +178,71 @@ function drawRight(state, ctx, H) {
   const h = state.hack;
 
   if (!h) {
-    // Idle — testo con cursore lampeggiante
-    const msgs = [
-      'Awaiting target selection...',
-      'Ready for breach.',
-      'Standing by.',
-    ];
-    const msgIdx = state.day % msgs.length;
+    // Idle — cursore lampeggiante + upgrade shop
     const blink = Math.floor(performance.now() / 530) % 2 === 0;
     const cursor = blink ? '█' : ' ';
 
     ctx.fillStyle = COLORS.grayDark;
     ctx.font = FONT.size(14);
     ctx.textAlign = 'center';
-    ctx.fillText(`> ${msgs[msgIdx]}${cursor}`, cx, H / 2 - 10);
+    ctx.fillText(`> Awaiting command...${cursor}`, cx, 40);
 
-    ctx.fillStyle = COLORS.gray;
-    ctx.font = FONT.size(11);
-    ctx.fillText('[1-4] select target', cx, H / 2 + 20);
-
+    // Upgrade shop
+    const upgrades = getAvailableUpgrades(state.upgrades);
+    state.upgradeBoxes = [];
     state.optionBoxes = [];
+
+    if (upgrades.length > 0) {
+      ctx.fillStyle = COLORS.grayLight;
+      ctx.font = FONT.bold(13);
+      ctx.fillText('— UPGRADES —', cx, 90);
+
+      const cardW = 260;
+      const cardH = 65;
+      const gap = 12;
+      const startY = 110;
+
+      for (let i = 0; i < upgrades.length; i++) {
+        const u = upgrades[i];
+        const x = cx - cardW / 2;
+        const y = startY + i * (cardH + gap);
+        const canBuy = state.money >= u.cost;
+        const box = { x, y, w: cardW, h: cardH, id: u.id };
+        const hovered = canBuy && isHovered(state, box);
+
+        ctx.fillStyle = hovered ? 'rgba(0,255,65,0.06)' : COLORS.bgLight;
+        roundRect(ctx, x, y, cardW, cardH, 4);
+        ctx.fill();
+        ctx.strokeStyle = canBuy ? (hovered ? COLORS.green : COLORS.grayDark) : COLORS.grayDark;
+        ctx.lineWidth = hovered ? 1.5 : 1;
+        roundRect(ctx, x, y, cardW, cardH, 4);
+        ctx.stroke();
+
+        // Name
+        ctx.fillStyle = canBuy ? COLORS.white : COLORS.gray;
+        ctx.font = FONT.bold(14);
+        ctx.textAlign = 'left';
+        ctx.fillText(u.name, x + 15, y + 24);
+
+        // Desc
+        ctx.fillStyle = COLORS.grayLight;
+        ctx.font = FONT.size(11);
+        ctx.fillText(u.desc, x + 15, y + 46);
+
+        // Cost
+        ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
+        ctx.font = FONT.bold(16);
+        ctx.textAlign = 'right';
+        ctx.fillText(`$${u.cost}`, x + cardW - 15, y + 35);
+
+        state.upgradeBoxes.push(box);
+      }
+    } else {
+      ctx.fillStyle = COLORS.grayDark;
+      ctx.font = FONT.size(13);
+      ctx.fillText('All upgrades purchased.', cx, 120);
+    }
+
     return;
   }
 
@@ -208,13 +255,14 @@ function drawRight(state, ctx, H) {
   ctx.fillText(`HACKING: ${target.name}`, cx, 35);
 
   // Detection
+  const detMax = getDetectionMax(state);
   ctx.textAlign = 'right';
   ctx.font = FONT.bold(13);
   const det = [];
-  for (let i = 0; i < PATTERN.detectionMax; i++) {
+  for (let i = 0; i < detMax; i++) {
     det.push(i < detection ? '█' : '░');
   }
-  ctx.fillStyle = detection >= PATTERN.detectionMax - 1 ? COLORS.magenta : COLORS.grayLight;
+  ctx.fillStyle = detection >= detMax - 1 ? COLORS.magenta : COLORS.grayLight;
   ctx.fillText(`DET ${det.join(' ')}`, L.rightX + L.rightW - 15, 35);
 
   // Reward
@@ -285,6 +333,15 @@ function drawRight(state, ctx, H) {
   ctx.font = FONT.size(11);
   ctx.fillText('MATCH PATTERN [1-3]', cx, 185);
 
+  // CPU v2: calcola quale opzione sbagliata dimmare (stabile per round)
+  let dimmedIndex = -1;
+  if (state.upgrades.has('cpu_v2') && !feedback) {
+    // Usa il primo indice sbagliato
+    for (let i = 0; i < round.options.length; i++) {
+      if (i !== round.correctIndex) { dimmedIndex = i; break; }
+    }
+  }
+
   // Options
   const optW = 240;
   const optH = 60;
@@ -299,9 +356,10 @@ function drawRight(state, ctx, H) {
     const optBox = { x, y, w: optW, h: optH };
     const optHover = !feedback && isHovered(state, optBox);
 
-    let bg = optHover ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
-    let border = optHover ? COLORS.cyan : COLORS.grayDark;
-    let txt = COLORS.white;
+    const isDimmed = i === dimmedIndex;
+    let bg = isDimmed ? COLORS.bg : optHover ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
+    let border = isDimmed ? COLORS.grayDark : optHover ? COLORS.cyan : COLORS.grayDark;
+    let txt = isDimmed ? COLORS.grayDark : COLORS.white;
 
     if (feedback && feedback.index === i) {
       if (feedback.type === 'correct') {

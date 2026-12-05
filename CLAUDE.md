@@ -124,6 +124,9 @@ npx serve . -p 8080
 
 # Alternativa senza npm
 python3 -m http.server 8080
+
+# Lanciare i test unitari
+node --test 'test/*.test.js'
 ```
 
 ## Cosa NON fare
