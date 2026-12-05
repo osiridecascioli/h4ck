@@ -47,6 +47,7 @@ function updateCursor(state) {
     }
   } else if (state.showDayEnd) {
     if (hitTest(mx, my, state.buttons.nextDay)) pointer = true;
+    else if (hitTest(mx, my, state.buttons.dayEndSkillTree)) pointer = true;
   } else if (!state.hack) {
     for (const b of state.targetBoxes) {
       if (hitTest(mx, my, b)) {
@@ -86,7 +87,8 @@ canvas.addEventListener('click', (e) => {
   }
 
   if (state.showDayEnd) {
-    if (hitTest(mx, my, state.buttons.nextDay)) nextDay(state);
+    if (hitTest(mx, my, state.buttons.nextDay)) { nextDay(state); return; }
+    if (hitTest(mx, my, state.buttons.dayEndSkillTree)) { state.showSkillTree = !state.showSkillTree; return; }
     return;
   }
 

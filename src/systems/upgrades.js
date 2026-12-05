@@ -36,6 +36,11 @@ export const UPGRADE_DEFS = [
   // Overclock — Combo
   { id: 'overclock_v1', category: 'overclock', name: 'Overclock v1', desc: 'Combo +0.5 per tier', cost: 4000 },
   { id: 'overclock_v2', category: 'overclock', name: 'Overclock v2', desc: 'Combo 5+ = x4.0', cost: 12000, requires: 'overclock_v1' },
+
+  // Scanner — Target nel pool
+  { id: 'scanner_v1', category: 'scanner', name: 'Scanner v1', desc: '5th target in pool', cost: 2500 },
+  { id: 'scanner_v2', category: 'scanner', name: 'Scanner v2', desc: '6th target in pool', cost: 7000, requires: 'scanner_v1' },
+  { id: 'scanner_v3', category: 'scanner', name: 'Scanner v3', desc: '7th target in pool', cost: 16000, requires: 'scanner_v2' },
 ];
 
 /** Categorie per la skill tree UI. */
@@ -47,6 +52,7 @@ export const UPGRADE_CATEGORIES = [
   { id: 'proxy', label: 'PROXY', color: '#ff0040' },
   { id: 'exploit', label: 'EXPLOIT', color: '#cc44ff' },
   { id: 'overclock', label: 'OVERCLOCK', color: '#ff66aa' },
+  { id: 'scanner', label: 'SCANNER', color: '#44ddff' },
 ];
 
 /**
@@ -152,6 +158,32 @@ export function getExploitMarkedCount(owned) {
 export function getExploitReduceCount(owned) {
   if (owned.has('exploit_v2')) return 1;
   return 0;
+}
+
+/**
+ * Numero di target nel pool giornaliero (base 4, +1 per ogni Scanner).
+ * @param {Set<string>} owned
+ * @returns {number}
+ */
+export function getTargetPoolSize(owned) {
+  let size = 4;
+  if (owned.has('scanner_v1')) size += 1;
+  if (owned.has('scanner_v2')) size += 1;
+  if (owned.has('scanner_v3')) size += 1;
+  return size;
+}
+
+/**
+ * Categorie sbloccate per giorno.
+ * @param {number} day
+ * @returns {string[]}
+ */
+export function getUnlockedCategories(day) {
+  const cats = ['cpu', 'ram'];
+  if (day >= 3) cats.push('scripts', 'scanner');
+  if (day >= 5) cats.push('vpn');
+  if (day >= 7) cats.push('proxy', 'exploit', 'overclock');
+  return cats;
 }
 
 /**

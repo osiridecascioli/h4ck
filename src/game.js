@@ -8,6 +8,7 @@ import {
   getAutoHackInfo,
   getExploitMarkedCount,
   getExploitReduceCount,
+  getTargetPoolSize,
 } from './systems/upgrades.js';
 import { TIMING, DAY, DETECTION } from './utils/constants.js';
 
@@ -62,12 +63,13 @@ export function createState() {
 /** Inizia un hack su un target. */
 export function startHack(state, targetIndex) {
   if (state.hack) return;
-  if (state.actionsLeft <= 0) return;
   if (state.showSkillTree) return;
   const target = state.targets[targetIndex];
   if (!target) return;
-  // Solo available e skipped sono selezionabili
+  // Solo available e skipped sono selezionabili (non auto-hacked, hacked, failed)
   if (target.status !== 'available' && target.status !== 'skipped') return;
+  const actionCost = (target.variant && target.variant.actionCost) || 1;
+  if (state.actionsLeft < actionCost) return;
 
   const v = target.variant;
   const round = generateRound(v);
@@ -154,7 +156,8 @@ export function skipHack(state) {
   const h = state.hack;
   if (!h || h.feedback || h.phase !== 'choose') return;
 
-  state.actionsLeft -= 1;
+  const skipCost = (h.target.variant && h.target.variant.actionCost) || 1;
+  state.actionsLeft -= skipCost;
   state.combo = 0;
   h.target.status = 'skipped';
   addFlyingText(state, 'SKIP', 'grayLight');
@@ -178,13 +181,15 @@ export function finishFeedback(state) {
   const wasCorrect = h.feedback && h.feedback.type === 'correct';
   h.feedback = null;
 
+  const actionCost = (h.target.variant && h.target.variant.actionCost) || 1;
+
   if (wasCorrect) {
     // Hack riuscito
     state.combo += 1;
     const mult = getComboMultiplier(state.combo, state.upgrades);
     const reward = Math.round(h.target.reward * mult);
     state.money += reward;
-    state.actionsLeft -= 1;
+    state.actionsLeft -= actionCost;
     state.flash = { color: 'green', time: TIMING.flashDuration };
     addFlyingText(state, `+$${reward}`, 'green');
     if (mult > 1) {
@@ -196,7 +201,7 @@ export function finishFeedback(state) {
   } else {
     // Sbagliato — hack fallito, detection +1
     state.detection += 1;
-    state.actionsLeft -= 1;
+    state.actionsLeft -= actionCost;
     state.combo = 0;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
@@ -244,13 +249,14 @@ export function nextDay(state) {
   // Check game over da detection giornaliera
   if (checkGameOver(state)) return;
 
-  // Auto-hack da Scripts
-  runAutoHacks(state);
-
   state.day += 1;
   state.actionsLeft = state.actionsPerDay;
   state.combo = 0;
-  state.targets = generateTargets();
+  const poolSize = getTargetPoolSize(state.upgrades);
+  state.targets = generateTargets(state.day, poolSize);
+
+  // Auto-hack da Scripts — segna target nel pool come auto-hacked
+  runAutoHacks(state);
   state.showDayEnd = false;
   state.showSkillTree = false;
   state.hack = null;
@@ -258,15 +264,23 @@ export function nextDay(state) {
 
 /**
  * Esegue auto-hack da Scripts a inizio giorno.
+ * Segna target tier 1 nel pool come 'auto-hacked' e aggiunge il reward.
  */
 function runAutoHacks(state) {
   const { count, rewardPct } = getAutoHackInfo(state.upgrades);
   if (count <= 0) return;
 
-  for (let i = 0; i < count; i++) {
-    const reward = Math.round(randomReward() * rewardPct);
+  let done = 0;
+  for (const t of state.targets) {
+    if (done >= count) break;
+    if (t.status !== 'available') continue;
+    if (t.variant.tier !== 1) continue;
+    const reward = Math.round(t.reward * rewardPct);
     state.money += reward;
-    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + i * 30);
+    t.status = 'auto-hacked';
+    t.autoReward = reward;
+    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + done * 30);
+    done++;
   }
 }
 

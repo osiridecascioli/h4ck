@@ -91,21 +91,22 @@ function drawLeft(state, ctx, H) {
   // Detection bar
   const detMax = getDetectionMax(state.upgrades);
   const detPct = state.detection / detMax;
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.bold(10);
+  const detColor = detPct > 0.7 ? COLORS.magenta : detPct > 0.4 ? COLORS.yellow : COLORS.cyan;
+  ctx.fillStyle = detColor;
+  ctx.font = FONT.bold(12);
   ctx.textAlign = 'left';
-  ctx.fillText('DET', x0, 92);
-  const detBarX = x0 + 30;
+  ctx.fillText('DET', x0, 93);
+  const detBarX = x0 + 32;
   const detBarW = 80;
-  const detBarH = 8;
-  const detBarY = 85;
+  const detBarH = 10;
+  const detBarY = 84;
   ctx.fillStyle = COLORS.grayDark;
   ctx.fillRect(detBarX, detBarY, detBarW, detBarH);
-  ctx.fillStyle = detPct > 0.7 ? COLORS.magenta : detPct > 0.4 ? COLORS.yellow : COLORS.cyan;
+  ctx.fillStyle = detColor;
   ctx.fillRect(detBarX, detBarY, detBarW * detPct, detBarH);
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(10);
-  ctx.fillText(`${state.detection}/${detMax}`, detBarX + detBarW + 5, 93);
+  ctx.fillStyle = detColor;
+  ctx.font = FONT.bold(12);
+  ctx.fillText(`${state.detection}/${detMax}`, detBarX + detBarW + 5, 94);
 
   // Combo
   if (state.combo > 0) {
@@ -140,7 +141,7 @@ function drawLeft(state, ctx, H) {
     const y = startY + i * (cardH + gap);
     const isActive = state.hack && state.hack.targetIndex === i;
     const st = t.status || 'available';
-    const selectable = (st === 'available' || st === 'skipped');
+    const selectable = (st === 'available' || st === 'skipped') && st !== 'auto-hacked';
     const canClick = !state.hack && state.actionsLeft > 0 && selectable;
     const box = { x: x0, y, w, h: cardH };
     const hovered = canClick && isHovered(state, box);
@@ -151,7 +152,7 @@ function drawLeft(state, ctx, H) {
     if (isActive) {
       bgColor = 'rgba(0,229,255,0.08)';
       borderColor = COLORS.cyan;
-    } else if (st === 'hacked') {
+    } else if (st === 'hacked' || st === 'auto-hacked') {
       bgColor = 'rgba(0,255,65,0.06)';
       borderColor = COLORS.greenDim;
     } else if (st === 'failed') {
@@ -180,7 +181,7 @@ function drawLeft(state, ctx, H) {
     ctx.fillText(`${i + 1}`, x0 + 10, y + 22);
 
     // Name
-    const nameColor = st === 'hacked' ? COLORS.greenDim
+    const nameColor = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
       : st === 'failed' ? COLORS.magenta
       : st === 'skipped' ? COLORS.gray
       : (canClick || isActive) ? COLORS.white : COLORS.gray;
@@ -193,10 +194,15 @@ function drawLeft(state, ctx, H) {
     const tier = t.variant ? t.variant.tier : 1;
     ctx.fillStyle = COLORS.grayLight;
     ctx.font = FONT.size(10);
-    ctx.fillText(`T${tier} ${varLabel} • 1 ACT`, x0 + 28, y + 42);
+    const actCost = t.variant ? (t.variant.actionCost || 1) : 1;
+    ctx.fillText(`T${tier} ${varLabel} • ${actCost} ACT`, x0 + 28, y + 42);
 
     // Status badge
-    if (st === 'hacked') {
+    if (st === 'auto-hacked') {
+      ctx.fillStyle = COLORS.greenDim;
+      ctx.font = FONT.bold(10);
+      ctx.fillText('⚡ AUTO +$' + (t.autoReward || 0), x0 + 28, y + 56);
+    } else if (st === 'hacked') {
       ctx.fillStyle = COLORS.greenDim;
       ctx.font = FONT.bold(10);
       ctx.fillText('DONE', x0 + 28, y + 56);
@@ -211,7 +217,7 @@ function drawLeft(state, ctx, H) {
     }
 
     // Reward
-    ctx.fillStyle = st === 'hacked' ? COLORS.greenDim
+    ctx.fillStyle = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
       : st === 'failed' ? COLORS.grayDark
       : COLORS.green;
     ctx.font = FONT.bold(16);
@@ -525,16 +531,33 @@ function drawDayEndOverlay(state, ctx, W, H) {
   ctx.font = FONT.size(13);
   ctx.fillText(`Detection: ${state.detection}/${detMax} (+1 tomorrow)`, cx, H / 2 + 10);
 
-  // Hint
+  // Skill tree button
+  const stBtnW = 190;
+  const stBtnH = 36;
+  const stBtnX = cx - stBtnW / 2;
+  const stBtnY = H / 2 + 20;
+  const stBtn = { x: stBtnX, y: stBtnY, w: stBtnW, h: stBtnH };
+  const stBtnHover = isHovered(state, stBtn);
+
+  ctx.fillStyle = stBtnHover ? 'rgba(136,136,136,0.1)' : 'transparent';
+  roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.grayLight;
+  ctx.lineWidth = 1;
+  roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+  ctx.stroke();
+
   ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(11);
-  ctx.fillText('[TAB] open skill tree before next day', cx, H / 2 + 40);
+  ctx.font = FONT.size(12);
+  ctx.fillText('SKILL TREE [TAB]', cx, stBtnY + stBtnH / 2 + 4);
+
+  state.buttons.dayEndSkillTree = stBtn;
 
   // Next day button
   const btnW = 230;
   const btnH = 48;
   const btnX = cx - btnW / 2;
-  const btnY = H / 2 + 65;
+  const btnY = H / 2 + 75;
 
   const dayBtn = { x: btnX, y: btnY, w: btnW, h: btnH };
   const dayBtnHover = isHovered(state, dayBtn);

@@ -6,6 +6,7 @@ import { roundRect, hitTest } from './render-utils.js';
 import {
   UPGRADE_CATEGORIES,
   getUpgradesByCategory,
+  getUnlockedCategories,
 } from '../systems/upgrades.js';
 
 const W = CANVAS.width;
@@ -14,6 +15,16 @@ const H = CANVAS.height;
 /** Controlla se il mouse è sopra un box. */
 function isHovered(state, box) {
   return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
+}
+
+/** Tronca testo se supera maxW, aggiungendo '…'. */
+function truncate(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(t + '…').width > maxW) {
+    t = t.slice(0, -1);
+  }
+  return t + '…';
 }
 
 /**
@@ -41,25 +52,27 @@ export function renderSkillTree(state, ctx) {
   ctx.font = FONT.size(11);
   ctx.fillText('[TAB] close    [click/number] buy', W / 2, 76);
 
-  // Layout: 7 colonne
-  const cols = UPGRADE_CATEGORIES.length;
+  // Filtra categorie sbloccate per giorno
+  const unlockedIds = getUnlockedCategories(state.day);
+  const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
+  const cols = visibleCats.length;
   const colW = 118;
   const gap = 5;
   const totalW = cols * colW + (cols - 1) * gap;
   const startX = (W - totalW) / 2;
   const headerY = 92;
-  const nodeH = 52;
+  const nodeH = 56;
   const nodeGap = 6;
   const nodeStartY = headerY + 24;
 
   for (let c = 0; c < cols; c++) {
-    const cat = UPGRADE_CATEGORIES[c];
+    const cat = visibleCats[c];
     const cx = startX + c * (colW + gap);
     const upgrades = getUpgradesByCategory(cat.id);
 
     // Category header
     ctx.fillStyle = cat.color;
-    ctx.font = FONT.bold(11);
+    ctx.font = FONT.bold(13);
     ctx.textAlign = 'center';
     ctx.fillText(cat.label, cx + colW / 2, headerY + 12);
 
@@ -108,31 +121,32 @@ export function renderSkillTree(state, ctx) {
         : canBuy ? COLORS.white
         : locked ? COLORS.grayDark
         : COLORS.gray;
-      ctx.font = FONT.bold(10);
+      ctx.font = FONT.bold(11);
       ctx.textAlign = 'left';
-      ctx.fillText(u.name, nx + 6, ny + 15);
+      const textMaxW = nw - 12;
+      ctx.fillText(truncate(ctx, u.name, textMaxW), nx + 6, ny + 16);
 
       // Desc
       ctx.fillStyle = owned ? COLORS.greenDim : COLORS.grayLight;
-      ctx.font = FONT.size(9);
-      ctx.fillText(u.desc, nx + 6, ny + 29);
+      ctx.font = FONT.size(10);
+      ctx.fillText(truncate(ctx, u.desc, textMaxW), nx + 6, ny + 30);
 
       // Cost / status
       if (owned) {
         ctx.fillStyle = COLORS.greenDim;
-        ctx.font = FONT.bold(10);
-        ctx.textAlign = 'right';
-        ctx.fillText('OWNED', nx + nw - 6, ny + 44);
-      } else if (locked) {
-        ctx.fillStyle = COLORS.grayDark;
-        ctx.font = FONT.size(9);
-        ctx.textAlign = 'right';
-        ctx.fillText('LOCKED', nx + nw - 6, ny + 44);
-      } else {
-        ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
         ctx.font = FONT.bold(11);
         ctx.textAlign = 'right';
-        ctx.fillText(`$${u.cost}`, nx + nw - 6, ny + 44);
+        ctx.fillText('OWNED', nx + nw - 6, ny + 46);
+      } else if (locked) {
+        ctx.fillStyle = COLORS.grayDark;
+        ctx.font = FONT.size(10);
+        ctx.textAlign = 'right';
+        ctx.fillText('LOCKED', nx + nw - 6, ny + 46);
+      } else {
+        ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
+        ctx.font = FONT.bold(12);
+        ctx.textAlign = 'right';
+        ctx.fillText(`$${u.cost}`, nx + nw - 6, ny + 46);
       }
 
       state.skillTreeBoxes.push(box);

@@ -117,11 +117,26 @@ Il rischio non è nel timer ma nella **scelta del target**: target difficili han
 
 Il tempo di gioco è scandito in **giorni** (non tempo reale, non timer).
 
+### Progressione iniziale (tutorial implicito)
+
+Il gioco parte lentissimo e accelera esponenzialmente. Nessun tutorial esplicito: il giocatore impara perché ha poco da fare.
+
+| Giorno | Azioni | Simboli | Opzioni | Target | Note |
+|--------|--------|---------|---------|--------|------|
+| 1 | 1 | 3, pieni | 2 | 2 | Quasi banale, impari il click |
+| 2 | 2 | 3, pieni | 3 | 3 | Inizi a scegliere |
+| 3+ | 3 | 4 | 3 | 4 | Loop completo, upgrade disponibili |
+| 4+ | scala con RAM | scala con tier | scala con tier | scala con Scanner | Curva esponenziale |
+
+Dopo giorno 3 la crescita viene dagli upgrade accumulati. Il giocatore sente la potenza confrontando col giorno 1.
+
+### Valori generali
+
 | Proprietà | Valore iniziale | Con upgrade |
 |-----------|----------------|-------------|
-| Azioni per giorno | 3 | fino a 8-10 |
-| Costo azione per hack | 1 (tier 1), 2 (tier 2), 3 (tier 3) | ridotto da upgrade |
-| Durata reale di un giorno | ~30-45 sec | ~45-60 sec (più azioni) |
+| Azioni per giorno | 1 (giorno 1), 2 (giorno 2), 3 (giorno 3+) | fino a 8-10 con RAM |
+| Costo azione per hack | 1 (tier 1), 2 (tier 2), 3 (tier 3) | -- |
+| Durata reale di un giorno | ~15-20 sec (giorno 1) | ~45-60 sec (più azioni) |
 
 **Fine giorno:**
 - Tieni tutti i soldi guadagnati
@@ -335,10 +350,20 @@ Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "casca
 
 | Fase | Giorni | Tempo reale | Cosa succede |
 |------|--------|-------------|-------------|
-| **Tutorial** | 1-3 | 0-3 min | 1 target alla volta, pattern semplice, impari il loop, compri primo upgrade |
-| **Crescita** | 4-6 | 3-7 min | Target tier 2, sblocchi rami skill tree, primi combo, rig cresce |
-| **Potenza** | 7-10 | 7-12 min | Scripts auto-hackano tier 1, combo multipli, target corporate, rig impressionante |
-| **Finale** | 11-13 | 12-16 min | Target mega-corp disponibile, hack epico multi-round, ending |
+| **Tutorial** | 1-2 | 0-1 min | 1-2 azioni, 2-3 target, pattern semplicissimo (3 simboli, 2 opzioni) |
+| **Onboarding** | 3 | 1-2 min | 3 azioni, 4 target, pattern completo (4 simboli, 3 opzioni), primo upgrade |
+| **Crescita** | 4-7 | 2-7 min | Target tier 2, sblocchi categorie upgrade, primi combo, rig cresce |
+| **Potenza** | 8-11 | 7-12 min | Tier 3, scripts auto-hackano, combo multipli, rig impressionante |
+| **Finale** | 12-15 | 12-18 min | Target mega-corp disponibile, hack epico multi-round, ending |
+
+### Demo Mode (pannello admin)
+
+Toggle nell'admin panel per playtest rapidi (~5 min per vedere tutto):
+- Reward x3
+- Tier 2 al giorno 2, tier 3 al giorno 4, finale al giorno 5
+- Categorie upgrade tutte sbloccate al giorno 3
+- Stessi numeri nel codice, solo moltiplicatori/tempistiche diverse
+- Da implementare quando il gioco è completabile end-to-end
 
 ---
 
