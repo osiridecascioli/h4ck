@@ -47,13 +47,17 @@ const ACTIONS = [
   }},
   { label: 'All Upgr', action: (s) => {
     for (const u of UPGRADE_DEFS) s.upgrades.add(u.id);
-    s.actionsPerDay = 3 + UPGRADE_DEFS.filter((u) => u.id === 'ram_v2').length;
+    // RAM totale: +1 +1 +2 = 4 extra
+    s.actionsPerDay = 3 + 4;
     s.actionsLeft = s.actionsPerDay;
   }},
+  { label: 'Det=0', action: (s) => { s.detection = 0; } },
   { label: 'Reset', action: (s) => {
     s.money = 0; s.day = 1; s.actionsLeft = 3; s.actionsPerDay = 3;
-    s.combo = 0; s.upgrades.clear(); s.targets = generateTargets();
-    s.showDayEnd = false; s.hack = null; s.effects = [];
+    s.combo = 0; s.detection = 0; s.upgrades.clear();
+    s.targets = generateTargets(); s.showDayEnd = false;
+    s.showSkillTree = false; s.gameOver = false;
+    s.hack = null; s.effects = [];
   }},
 ];
 

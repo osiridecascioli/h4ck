@@ -42,7 +42,6 @@ describe('startHack', () => {
     assert.notEqual(s.hack, null);
     assert.equal(s.hack.targetIndex, 0);
     assert.equal(s.hack.target, s.targets[0]);
-    assert.equal(s.hack.detection, 0);
     assert.equal(s.hack.phase, 'memorize');
   });
 

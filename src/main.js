@@ -1,4 +1,4 @@
-import { createState, startHack, selectOption, skipHack, nextDay, endDayEarly, update } from './game.js';
+import { createState, startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, toggleSkillTree, update } from './game.js';
 import { buyUpgrade, UPGRADE_DEFS } from './systems/upgrades.js';
 import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
@@ -32,20 +32,22 @@ function updateCursor(state) {
   const my = state.mouse.y;
   let pointer = false;
 
-  if (state.showDayEnd) {
-    // Upgrade boxes
-    if (state.upgradeBoxes) {
-      for (const b of state.upgradeBoxes) {
-        if (hitTest(mx, my, b)) {
-          const def = UPGRADE_DEFS.find((u) => u.id === b.id);
-          if (def && state.money >= def.cost) pointer = true;
-          break;
+  if (state.gameOver) {
+    // Niente cliccabile
+  } else if (state.showSkillTree) {
+    for (const b of state.skillTreeBoxes) {
+      if (hitTest(mx, my, b)) {
+        const def = UPGRADE_DEFS.find((u) => u.id === b.id);
+        if (def && !state.upgrades.has(def.id) && state.money >= def.cost) {
+          const reqMet = !def.requires || state.upgrades.has(def.requires);
+          if (reqMet) pointer = true;
         }
+        break;
       }
     }
-    if (!pointer && hitTest(mx, my, state.buttons.nextDay)) pointer = true;
+  } else if (state.showDayEnd) {
+    if (hitTest(mx, my, state.buttons.nextDay)) pointer = true;
   } else if (!state.hack) {
-    // Target selection — only clickable targets
     for (const b of state.targetBoxes) {
       if (hitTest(mx, my, b)) {
         const t = state.targets[b.index];
@@ -57,7 +59,6 @@ function updateCursor(state) {
     }
     if (!pointer && hitTest(mx, my, state.buttons.endDay)) pointer = true;
   } else if (!state.hack.feedback) {
-    // Hack phase — options and skip
     for (const b of state.optionBoxes) {
       if (hitTest(mx, my, b)) { pointer = true; break; }
     }
@@ -73,14 +74,18 @@ canvas.addEventListener('click', (e) => {
   const mx = (e.clientX - rect.left) * (CANVAS.width / rect.width);
   const my = (e.clientY - rect.top) * (CANVAS.height / rect.height);
 
+  if (state.gameOver) return;
   if (handleAdminClick(state, mx, my)) return;
 
-  if (state.showDayEnd) {
-    if (state.upgradeBoxes) {
-      for (const b of state.upgradeBoxes) {
-        if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
-      }
+  // Skill tree click
+  if (state.showSkillTree) {
+    for (const b of state.skillTreeBoxes) {
+      if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
     }
+    return;
+  }
+
+  if (state.showDayEnd) {
     if (hitTest(mx, my, state.buttons.nextDay)) nextDay(state);
     return;
   }
@@ -100,10 +105,36 @@ canvas.addEventListener('click', (e) => {
 
 // --- Keyboard ---
 window.addEventListener('keydown', (e) => {
+  if (state.gameOver) return;
   if (e.key === 'F2') { e.preventDefault(); toggleAdmin(); return; }
 
+  // Tab — skill tree toggle
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    // Allow Tab in day end overlay too
+    if (state.showDayEnd) {
+      state.showSkillTree = !state.showSkillTree;
+    } else {
+      toggleSkillTree(state);
+    }
+    return;
+  }
+
+  // Skill tree open — Escape to close
+  if (state.showSkillTree) {
+    if (e.key === 'Escape') { state.showSkillTree = false; }
+    return;
+  }
+
   if (state.showDayEnd) {
-    if (e.key === 'Enter' || e.key === ' ' || e.key === '1') nextDay(state);
+    if (e.key === 'Enter' || e.key === ' ') nextDay(state);
+    return;
+  }
+
+  // Space — skip memorize timer
+  if (e.key === ' ' && state.hack && state.hack.phase === 'memorize') {
+    e.preventDefault();
+    skipMemorize(state);
     return;
   }
 

@@ -1,0 +1,259 @@
+import { describe, it, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createState,
+  startHack,
+  finishFeedback,
+  skipMemorize,
+  nextDay,
+  toggleSkillTree,
+} from '../src/game.js';
+import {
+  getDetectionMax,
+  getDailyDetectionDelta,
+  getAutoHackInfo,
+  getExploitMarkedCount,
+  getExploitReduceCount,
+  getExtraActions,
+  buyUpgrade,
+} from '../src/systems/upgrades.js';
+import { getComboMultiplier } from '../src/systems/combo.js';
+
+/** Crea stato con hack in fase choose. */
+function stateWithHack() {
+  const state = createState();
+  startHack(state, 0);
+  state.hack.phase = 'choose';
+  state.hack.memorizeTimer = 0;
+  return state;
+}
+
+describe('detection persistente', () => {
+  it('detection inizia a 0', () => {
+    const s = createState();
+    assert.equal(s.detection, 0);
+  });
+
+  it('hack sbagliato incrementa detection globale', () => {
+    const s = stateWithHack();
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    finishFeedback(s);
+    assert.equal(s.detection, 1);
+  });
+
+  it('detection NON si resetta a nextDay', () => {
+    const s = createState();
+    s.detection = 3;
+    nextDay(s);
+    // +1 giornaliero, quindi 3 + 1 = 4
+    assert.equal(s.detection, 4);
+  });
+
+  it('nextDay aggiunge +1 detection (base)', () => {
+    const s = createState();
+    s.detection = 0;
+    nextDay(s);
+    assert.equal(s.detection, 1);
+  });
+
+  it('game over quando detection raggiunge max', () => {
+    const s = createState();
+    s.detection = 4; // max base = 5, +1 giornaliero = 5 → game over
+    nextDay(s);
+    assert.equal(s.gameOver, true);
+  });
+
+  it('game over su hack sbagliato che porta al max', () => {
+    const s = stateWithHack();
+    s.detection = 4; // max base = 5
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    finishFeedback(s);
+    assert.equal(s.detection, 5);
+    assert.equal(s.gameOver, true);
+  });
+
+  it('hack corretto NON incrementa detection', () => {
+    const s = stateWithHack();
+    const correctIdx = s.hack.round.correctIndex;
+    s.hack.feedback = { type: 'correct', index: correctIdx };
+    finishFeedback(s);
+    assert.equal(s.detection, 0);
+  });
+});
+
+describe('getDetectionMax', () => {
+  it('base = 5', () => {
+    assert.equal(getDetectionMax(new Set()), 5);
+  });
+
+  it('VPN v1 = 7', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1'])), 7);
+  });
+
+  it('VPN v1 + v2 = 10', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2'])), 10);
+  });
+
+  it('VPN v1 + v2 + v3 = 15', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2', 'vpn_v3'])), 15);
+  });
+});
+
+describe('getDailyDetectionDelta', () => {
+  it('base = +1', () => {
+    assert.equal(getDailyDetectionDelta(new Set()), 1);
+  });
+
+  it('Proxy v1 = 0', () => {
+    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1'])), 0);
+  });
+
+  it('Proxy v2 = -1', () => {
+    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1', 'proxy_v2'])), -1);
+  });
+
+  it('Proxy v2 con detection > 0 riduce', () => {
+    const s = createState();
+    s.detection = 3;
+    s.upgrades.add('proxy_v1');
+    s.upgrades.add('proxy_v2');
+    nextDay(s);
+    assert.equal(s.detection, 2);
+  });
+
+  it('detection non scende sotto 0', () => {
+    const s = createState();
+    s.detection = 0;
+    s.upgrades.add('proxy_v1');
+    s.upgrades.add('proxy_v2');
+    nextDay(s);
+    assert.equal(s.detection, 0);
+  });
+});
+
+describe('skipMemorize', () => {
+  it('salta il timer e passa a choose', () => {
+    const s = createState();
+    startHack(s, 0);
+    assert.equal(s.hack.phase, 'memorize');
+    skipMemorize(s);
+    assert.equal(s.hack.phase, 'choose');
+    assert.equal(s.hack.memorizeTimer, 0);
+  });
+
+  it('non fa nulla se non in memorize', () => {
+    const s = stateWithHack();
+    // Già in choose
+    skipMemorize(s);
+    assert.equal(s.hack.phase, 'choose');
+  });
+
+  it('non fa nulla senza hack', () => {
+    const s = createState();
+    skipMemorize(s); // No crash
+    assert.equal(s.hack, null);
+  });
+});
+
+describe('toggleSkillTree', () => {
+  it('apre e chiude', () => {
+    const s = createState();
+    assert.equal(s.showSkillTree, false);
+    toggleSkillTree(s);
+    assert.equal(s.showSkillTree, true);
+    toggleSkillTree(s);
+    assert.equal(s.showSkillTree, false);
+  });
+
+  it('non apre durante hack', () => {
+    const s = stateWithHack();
+    toggleSkillTree(s);
+    assert.equal(s.showSkillTree, false);
+  });
+
+  it('non apre durante dayEnd', () => {
+    const s = createState();
+    s.showDayEnd = true;
+    toggleSkillTree(s);
+    assert.equal(s.showSkillTree, false);
+  });
+});
+
+describe('getAutoHackInfo', () => {
+  it('nessuno script = 0', () => {
+    const info = getAutoHackInfo(new Set());
+    assert.equal(info.count, 0);
+  });
+
+  it('script v1 = 1 target, 50%', () => {
+    const info = getAutoHackInfo(new Set(['script_v1']));
+    assert.equal(info.count, 1);
+    assert.equal(info.rewardPct, 0.5);
+  });
+
+  it('script v2 = 1 target, 100%', () => {
+    const info = getAutoHackInfo(new Set(['script_v1', 'script_v2']));
+    assert.equal(info.count, 1);
+    assert.equal(info.rewardPct, 1.0);
+  });
+
+  it('script v3 = 2 target, 100%', () => {
+    const info = getAutoHackInfo(new Set(['script_v1', 'script_v2', 'script_v3']));
+    assert.equal(info.count, 2);
+    assert.equal(info.rewardPct, 1.0);
+  });
+});
+
+describe('exploit kit helpers', () => {
+  it('nessun exploit = 0 marcati', () => {
+    assert.equal(getExploitMarkedCount(new Set()), 0);
+  });
+
+  it('exploit v1 = 1 marcato', () => {
+    assert.equal(getExploitMarkedCount(new Set(['exploit_v1'])), 1);
+  });
+
+  it('nessun exploit = 0 ridotte', () => {
+    assert.equal(getExploitReduceCount(new Set()), 0);
+  });
+
+  it('exploit v2 = 1 ridotta', () => {
+    assert.equal(getExploitReduceCount(new Set(['exploit_v1', 'exploit_v2'])), 1);
+  });
+});
+
+describe('getExtraActions (RAM)', () => {
+  it('nessun RAM extra = 0', () => {
+    assert.equal(getExtraActions(new Set()), 0);
+  });
+
+  it('RAM v2 = +1', () => {
+    assert.equal(getExtraActions(new Set(['ram_v2'])), 1);
+  });
+
+  it('RAM v2+v3 = +2', () => {
+    assert.equal(getExtraActions(new Set(['ram_v2', 'ram_v3'])), 2);
+  });
+
+  it('RAM v2+v3+v4 = +4', () => {
+    assert.equal(getExtraActions(new Set(['ram_v2', 'ram_v3', 'ram_v4'])), 4);
+  });
+});
+
+describe('getComboMultiplier con overclock', () => {
+  it('base senza upgrade', () => {
+    assert.equal(getComboMultiplier(1), 1.0);
+    assert.equal(getComboMultiplier(3), 2.0);
+  });
+
+  it('overclock v1 aggiunge +0.5', () => {
+    const u = new Set(['overclock_v1']);
+    assert.equal(getComboMultiplier(1, u), 1.5);
+    assert.equal(getComboMultiplier(3, u), 2.5);
+  });
+
+  it('overclock v2 combo 5+ = x4.0', () => {
+    const u = new Set(['overclock_v1', 'overclock_v2']);
+    assert.equal(getComboMultiplier(5, u), 4.0);
+  });
+});

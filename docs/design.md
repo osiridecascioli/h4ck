@@ -226,6 +226,27 @@ Combo più potenti.
 | Overclock v1 | Combo moltiplicatori +0.5 per tier | $4,000 |
 | Overclock v2 | Combo 5+ = x4.0 invece di x3.0 | $12,000 |
 
+### Scanner — Target nel pool
+
+Più target disponibili ogni giorno.
+
+| Nodo | Effetto | Costo indicativo |
+|------|---------|-------------------|
+| Scanner v1 | 5° target nel pool | $2,500 |
+| Scanner v2 | 6° target nel pool | $7,000 |
+| Scanner v3 | 7° target nel pool | $16,000 |
+
+### Sblocco categorie upgrade per giorno
+
+Non tutte le categorie sono visibili da subito. Si sbloccano organicamente:
+
+| Giorno | Categorie disponibili |
+|--------|----------------------|
+| 1 | CPU, RAM |
+| 3 | + Scripts, Scanner |
+| 5 | + VPN |
+| 7 | + Proxy, Exploit Kit, Overclock |
+
 > **Nota bilanciamento**: i costi sono indicativi. Il bilanciamento reale verrà fatto con playtest.
 > Regola d'oro: a qualsiasi punto della partita, il prossimo upgrade dovrebbe costare circa 1-2 giorni di guadagno.
 
@@ -250,9 +271,22 @@ Naming: per il prototipo usiamo nomi generici espliciti ("mail_server_04", "web_
 
 Il pool giornaliero pesca un mix di varianti. Stessa fascia economica, pattern diverso = il giocatore non si annoia.
 
-### Tier 2+ — Da definire
+### Tier 2+ — Sbloccati automaticamente per giorno
 
-Sbloccati quando il giocatore ha più azioni/giorno (upgrade RAM). Costo 2+ azioni, reward più alto, pattern più complessi. Dettagli definiti in sessione futura.
+I tier superiori appaiono automaticamente col passare dei giorni, indipendentemente dagli upgrade.
+
+| Tier | Costo azione | Simboli | Opzioni | Tempo | Reward | Sblocco giorno |
+|------|-------------|---------|---------|-------|--------|----------------|
+| 2 | 2 | 5 | 4 simili | 3s | $1,500-3,000 | 5 |
+| 3 | 3 | 5 | 4 molto simili | 2.5s | $5,000-10,000 | 8 |
+| 4 (finale) | tutte | 6 | 5 molto simili | 3s, multi-round | $50,000 | 12 |
+
+**Composizione pool:**
+Il pool ha 4 target base (espandibile con Scanner). Regole:
+- Almeno 1 target di ogni tier sbloccato
+- Il resto riempito a partire dai tier più bassi
+- Esempio giorno 8, 5 target: 1 tier 3, 1 tier 2, 3 tier 1
+- Esempio giorno 12, 6 target: 1 tier 4, 1 tier 3, 1 tier 2, 3 tier 1
 
 ### Target Finale — Mega-corp
 
@@ -270,6 +304,7 @@ Ogni target mostra: nome, variante (mail/web/dns), reward esatto e costo azione.
 |-------|-----|----------------|------|
 | Disponibile | Normale | Sì | Stato iniziale |
 | Hackerato | Verde, barrato/cambiato | No | Hack riuscito, reward ottenuto |
+| Auto-hackerato | Verde con icona script/bot | No | Auto-hack da Scripts, reward segnato, già completato a inizio giorno |
 | Skippato | Segnato (es. grigio) | Sì, con pattern nuovo | Il giocatore ha skippato il pattern |
 | Fallito | Rosso | No | Detection al massimo, $0 |
 
@@ -368,6 +403,9 @@ Il rig è **puramente cosmetico** ma dà il senso di crescita visiva tipo "casca
 - **Azioni: quadratini → numero arabo**: quando le azioni per giorno superano N (da calibrare, probabilmente 6-8), i quadratini diventano illeggibili. Passare a numero arabo (es. "7/10") oltre quella soglia.
 - **Speed bonus**: rispondi prima che il timer scada per un moltiplicatore extra sul reward. Più tempo resta, più guadagni. Crea tensione: aspetto per essere sicuro (safe) o rispondo subito per il bonus (rischio)?
 - **Bilanciamento difficoltà varianti**: 5 simboli (dns) percepiti come molto più difficili di 4. Potrebbe servire compensare con più tempo, meno opzioni, o reward più alto. Da calibrare con playtest.
+
+### Idee future (backlog animazioni)
+- **Animazione auto-hack**: a inizio giorno, prima che il giocatore agisca, mini animazione per ogni target auto-hackato (testo che scorre, breach completata, reward che appare). Dà peso visivo all'automazione.
 
 ### Idee future (backlog visivo)
 - **Grafico live hack/soldi**: un grafico che si muove in tempo reale mostrando l'andamento dei guadagni e degli hack completati. Dà movimento allo schermo e senso di progressione.

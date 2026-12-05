@@ -1,8 +1,9 @@
-import { COLORS, FONT, CANVAS, LAYOUT, PATTERN, TIMING } from '../utils/constants.js';
+import { COLORS, FONT, CANVAS, LAYOUT, TIMING } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { getAvailableUpgrades, UPGRADE_DEFS } from '../systems/upgrades.js';
+import { getDetectionMax } from '../systems/upgrades.js';
 import { getMemorizeTime } from '../game.js';
 import { renderAdmin } from './admin-panel.js';
+import { renderSkillTree } from './skill-tree.js';
 
 const L = LAYOUT;
 
@@ -45,6 +46,8 @@ export function render(state, ctx) {
   drawEffects(state, ctx);
 
   if (state.showDayEnd) drawDayEndOverlay(state, ctx, W, H);
+  if (state.showSkillTree) renderSkillTree(state, ctx);
+  if (state.gameOver) drawGameOver(state, ctx, W, H);
 
   renderAdmin(state, ctx);
 
@@ -85,12 +88,31 @@ function drawLeft(state, ctx, H) {
     ctx.fillRect(bx, by, blockSize, blockSize);
   }
 
+  // Detection bar
+  const detMax = getDetectionMax(state.upgrades);
+  const detPct = state.detection / detMax;
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.bold(10);
+  ctx.textAlign = 'left';
+  ctx.fillText('DET', x0, 92);
+  const detBarX = x0 + 30;
+  const detBarW = 80;
+  const detBarH = 8;
+  const detBarY = 85;
+  ctx.fillStyle = COLORS.grayDark;
+  ctx.fillRect(detBarX, detBarY, detBarW, detBarH);
+  ctx.fillStyle = detPct > 0.7 ? COLORS.magenta : detPct > 0.4 ? COLORS.yellow : COLORS.cyan;
+  ctx.fillRect(detBarX, detBarY, detBarW * detPct, detBarH);
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.size(10);
+  ctx.fillText(`${state.detection}/${detMax}`, detBarX + detBarW + 5, 93);
+
   // Combo
   if (state.combo > 0) {
     ctx.fillStyle = COLORS.yellow;
     ctx.font = FONT.bold(13);
-    ctx.textAlign = 'center';
-    ctx.fillText(`COMBO ×${state.combo}`, L.leftW / 2, 95);
+    ctx.textAlign = 'right';
+    ctx.fillText(`COMBO ×${state.combo}`, L.leftW - 15, 93);
   }
 
   // Separator
@@ -238,40 +260,17 @@ function drawRig(state, ctx, x0, w) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'center';
-  ctx.fillText('RIG', L.leftW / 2, y + 18);
+  ctx.fillText('RIG [TAB] upgrades', L.leftW / 2, y + 16);
 
-  // Componenti del PC con livello corrente
-  const cpuLevel = state.upgrades.has('cpu_v3') ? 3
-    : state.upgrades.has('cpu_v2') ? 2 : 1;
-  const ramLevel = state.upgrades.has('ram_v2') ? 2 : 1;
-
-  const components = [
-    { label: 'CPU', level: cpuLevel, maxLevel: 3 },
-    { label: 'RAM', level: ramLevel, maxLevel: 2 },
-  ];
-
-  const blockW = 110;
-  const gap = 10;
-  const totalW = components.length * blockW + (components.length - 1) * gap;
-  const startX = L.leftW / 2 - totalW / 2;
-
-  for (let i = 0; i < components.length; i++) {
-    const c = components[i];
-    const bx = startX + i * (blockW + gap);
-    const by = y + 28;
-    const isMaxed = c.level === c.maxLevel;
-
-    ctx.fillStyle = COLORS.bgLight;
-    ctx.fillRect(bx, by, blockW, 20);
-    ctx.strokeStyle = isMaxed ? COLORS.cyan : COLORS.grayDark;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx, by, blockW, 20);
-
-    ctx.fillStyle = isMaxed ? COLORS.cyan : COLORS.grayLight;
-    ctx.font = FONT.bold(11);
-    ctx.textAlign = 'center';
-    ctx.fillText(`${c.label} v${c.level}`, bx + blockW / 2, by + 14);
+  // Count upgrades owned
+  const count = state.upgrades.size;
+  const dots = [];
+  for (let i = 0; i < 19; i++) {
+    dots.push(i < count ? '█' : '░');
   }
+  ctx.fillStyle = count > 12 ? COLORS.cyan : count > 6 ? COLORS.green : COLORS.grayLight;
+  ctx.font = FONT.size(9);
+  ctx.fillText(dots.join(' '), L.leftW / 2, y + 32);
 }
 
 // --- RIGHT PANEL ---
@@ -305,23 +304,13 @@ function drawRight(state, ctx, H) {
     return;
   }
 
-  const { round, detection, feedback, target } = h;
+  const { round, feedback, target } = h;
 
   // Target name
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
   ctx.fillText(`HACKING: ${target.name}`, cx, 35);
-
-  // Detection
-  ctx.textAlign = 'right';
-  ctx.font = FONT.bold(13);
-  const det = [];
-  for (let i = 0; i < PATTERN.detectionMax; i++) {
-    det.push(i < detection ? '█' : '░');
-  }
-  ctx.fillStyle = detection >= PATTERN.detectionMax - 1 ? COLORS.magenta : COLORS.grayLight;
-  ctx.fillText(`DET ${det.join(' ')}`, L.rightX + L.rightW - 15, 35);
 
   // Reward
   ctx.fillStyle = COLORS.green;
@@ -363,6 +352,10 @@ function drawRight(state, ctx, H) {
     ctx.font = FONT.size(11);
     ctx.fillText(`${Math.ceil(h.memorizeTimer / 1000)}s`, cx, barY + 20);
 
+    ctx.fillStyle = COLORS.gray;
+    ctx.font = FONT.size(10);
+    ctx.fillText('[SPACE] skip timer', cx, barY + 38);
+
     state.optionBoxes = [];
     state.buttons.skip = null;
     return;
@@ -399,16 +392,27 @@ function drawRight(state, ctx, H) {
   const startY = 205;
   state.optionBoxes = [];
 
+  const markedWrong = h.markedWrong || new Set();
+  const hiddenOpts = h.hiddenOptions || new Set();
+  let visibleIdx = 0;
+
   for (let i = 0; i < round.options.length; i++) {
+    // Exploit v2: opzione nascosta
+    if (hiddenOpts.has(i)) continue;
+
     const x = cx - optW / 2;
-    const y = startY + i * (optH + gap);
+    const y = startY + visibleIdx * (optH + gap);
+    visibleIdx++;
 
+    const isMarked = markedWrong.has(i);
     const optBox = { x, y, w: optW, h: optH };
-    const optHover = !feedback && isHovered(state, optBox);
+    const optHover = !feedback && !isMarked && isHovered(state, optBox);
 
-    let bg = optHover ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
-    let border = optHover ? COLORS.cyan : COLORS.grayDark;
-    let txt = COLORS.white;
+    let bg = isMarked ? 'rgba(255,0,64,0.04)'
+      : optHover ? 'rgba(0,229,255,0.04)' : COLORS.bgLight;
+    let border = isMarked ? 'rgba(255,0,64,0.25)'
+      : optHover ? COLORS.cyan : COLORS.grayDark;
+    let txt = isMarked ? COLORS.grayDark : COLORS.white;
 
     if (feedback && feedback.index === i) {
       if (feedback.type === 'correct') {
@@ -432,6 +436,14 @@ function drawRight(state, ctx, H) {
     ctx.lineWidth = 1.5;
     roundRect(ctx, x, y, optW, optH, 4);
     ctx.stroke();
+
+    // Marked badge
+    if (isMarked && !feedback) {
+      ctx.fillStyle = COLORS.magenta;
+      ctx.font = FONT.bold(9);
+      ctx.textAlign = 'right';
+      ctx.fillText('✗ WRONG', x + optW - 10, y + 14);
+    }
 
     // Key hint
     ctx.fillStyle = COLORS.gray;
@@ -496,70 +508,33 @@ function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillRect(0, 0, W, H);
 
   const cx = W / 2;
-  state.upgradeBoxes = [];
 
   // Header
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(24);
   ctx.textAlign = 'center';
-  ctx.fillText(`— END OF DAY ${state.day} —`, cx, 60);
+  ctx.fillText(`— END OF DAY ${state.day} —`, cx, H / 2 - 60);
 
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(20);
-  ctx.fillText(`$${state.money}`, cx, 95);
+  ctx.fillText(`$${state.money}`, cx, H / 2 - 25);
 
-  // Upgrade shop
-  const upgrades = getAvailableUpgrades(state.upgrades);
+  // Detection warning
+  const detMax = getDetectionMax(state.upgrades);
+  ctx.fillStyle = state.detection > detMax * 0.6 ? COLORS.magenta : COLORS.grayLight;
+  ctx.font = FONT.size(13);
+  ctx.fillText(`Detection: ${state.detection}/${detMax} (+1 tomorrow)`, cx, H / 2 + 10);
 
-  if (upgrades.length > 0) {
-    ctx.fillStyle = COLORS.grayLight;
-    ctx.font = FONT.bold(13);
-    ctx.fillText('— UPGRADES —', cx, 140);
-
-    const cardW = 280;
-    const cardH = 60;
-    const gap = 10;
-    const startY = 160;
-
-    for (let i = 0; i < upgrades.length; i++) {
-      const u = upgrades[i];
-      const x = cx - cardW / 2;
-      const y = startY + i * (cardH + gap);
-      const canBuy = state.money >= u.cost;
-      const box = { x, y, w: cardW, h: cardH, id: u.id };
-      const hovered = canBuy && isHovered(state, box);
-
-      ctx.fillStyle = hovered ? 'rgba(0,255,65,0.08)' : COLORS.bgLight;
-      roundRect(ctx, x, y, cardW, cardH, 4);
-      ctx.fill();
-      ctx.strokeStyle = canBuy ? (hovered ? COLORS.green : COLORS.grayDark) : COLORS.grayDark;
-      ctx.lineWidth = hovered ? 1.5 : 1;
-      roundRect(ctx, x, y, cardW, cardH, 4);
-      ctx.stroke();
-
-      ctx.fillStyle = canBuy ? COLORS.white : COLORS.gray;
-      ctx.font = FONT.bold(14);
-      ctx.textAlign = 'left';
-      ctx.fillText(u.name, x + 15, y + 24);
-
-      ctx.fillStyle = COLORS.grayLight;
-      ctx.font = FONT.size(11);
-      ctx.fillText(u.desc, x + 15, y + 44);
-
-      ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
-      ctx.font = FONT.bold(16);
-      ctx.textAlign = 'right';
-      ctx.fillText(`$${u.cost}`, x + cardW - 15, y + 34);
-
-      state.upgradeBoxes.push(box);
-    }
-  }
+  // Hint
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.size(11);
+  ctx.fillText('[TAB] open skill tree before next day', cx, H / 2 + 40);
 
   // Next day button
   const btnW = 230;
   const btnH = 48;
   const btnX = cx - btnW / 2;
-  const btnY = H - 90;
+  const btnY = H / 2 + 65;
 
   const dayBtn = { x: btnX, y: btnY, w: btnW, h: btnH };
   const dayBtnHover = isHovered(state, dayBtn);
@@ -582,4 +557,26 @@ function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillText('press ENTER', cx, btnY + btnH + 22);
 
   state.buttons.nextDay = dayBtn;
+}
+
+// --- GAME OVER ---
+
+function drawGameOver(state, ctx, W, H) {
+  ctx.fillStyle = 'rgba(0,0,0,0.92)';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2;
+  ctx.fillStyle = COLORS.magenta;
+  ctx.font = FONT.bold(32);
+  ctx.textAlign = 'center';
+  ctx.fillText('DETECTED', cx, H / 2 - 30);
+
+  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.size(14);
+  ctx.fillText('Detection reached maximum. Game over.', cx, H / 2 + 10);
+
+  ctx.fillStyle = COLORS.gray;
+  ctx.font = FONT.size(12);
+  ctx.fillText(`Day ${state.day} — $${state.money} earned`, cx, H / 2 + 40);
+  ctx.fillText('Refresh to restart', cx, H / 2 + 65);
 }

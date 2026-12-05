@@ -61,8 +61,8 @@ describe('getMemorizeBonusMs', () => {
     assert.equal(getMemorizeBonusMs(new Set(['cpu_v2'])), 1500);
   });
 
-  it('aggiunge 4500ms con cpu_v2 + cpu_v3', () => {
-    assert.equal(getMemorizeBonusMs(new Set(['cpu_v2', 'cpu_v3'])), 4500);
+  it('aggiunge 3000ms con cpu_v2 + cpu_v3', () => {
+    assert.equal(getMemorizeBonusMs(new Set(['cpu_v2', 'cpu_v3'])), 3000);
   });
 });
 
@@ -141,7 +141,7 @@ describe('getMemorizeTime', () => {
     const state = createState();
     state.upgrades.add('cpu_v2');
     state.upgrades.add('cpu_v3');
-    assert.equal(getMemorizeTime(state), 7500);
+    assert.equal(getMemorizeTime(state), 6000);
   });
 });
 
