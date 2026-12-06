@@ -83,7 +83,6 @@ function drawScrollbar(state, ctx, x0, cardW, barW, startY, clipBottom, totalH, 
 function drawEndDayButton(state, ctx, x0, w, H) {
   state.buttons.endDay = null;
   if (state.hack || state.actionsLeft <= 0) return;
-  if (state.actionsLeft >= state.actionsPerDay) return;
 
   const btnY = H - 50;
   ctx.fillStyle = COLORS.bgLight;
