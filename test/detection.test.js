@@ -43,30 +43,49 @@ describe('detection persistente', () => {
 
   it('detection NON si resetta a nextDay', () => {
     const s = createState();
-    s.day = 3; // grazia finita
+    s.day = 3; // dispari >= 3 → +1
     s.detection = 3;
     nextDay(s);
-    // +1 giornaliero, quindi 3 + 1 = 4
     assert.equal(s.detection, 4);
   });
 
-  it('nextDay aggiunge +1 detection (base) da day 3+', () => {
+  it('nextDay aggiunge +1 detection nei giorni dispari >= 3', () => {
     const s = createState();
-    s.day = 3;
+    s.day = 3; // dispari → +1
     s.detection = 0;
     nextDay(s);
     assert.equal(s.detection, 1);
   });
 
-  it('nextDay NON aggiunge detection nei giorni 1-2 (grazia)', () => {
+  it('nextDay NON aggiunge detection nei giorni pari', () => {
+    const s = createState();
+    s.day = 4; // pari → no detection
+    s.detection = 1;
+    nextDay(s);
+    assert.equal(s.detection, 1);
+  });
+
+  it('nextDay NON aggiunge detection nei giorni 1-2', () => {
     const s = createState();
     s.day = 1;
     s.detection = 0;
     nextDay(s);
     assert.equal(s.detection, 0);
-    // Ora siamo al day 2, nextDay di nuovo
-    nextDay(s);
+    nextDay(s); // day 2 → pari, no detection
     assert.equal(s.detection, 0);
+  });
+
+  it('detection sale a ritmo +1 ogni 2 giorni: day 3,5,7', () => {
+    const s = createState();
+    s.detection = 0;
+    s.day = 2; nextDay(s); // day 2 → day 3, pari → no det
+    assert.equal(s.detection, 0);
+    nextDay(s); // day 3 → day 4, dispari → +1
+    assert.equal(s.detection, 1);
+    nextDay(s); // day 4 → day 5, pari → no det
+    assert.equal(s.detection, 1);
+    nextDay(s); // day 5 → day 6, dispari → +1
+    assert.equal(s.detection, 2);
   });
 
   it('game over quando detection raggiunge max', () => {

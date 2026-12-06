@@ -31,7 +31,10 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   const detMax = getDetectionMax(state.upgrades);
   ctx.fillStyle = state.detection > detMax * 0.6 ? COLORS.magenta : COLORS.grayLight;
   ctx.font = FONT.size(13);
-  ctx.fillText(`Detection: ${state.detection}/${detMax} (+1 tomorrow)`, cx, H / 2 + 10);
+  const nextDay = state.day + 1;
+  const willIncrease = nextDay % 2 === 1 && nextDay >= 3;
+  const detHint = willIncrease ? ' (+1 tomorrow)' : '';
+  ctx.fillText(`Detection: ${state.detection}/${detMax}${detHint}`, cx, H / 2 + 10);
 
   // Skill tree button
   const stBtnW = 190;

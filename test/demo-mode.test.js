@@ -29,9 +29,10 @@ describe('demo mode — categories', () => {
     assert.ok(cats.includes('overclock'));
   });
 
-  it('giorno 2 normal: solo cpu, ram', () => {
+  it('giorno 2 normal: solo cpu', () => {
     const cats = getUnlockedCategories(2, false);
-    assert.equal(cats.length, 2);
+    assert.equal(cats.length, 1);
+    assert.deepEqual(cats, ['cpu']);
   });
 });
 

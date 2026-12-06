@@ -51,25 +51,29 @@ describe('getTargetPoolSize', () => {
 });
 
 describe('getUnlockedCategories', () => {
-  it('giorno 1 → cpu, ram', () => {
+  it('giorno 1 → nessuna categoria', () => {
     const cats = getUnlockedCategories(1);
-    assert.deepEqual(cats, ['cpu', 'ram']);
+    assert.equal(cats.length, 0);
   });
 
-  it('giorno 3 → aggiunge scripts, scanner, vpn', () => {
-    const cats = getUnlockedCategories(3);
-    assert.ok(cats.includes('scripts'));
+  it('giorno 2 → solo cpu', () => {
+    const cats = getUnlockedCategories(2);
+    assert.deepEqual(cats, ['cpu']);
+  });
+
+  it('giorno 5 → cpu, ram, scripts, scanner', () => {
+    const cats = getUnlockedCategories(5);
+    assert.equal(cats.length, 4);
     assert.ok(cats.includes('scanner'));
-    assert.ok(cats.includes('vpn'));
-    assert.ok(!cats.includes('proxy'));
+    assert.ok(!cats.includes('vpn'));
   });
 
-  it('giorno 7 → tutte le categorie', () => {
-    const cats = getUnlockedCategories(7);
+  it('giorno 9 → tutte le 8 categorie', () => {
+    const cats = getUnlockedCategories(9);
+    assert.equal(cats.length, 8);
     assert.ok(cats.includes('proxy'));
     assert.ok(cats.includes('exploit'));
     assert.ok(cats.includes('overclock'));
-    assert.equal(cats.length, 8);
   });
 });
 

@@ -81,14 +81,24 @@ export function getTargetPoolSize(owned) {
   return size;
 }
 
-/** Categorie sbloccate per giorno. Demo: tutte dal giorno 2. */
+/**
+ * Categorie sbloccate per giorno (1 nuova al giorno).
+ * gg2 CPU, gg3 RAM, gg4 Scripts, gg5 Scanner, gg6 VPN,
+ * gg7 Exploit Kit, gg8 Overclock, gg9 Proxy.
+ * Demo: tutte dal giorno 2.
+ */
+const CAT_UNLOCK_ORDER = [
+  [2, 'cpu'], [3, 'ram'], [4, 'scripts'], [5, 'scanner'],
+  [6, 'vpn'], [7, 'exploit'], [8, 'overclock'], [9, 'proxy'],
+];
+
 export function getUnlockedCategories(day, demo) {
-  const cats = ['cpu', 'ram'];
   if (demo && day >= 2) {
-    cats.push('scripts', 'scanner', 'vpn', 'proxy', 'exploit', 'overclock');
-  } else {
-    if (day >= 3) cats.push('scripts', 'scanner', 'vpn');
-    if (day >= 7) cats.push('proxy', 'exploit', 'overclock');
+    return CAT_UNLOCK_ORDER.map((e) => e[1]);
+  }
+  const cats = [];
+  for (const [d, id] of CAT_UNLOCK_ORDER) {
+    if (day >= d) cats.push(id);
   }
   return cats;
 }
