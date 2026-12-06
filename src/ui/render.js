@@ -2,6 +2,7 @@
  * Render coordinator — chiama i sotto-moduli per ogni area dello schermo.
  */
 import { COLORS, FONT, CANVAS, LAYOUT, TIMING } from '../utils/constants.js';
+import { VERSION } from '../version.js';
 import { renderAdmin } from './admin-panel.js';
 import { renderSkillTree } from './skill-tree.js';
 import { drawHud, drawRig } from './render-hud.js';
@@ -58,6 +59,12 @@ export function render(state, ctx) {
   else if (state.showDayEnd) drawDayEndOverlay(state, ctx, W, H);
   if (state.showSkillTree) renderSkillTree(state, ctx);
   if (state.gameOver) drawGameOver(state, ctx, W, H);
+
+  // Version tag — angolo basso destra
+  ctx.fillStyle = COLORS.grayDark;
+  ctx.font = FONT.size(9);
+  ctx.textAlign = 'right';
+  ctx.fillText(VERSION, W - 6, H - 6);
 
   renderAdmin(state, ctx);
 
