@@ -1,7 +1,7 @@
 /**
  * Input handling: click, keyboard, cursor updates.
  */
-import { startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, toggleSkillTree } from './game.js';
+import { startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, toggleRig } from './game.js';
 import { buyUpgrade, UPGRADE_DEFS } from './systems/upgrades.js';
 import { hitTest } from './ui/render-utils.js';
 import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
@@ -15,8 +15,8 @@ export function updateCursor(state, canvas) {
 
   if (state.gameOver) {
     // Niente cliccabile
-  } else if (state.showSkillTree) {
-    for (const b of state.skillTreeBoxes) {
+  } else if (state.showRig) {
+    for (const b of state.rigBoxes) {
       if (hitTest(mx, my, b)) {
         const def = UPGRADE_DEFS().find((u) => u.id === b.id);
         if (def && !state.upgrades.has(def.id) && state.money >= def.cost) {
@@ -27,7 +27,7 @@ export function updateCursor(state, canvas) {
     }
   } else if (state.showDayEnd) {
     if (hitTest(mx, my, state.buttons.nextDay)) pointer = true;
-    else if (hitTest(mx, my, state.buttons.dayEndSkillTree)) pointer = true;
+    else if (hitTest(mx, my, state.buttons.dayEndRig)) pointer = true;
   } else if (!state.hack) {
     for (const b of state.targetBoxes) {
       if (hitTest(mx, my, b)) {
@@ -58,18 +58,18 @@ export function handleClick(state, mx, my) {
   if (state.gameOver) return;
   if (handleAdminClick(state, mx, my)) return;
 
-  // Skill tree click — buy upgrade or close on empty area
-  if (state.showSkillTree) {
-    for (const b of state.skillTreeBoxes) {
+  // Rig click — buy upgrade or close on empty area
+  if (state.showRig) {
+    for (const b of state.rigBoxes) {
       if (hitTest(mx, my, b)) { buyUpgrade(state, b.id); return; }
     }
-    state.showSkillTree = false;
+    state.showRig = false;
     return;
   }
 
   if (state.showDayEnd) {
     if (hitTest(mx, my, state.buttons.nextDay)) { nextDay(state); return; }
-    if (hitTest(mx, my, state.buttons.dayEndSkillTree)) { state.showSkillTree = !state.showSkillTree; return; }
+    if (hitTest(mx, my, state.buttons.dayEndRig)) { state.showRig = !state.showRig; return; }
     return;
   }
 
@@ -78,7 +78,7 @@ export function handleClick(state, mx, my) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
-    if (hitTest(mx, my, state.buttons.rigTab)) { toggleSkillTree(state); return; }
+    if (hitTest(mx, my, state.buttons.rigTab)) { toggleRig(state); return; }
   } else if (state.hack.phase === 'memorize') {
     if (hitTest(mx, my, state.buttons.skipMemo)) { skipMemorize(state); return; }
   } else if (!state.hack.feedback) {
@@ -97,18 +97,18 @@ export function handleKeydown(state, e) {
   if (e.key === 'Tab') {
     e.preventDefault();
     if (state.showDayEnd) {
-      state.showSkillTree = !state.showSkillTree;
+      state.showRig = !state.showRig;
     } else {
-      toggleSkillTree(state);
+      toggleRig(state);
     }
     return;
   }
 
-  if (state.showSkillTree) {
-    if (e.key === 'Escape') { state.showSkillTree = false; return; }
+  if (state.showRig) {
+    if (e.key === 'Escape') { state.showRig = false; return; }
     const sn = parseInt(e.key, 10);
-    if (sn >= 1 && sn <= 9 && state.skillTreeBuyable && sn <= state.skillTreeBuyable.length) {
-      buyUpgrade(state, state.skillTreeBuyable[sn - 1]);
+    if (sn >= 1 && sn <= 9 && state.rigBuyable && sn <= state.rigBuyable.length) {
+      buyUpgrade(state, state.rigBuyable[sn - 1]);
     }
     return;
   }

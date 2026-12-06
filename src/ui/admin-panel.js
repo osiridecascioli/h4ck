@@ -28,7 +28,7 @@ function adminAdvanceDays(s, n) {
   }
   s.day += n; s.actionsLeft = s.actionsPerDay; s.combo = 0;
   s.targets = generateTargets(s.day, getTargetPoolSize(s.upgrades), s.demoMode);
-  s.showDayEnd = false; s.showSkillTree = false; s.hack = null;
+  s.showDayEnd = false; s.showRig = false; s.hack = null;
 }
 
 const ACTIONS = [
@@ -48,7 +48,7 @@ const ACTIONS = [
     s.actionsPerDay = c.actionsPerDay.default;
     s.combo = 0; s.detection = 0; s.upgrades.clear(); s.demoMode = false;
     s.targets = generateTargets(1, c.targetsPerDay.default); s.showDayEnd = false;
-    s.showSkillTree = false; s.gameOver = false; s.hack = null; s.effects = [];
+    s.showRig = false; s.gameOver = false; s.hack = null; s.effects = [];
   }},
 ];
 

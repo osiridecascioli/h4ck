@@ -70,7 +70,7 @@ export function nextDay(state) {
   // Auto-hack da Scripts
   runAutoHacks(state);
   state.showDayEnd = false;
-  state.showSkillTree = false;
+  state.showRig = false;
   state.hack = null;
   state.targetScroll = 0;
 }
@@ -103,12 +103,12 @@ export function endDayEarly(state) {
   state.showDayEnd = true;
 }
 
-/** Toggle skill tree. */
-export function toggleSkillTree(state) {
+/** Toggle rig. */
+export function toggleRig(state) {
   if (state.hack) return;
   if (state.showDayEnd) return;
   if (state.gameOver) return;
   // Niente RIG se nessuna categoria sbloccata
-  if (!state.showSkillTree && getUnlockedCategories(state.day, state.demoMode).length === 0) return;
-  state.showSkillTree = !state.showSkillTree;
+  if (!state.showRig && getUnlockedCategories(state.day, state.demoMode).length === 0) return;
+  state.showRig = !state.showRig;
 }

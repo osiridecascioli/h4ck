@@ -8,7 +8,7 @@ import { TIMING } from './utils/constants.js';
 
 // Re-export so existing imports from game.js don't break
 export { startHack, selectOption, skipHack, skipMemorize, finishFeedback } from './systems/hack.js';
-export { nextDay, endDayEarly, toggleSkillTree } from './systems/day.js';
+export { nextDay, endDayEarly, toggleRig } from './systems/day.js';
 
 /**
  * Crea lo stato iniziale.
@@ -29,8 +29,8 @@ export function createState() {
     // Hack attivo
     hack: null,
 
-    // Skill tree aperto
-    showSkillTree: false,
+    // Rig aperto
+    showRig: false,
 
     // Game over
     gameOver: false,
@@ -62,7 +62,7 @@ export function createState() {
     targetBoxes: [],
     optionBoxes: [],
     buttons: {},
-    skillTreeBoxes: [],
+    rigBoxes: [],
   };
 }
 

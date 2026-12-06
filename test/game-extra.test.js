@@ -3,7 +3,7 @@ import './test-helper.js';
 import assert from 'node:assert/strict';
 import {
   createState, startHack, selectOption, skipHack,
-  finishFeedback, toggleSkillTree,
+  finishFeedback, toggleRig,
 } from '../src/game.js';
 import { buyUpgrade } from '../src/systems/upgrades.js';
 
@@ -16,10 +16,10 @@ function stateWithHack(targetIndex) {
   return state;
 }
 
-describe('startHack — bloccato da skillTree', () => {
-  it('non inizia hack se skill tree è aperto', () => {
+describe('startHack — bloccato da rig', () => {
+  it('non inizia hack se rig è aperto', () => {
     const s = createState();
-    s.showSkillTree = true;
+    s.showRig = true;
     startHack(s, 0);
     assert.equal(s.hack, null);
   });

@@ -14,7 +14,7 @@ import { startFinale, selectFinaleOption } from './finale.js';
 /** Inizia un hack su un target. */
 export function startHack(state, targetIndex) {
   if (state.hack) return;
-  if (state.showSkillTree) return;
+  if (state.showRig) return;
   const target = state.targets[targetIndex];
   if (!target) return;
 

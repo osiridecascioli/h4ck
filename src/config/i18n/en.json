@@ -42,7 +42,7 @@
     "skip": "SKIP",
     "auto": "+${reward} AUTO"
   },
-  "skillTree": {
+  "rig": {
     "header": "— RIG UPGRADES —",
     "close": "[TAB] close    [1-9] buy",
     "owned": "OWNED"

@@ -45,7 +45,8 @@ Documentazione:
 │   │   ├── render-pattern.js # Area hack, timer, opzioni
 │   │   ├── render-targets.js # Lista target con stati
 │   │   ├── render-utils.js   # Utility rendering condivise
-│   │   └── skill-tree.js     # UI skill tree
+│   │   ├── rig.js            # UI rig (upgrade screen)
+│   │   └── rig-node.js       # Nodo upgrade + tooltip
 │   └── utils/
 │       └── constants.js # Costanti di gioco
 ├── test/               # Test unitari (node:test)

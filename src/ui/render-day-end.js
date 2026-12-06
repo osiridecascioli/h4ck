@@ -12,7 +12,7 @@ function isHovered(state, box) {
   return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
 }
 
-/** Overlay fine giorno: stats, skill tree button, next day button. */
+/** Overlay fine giorno: stats, rig button, next day button. */
 export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillStyle = 'rgba(0,0,0,0.80)';
   ctx.fillRect(0, 0, W, H);
@@ -54,9 +54,9 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     extraY += 22;
   }
 
-  // Skill tree button — solo se ci sono categorie sbloccate
+  // Rig button — solo se ci sono categorie sbloccate
   const baseY = H / 2 + 15 + extraY;
-  state.buttons.dayEndSkillTree = null;
+  state.buttons.dayEndRig = null;
   const hasCats = getUnlockedCategories(state.day, state.demoMode).length > 0;
   if (hasCats) {
     const stBtnW = 190;
@@ -77,7 +77,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     ctx.fillStyle = COLORS.grayLight;
     ctx.font = FONT.size(12);
     ctx.fillText(t('dayEnd.rigTab'), cx, stBtnY + stBtnH / 2 + 4);
-    state.buttons.dayEndSkillTree = stBtn;
+    state.buttons.dayEndRig = stBtn;
   }
 
   // Next day button

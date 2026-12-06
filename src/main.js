@@ -42,7 +42,7 @@ canvas.addEventListener('mouseleave', () => {
 
 // --- Mouse wheel (target list scroll) ---
 canvas.addEventListener('wheel', (e) => {
-  if (state.showSkillTree || state.showDayEnd || state.gameOver) return;
+  if (state.showRig || state.showDayEnd || state.gameOver) return;
   if (!state.mouse || state.mouse.x > 280) return;
   e.preventDefault();
   state.targetScroll += e.deltaY > 0 ? 40 : -40;
@@ -53,7 +53,7 @@ canvas.addEventListener('wheel', (e) => {
 let scrollDrag = null;
 
 canvas.addEventListener('mousedown', (e) => {
-  if (state.showSkillTree || state.showDayEnd || state.gameOver) return;
+  if (state.showRig || state.showDayEnd || state.gameOver) return;
   const sb = state.scrollBarThumb;
   if (!sb) return;
   const { x, y } = getCanvasCoords(e);

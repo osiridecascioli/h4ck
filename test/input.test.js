@@ -10,13 +10,13 @@ function fakeKey(key) {
   return { key, preventDefault: () => {} };
 }
 
-describe('handleKeydown — skill tree number keys', () => {
+describe('handleKeydown — rig number keys', () => {
   it('tasto 1 compra il primo upgrade comprabile', () => {
     const s = createState();
     s.day = 2; // sblocca CPU
     s.money = 10000;
-    s.showSkillTree = true;
-    s.skillTreeBuyable = ['cpu_v2', 'cpu_v3'];
+    s.showRig = true;
+    s.rigBuyable = ['cpu_v2', 'cpu_v3'];
 
     handleKeydown(s, fakeKey('1'));
 
@@ -27,22 +27,22 @@ describe('handleKeydown — skill tree number keys', () => {
     const s = createState();
     s.day = 2;
     s.money = 10000;
-    s.showSkillTree = true;
-    s.skillTreeBuyable = ['cpu_v2'];
+    s.showRig = true;
+    s.rigBuyable = ['cpu_v2'];
 
     handleKeydown(s, fakeKey('5'));
 
     assert.equal(s.upgrades.size, 0);
   });
 
-  it('Escape chiude la skill tree', () => {
+  it('Escape chiude la rig', () => {
     const s = createState();
-    s.showSkillTree = true;
-    s.skillTreeBuyable = [];
+    s.showRig = true;
+    s.rigBuyable = [];
 
     handleKeydown(s, fakeKey('Escape'));
 
-    assert.equal(s.showSkillTree, false);
+    assert.equal(s.showRig, false);
   });
 });
 

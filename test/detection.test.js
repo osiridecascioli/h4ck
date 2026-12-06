@@ -7,7 +7,7 @@ import {
   finishFeedback,
   skipMemorize,
   nextDay,
-  toggleSkillTree,
+  toggleRig,
 } from '../src/game.js';
 import {
   getDetectionMax,
@@ -191,35 +191,35 @@ describe('skipMemorize', () => {
   });
 });
 
-describe('toggleSkillTree', () => {
+describe('toggleRig', () => {
   it('apre e chiude (day >= 2)', () => {
     const s = createState();
     s.day = 2; // CPU sbloccato
-    assert.equal(s.showSkillTree, false);
-    toggleSkillTree(s);
-    assert.equal(s.showSkillTree, true);
-    toggleSkillTree(s);
-    assert.equal(s.showSkillTree, false);
+    assert.equal(s.showRig, false);
+    toggleRig(s);
+    assert.equal(s.showRig, true);
+    toggleRig(s);
+    assert.equal(s.showRig, false);
   });
 
   it('non apre al giorno 1 (nessuna categoria)', () => {
     const s = createState();
     s.day = 1;
-    toggleSkillTree(s);
-    assert.equal(s.showSkillTree, false);
+    toggleRig(s);
+    assert.equal(s.showRig, false);
   });
 
   it('non apre durante hack', () => {
     const s = stateWithHack();
-    toggleSkillTree(s);
-    assert.equal(s.showSkillTree, false);
+    toggleRig(s);
+    assert.equal(s.showRig, false);
   });
 
   it('non apre durante dayEnd', () => {
     const s = createState();
     s.showDayEnd = true;
-    toggleSkillTree(s);
-    assert.equal(s.showSkillTree, false);
+    toggleRig(s);
+    assert.equal(s.showRig, false);
   });
 });
 

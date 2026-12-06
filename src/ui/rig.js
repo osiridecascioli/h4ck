@@ -9,7 +9,7 @@ import {
   getUpgradesByCategory,
   getUnlockedCategories,
 } from '../systems/upgrades.js';
-import { drawNode, drawTooltip } from './skill-tree-node.js';
+import { drawNode, drawTooltip } from './rig-node.js';
 
 const W = CANVAS.width;
 const H = CANVAS.height;
@@ -20,25 +20,25 @@ function isHovered(state, box) {
 }
 
 /**
- * Renderizza la skill tree come overlay.
- * Popola state.skillTreeBoxes con hitbox { x, y, w, h, id }.
+ * Renderizza la rig come overlay.
+ * Popola state.rigBoxes con hitbox { x, y, w, h, id }.
  */
-export function renderSkillTree(state, ctx) {
+export function renderRig(state, ctx) {
   ctx.fillStyle = '#0a0a0a';
   ctx.fillRect(0, 0, W, H);
-  state.skillTreeBoxes = [];
+  state.rigBoxes = [];
 
   // Header
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(20);
   ctx.textAlign = 'center';
-  ctx.fillText(t('skillTree.header'), W / 2, 35);
+  ctx.fillText(t('rig.header'), W / 2, 35);
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(16);
   ctx.fillText(`$${state.money}`, W / 2, 58);
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText(t('skillTree.close'), W / 2, 76);
+  ctx.fillText(t('rig.close'), W / 2, 76);
 
   const unlockedIds = getUnlockedCategories(state.day, state.demoMode);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
@@ -58,7 +58,7 @@ export function renderSkillTree(state, ctx) {
   let hoveredUpgrade = null;
   let hoveredBox = null;
   let buyIdx = 0;
-  state.skillTreeBuyable = [];
+  state.rigBuyable = [];
 
   for (let c = 0; c < visibleCats.length; c++) {
     const cat = visibleCats[c];
@@ -86,7 +86,7 @@ export function renderSkillTree(state, ctx) {
       const owned = state.upgrades.has(u.id);
       const canBuy = !owned && state.money >= u.cost;
       const keyHint = canBuy && buyIdx < 9 ? buyIdx + 1 : null;
-      if (canBuy && buyIdx < 9) state.skillTreeBuyable.push(u.id);
+      if (canBuy && buyIdx < 9) state.rigBuyable.push(u.id);
       if (canBuy) buyIdx++;
       const box = { x: nx, y: ny, w: nw, h: nodeH, id: u.id };
       const hov = isHovered(state, box);
@@ -94,7 +94,7 @@ export function renderSkillTree(state, ctx) {
       if (hov) { hoveredUpgrade = u; hoveredBox = box; }
 
       drawNode(ctx, u, nx, ny, nw, nodeH, owned, canBuy, hov, keyHint);
-      state.skillTreeBoxes.push(box);
+      state.rigBoxes.push(box);
     }
   }
 

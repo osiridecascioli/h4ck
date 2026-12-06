@@ -1,5 +1,5 @@
 /**
- * Skill tree node + tooltip rendering.
+ * Rig node + tooltip rendering.
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect } from './render-utils.js';
@@ -49,7 +49,7 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
     ctx.fillStyle = COLORS.greenDim;
     ctx.font = FONT.bold(10);
     ctx.textAlign = 'right';
-    ctx.fillText(t('skillTree.owned'), nx + nw - 6, ny + 42);
+    ctx.fillText(t('rig.owned'), nx + nw - 6, ny + 42);
   } else {
     ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
     ctx.font = FONT.bold(11);

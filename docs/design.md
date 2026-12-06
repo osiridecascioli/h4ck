@@ -265,7 +265,25 @@ Estetica: sfondo scuro, testo verde grande, stile terminale. Nessun rating per o
 
 ---
 
-## 10. Fasi di Gioco
+## 10. Schermate
+
+Nomi canonici, usare questi in tutti i prompt e nel codice.
+
+| Schermata | Cosa vedi | Stato nel codice |
+|-----------|-----------|-----------------|
+| **SPLASH** | Boot sequence all'avvio | _(non ancora implementata)_ |
+| **IDLE** | Target a sinistra, terminale in attesa a destra | `hack === null` |
+| **MEMORIZE** | Pattern visibile, timer che scorre | `hack.phase === 'memorize'` |
+| **CHOOSE** | Opzioni visibili, pattern nascosto | `hack.phase === 'choose'` |
+| **FEEDBACK** | Flash breach/wrong/skip | Effetto temporaneo post-choose |
+| **RIG** | Overlay griglia upgrade | `showSkillTree === true` |
+| **DAY-END** | Riepilogo giorno, detection | `showDayEnd === true` |
+| **GAME-OVER** | Detection al massimo, fine partita | `gameOver === true` |
+| **REPORT** | Stats finali, bottone copia report | `finaleComplete === true` |
+
+---
+
+## 11. Fasi di Gioco
 
 | Fase | Giorni | Tempo reale | Cosa succede |
 |------|--------|-------------|-------------|
