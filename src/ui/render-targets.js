@@ -84,7 +84,7 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   state.buttons.endDay = null;
   if (state.hack || state.actionsLeft <= 0) return;
 
-  const btnY = H - 50;
+  const btnY = H - 80;
   ctx.fillStyle = COLORS.bgLight;
   roundRect(ctx, x0, btnY, w, 35, 4);
   ctx.fill();
