@@ -1,7 +1,7 @@
-import { describe, it, beforeEach } from 'node:test';
+import { describe, it, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import './test-helper.js';
-import { startFinale, finishFinaleFeedback } from '../src/systems/finale.js';
+import { startFinale, finishFinaleFeedback, selectFinaleOption } from '../src/systems/finale.js';
 import { FINALE_VARIANT, getFinaleDay } from '../src/systems/targets.js';
 
 function makeState() {
@@ -115,5 +115,73 @@ describe('finishFinaleFeedback', () => {
     assert.equal(s.detection, 7);
     assert.equal(s.hack, null);
     assert.equal(s.targets[0].status, 'available');
+  });
+});
+
+describe('selectFinaleOption', () => {
+  it('imposta feedback correct per risposta giusta', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = makeState();
+    startFinale(s, 0);
+    s.hack.phase = 'choose';
+    const correctIdx = s.hack.round.correctIndex;
+
+    selectFinaleOption(s, correctIdx);
+
+    assert.equal(s.hack.feedback.type, 'correct');
+    assert.equal(s.hack.feedback.index, correctIdx);
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+
+  it('imposta feedback wrong per risposta sbagliata', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = makeState();
+    startFinale(s, 0);
+    s.hack.phase = 'choose';
+    const wrongIdx = (s.hack.round.correctIndex + 1) % s.hack.round.options.length;
+
+    selectFinaleOption(s, wrongIdx);
+
+    assert.equal(s.hack.feedback.type, 'wrong');
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+
+  it('non fa nulla se non in fase choose', () => {
+    const s = makeState();
+    startFinale(s, 0);
+    // phase è 'memorize'
+    selectFinaleOption(s, 0);
+    assert.equal(s.hack.feedback, null);
+  });
+
+  it('non fa nulla se feedback già presente', () => {
+    const origSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = mock.fn();
+
+    const s = makeState();
+    startFinale(s, 0);
+    s.hack.phase = 'choose';
+    s.hack.feedback = { type: 'correct', index: 0 };
+
+    selectFinaleOption(s, 1);
+    assert.equal(s.hack.feedback.index, 0); // invariato
+
+    globalThis.setTimeout = origSetTimeout;
+  });
+
+  it('non fa nulla se hack non è finale', () => {
+    const s = makeState();
+    startFinale(s, 0);
+    s.hack.isFinale = false;
+    s.hack.phase = 'choose';
+
+    selectFinaleOption(s, 0);
+    assert.equal(s.hack.feedback, null);
   });
 });
