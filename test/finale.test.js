@@ -10,7 +10,7 @@ function makeState() {
     actionsLeft: 5,
     actionsPerDay: 5,
     detection: 0,
-    detectionMax: 5,
+    detectionMax: 7,
     combo: 0,
     hack: null,
     phase: 'gameplay',
@@ -108,10 +108,10 @@ describe('finishFinaleFeedback', () => {
   });
 
   it('errore che porta a game over → target resta available', () => {
-    s.detection = 4; // max è 5, +1 → game over
+    s.detection = 6; // max è 7, +1 → game over
     s.hack.feedback = { type: 'wrong', index: 1 };
     finishFinaleFeedback(s);
-    assert.equal(s.detection, 5);
+    assert.equal(s.detection, 7);
     assert.equal(s.hack, null);
     assert.equal(s.targets[0].status, 'available');
   });

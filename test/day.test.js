@@ -21,9 +21,9 @@ describe('checkDayEnd', () => {
 });
 
 describe('checkGameOver', () => {
-  it('game over se detection >= max (base 5)', () => {
+  it('game over se detection >= max (base 7)', () => {
     const s = createState();
-    s.detection = 5;
+    s.detection = 7;
     const result = checkGameOver(s);
     assert.equal(result, true);
     assert.equal(s.gameOver, true);
@@ -39,10 +39,10 @@ describe('checkGameOver', () => {
 
   it('rispetta VPN bonus', () => {
     const s = createState();
-    s.upgrades.add('vpn_v1'); // max 7
-    s.detection = 5;
+    s.upgrades.add('vpn_v1'); // max 9
+    s.detection = 7;
     const result = checkGameOver(s);
-    assert.equal(result, false); // 5 < 7
+    assert.equal(result, false); // 7 < 9
   });
 });
 
@@ -51,7 +51,7 @@ describe('nextDay — auto-hack con Scripts', () => {
     const s = createState();
     s.money = 5000;
     buyUpgrade(s, 'script_v1');
-    const moneyAfterBuy = s.money; // 5000 - 2500 = 2500
+    const moneyAfterBuy = s.money; // 5000 - 1500 = 3500
 
     nextDay(s);
 
@@ -119,7 +119,7 @@ describe('nextDay — auto-hack con Scripts', () => {
 describe('nextDay — game over da detection giornaliera', () => {
   it('detection al limite + incremento giornaliero → game over, giorno non avanza', () => {
     const s = createState();
-    s.detection = 4; // max base = 5, +1 giornaliero → 5 = game over
+    s.detection = 6; // max base = 7, +1 giornaliero → 7 = game over
     s.day = 3;
 
     nextDay(s);

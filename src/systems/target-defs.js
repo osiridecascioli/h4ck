@@ -58,7 +58,7 @@ export const FINALE_DAY = 12;
 
 /** Reward ranges per tier. */
 export const TIER_REWARDS = {
-  1: { min: 200, max: 500 },
-  2: { min: 1500, max: 3000 },
-  3: { min: 5000, max: 10000 },
+  1: { min: 300, max: 700 },
+  2: { min: 2000, max: 4000 },
+  3: { min: 7000, max: 12000 },
 };

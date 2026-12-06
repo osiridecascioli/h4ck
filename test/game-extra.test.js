@@ -170,10 +170,10 @@ describe('finishFeedback — detection incrementa + game over', () => {
 
   it('detection al max da hack sbagliato → game over', () => {
     const s = stateWithHack();
-    s.detection = 4; // max base 5
+    s.detection = 6; // max base 7
     s.hack.feedback = { type: 'wrong', index: 0 };
     finishFeedback(s);
     assert.equal(s.gameOver, true);
-    assert.equal(s.detection, 5);
+    assert.equal(s.detection, 7);
   });
 });

@@ -91,17 +91,17 @@ describe('detection persistente', () => {
   it('game over quando detection raggiunge max', () => {
     const s = createState();
     s.day = 5;
-    s.detection = 4; // max base = 5, +1 giornaliero = 5 → game over
+    s.detection = 6; // max base = 7, +1 giornaliero = 7 → game over
     nextDay(s);
     assert.equal(s.gameOver, true);
   });
 
   it('game over su hack sbagliato che porta al max', () => {
     const s = stateWithHack();
-    s.detection = 4; // max base = 5
+    s.detection = 6; // max base = 7
     s.hack.feedback = { type: 'wrong', index: 0 };
     finishFeedback(s);
-    assert.equal(s.detection, 5);
+    assert.equal(s.detection, 7);
     assert.equal(s.gameOver, true);
   });
 
@@ -115,20 +115,20 @@ describe('detection persistente', () => {
 });
 
 describe('getDetectionMax', () => {
-  it('base = 5', () => {
-    assert.equal(getDetectionMax(new Set()), 5);
+  it('base = 7', () => {
+    assert.equal(getDetectionMax(new Set()), 7);
   });
 
-  it('VPN v1 = 7', () => {
-    assert.equal(getDetectionMax(new Set(['vpn_v1'])), 7);
+  it('VPN v1 = 9', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1'])), 9);
   });
 
-  it('VPN v1 + v2 = 10', () => {
-    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2'])), 10);
+  it('VPN v1 + v2 = 12', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2'])), 12);
   });
 
-  it('VPN v1 + v2 + v3 = 15', () => {
-    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2', 'vpn_v3'])), 15);
+  it('VPN v1 + v2 + v3 = 17', () => {
+    assert.equal(getDetectionMax(new Set(['vpn_v1', 'vpn_v2', 'vpn_v3'])), 17);
   });
 });
 

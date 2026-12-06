@@ -46,7 +46,7 @@ export const PATTERN = {
 
 /** Detection */
 export const DETECTION = {
-  maxBase: 5,
+  maxBase: 7,
   dailyIncrease: 1,
 };
 
@@ -58,8 +58,8 @@ export const DAY = {
 
 /** Reward range per tier 1 */
 export const REWARD = {
-  min: 200,
-  max: 500,
+  min: 300,
+  max: 700,
 };
 
 /** Moltiplicatori combo */

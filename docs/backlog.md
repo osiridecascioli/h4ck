@@ -50,6 +50,81 @@
 - **Detection scaling**: la detection giornaliera potrebbe accelerare nei giorni avanzati (+2/giorno dal giorno 8?)
 - **Bilanciamento difficoltà varianti**: 5 simboli (dns) percepiti come molto più difficili di 4. Compensare con più tempo, meno opzioni, o reward più alto.
 
+---
+
+## Separazione in 2 giochi: CASUAL vs HACKER
+
+Il gioco tira in due direzioni. Invece di un compromesso che scontenta tutti, separare in due esperienze distinte. Stessa grafica, stessa narrativa, codebase condivisa, 2 pagine itch separate con tag/descrizione diversi.
+
+### Schema refactoring
+
+```
+h4ck/
+├── shared/              # tutto il codice condiviso
+│   ├── engine/          # game loop, canvas, rendering
+│   ├── systems/         # pattern, combo, targets, upgrades (parametrizzati)
+│   ├── ui/              # render modules, skill tree, HUD
+│   ├── audio/           # suoni procedurali
+│   └── assets/          # favicon, sprite, estetica
+├── casual/
+│   ├── index.html
+│   └── config.js        # costanti modalità casual
+├── hacker/
+│   ├── index.html
+│   └── config.js        # costanti modalità hacker
+├── docs/
+└── tools/
+```
+
+Ogni gioco importa da `shared/` e passa un oggetto config diverso. Il 95% del codice è condiviso.
+
+### Casual: "HACK_RIG"
+
+Tag itch: incremental, idle, clicker, hacker, casual
+Pubblico: chi vuole numeri che salgono, progressione visiva, relax
+
+- Niente detection crescente (o cresce lentissimo, puramente cosmetico)
+- Pattern sempre visibile (no memoria, trovi quello uguale)
+- Tutti gli upgrade acquistabili in una run
+- Impossibile perdere, impossibile fallire un hack (errore = riprovi)
+- Il piacere viene da: numeri che salgono, rig che cresce, unlock costanti
+- Combo e auto-hack per la soddisfazione del "cascata di roba"
+- Durata: 10-15 minuti di puro flow
+
+**Debolezze**: rischia di essere dimenticabile dopo 1 partita. Nessuna rigiocabilità se non la trama. Senza tensione il giocatore potrebbe annoiarsi prima di finire.
+
+**Mancanze rispetto al gioco attuale**: serve più "juice" (animazioni, suoni, numeri che volano, rig visivo) perché senza sfida il feedback visivo è l'unica fonte di dopamina.
+
+### Hacker: "HACK_RIG: Breach Protocol"
+
+Tag itch: puzzle, strategy, hacker, roguelite, tactical
+Pubblico: chi vuole scelte tattiche, tensione, build diversity
+
+- Detection sale nei giorni dispari, VPN obbligatoria
+- Pattern a memoria con timer
+- Budget limitato, devi scegliere la build (~36% degli upgrade)
+- Puoi perdere (game over detection)
+- Skip come scelta tattica (perdi azione ma salvi detection)
+- Il piacere viene da: scelte tattiche, build diverse, "ce l'ho fatta"
+- Report card finale incentiva a rigiocare per migliorare
+- Durata: 15-20 minuti, alta rigiocabilità
+
+**Debolezze**: la curva iniziale (giorni 1-3) è lenta perché tutorial implicito. Un giocatore impaziente potrebbe mollare prima che il gioco "parta". Il bilanciamento detection è delicato: troppo → frustrazione, troppo poco → non c'è tensione.
+
+**Mancanze rispetto al gioco attuale**: serve il rating nella report card (A/B/C/D) per dare un obiettivo chiaro alla rigiocabilità. Serve almeno 1 tipo di minigame in più (Sequence Memory) per variare nelle run lunghe.
+
+### Punti aperti
+
+- **Trama**: va in entrambi? Solo in uno? La trama casual potrebbe essere più narrativa (messaggi tra i giorni), la trama hacker più emergente (le tue scelte influenzano la storia).
+- **Sequence Memory**: solo hacker (come unlock), o anche casual (come varietà)?
+- **Speed bonus** (rispondi in fretta = più soldi): ha senso nel casual? Nel casual potrebbe essere l'unica fonte di "sfida opzionale".
+- **Telemetria**: stessi dati o diversi? Nel casual interessa la durata e dove mollano. Nell'hacker interessa la build e la causa di morte.
+- **Naming dei target**: nel casual restano generici per sempre? Nell'hacker evolvono con i tier (mail_server → dovecot)?
+- **Rig visivo**: identico in entrambi o il casual ha più stadi (è il reward principale)?
+- **Quando separare**: DOPO il primo playtest. Il playtest si fa col gioco attuale (che è più hacker), poi si decide.
+
+---
+
 ## Infrastruttura
 
 - **Salvataggio localStorage**: il gioco salva lo stato automaticamente tra i giorni

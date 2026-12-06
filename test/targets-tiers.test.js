@@ -72,26 +72,26 @@ describe('getUnlockedTiers', () => {
 });
 
 describe('randomRewardForTier', () => {
-  it('tier 1: range 200-500, multiplo di 50', () => {
+  it('tier 1: range 300-700, multiplo di 50', () => {
     for (let i = 0; i < 50; i++) {
       const r = randomRewardForTier(1);
-      assert.ok(r >= 200 && r <= 500, `tier 1 reward ${r} fuori range`);
+      assert.ok(r >= 300 && r <= 700, `tier 1 reward ${r} fuori range`);
       assert.equal(r % 50, 0);
     }
   });
 
-  it('tier 2: range 1500-3000, multiplo di 50', () => {
+  it('tier 2: range 2000-4000, multiplo di 50', () => {
     for (let i = 0; i < 50; i++) {
       const r = randomRewardForTier(2);
-      assert.ok(r >= 1500 && r <= 3000, `tier 2 reward ${r} fuori range`);
+      assert.ok(r >= 2000 && r <= 4000, `tier 2 reward ${r} fuori range`);
       assert.equal(r % 50, 0);
     }
   });
 
-  it('tier 3: range 5000-10000, multiplo di 50', () => {
+  it('tier 3: range 7000-12000, multiplo di 50', () => {
     for (let i = 0; i < 50; i++) {
       const r = randomRewardForTier(3);
-      assert.ok(r >= 5000 && r <= 10000, `tier 3 reward ${r} fuori range`);
+      assert.ok(r >= 7000 && r <= 12000, `tier 3 reward ${r} fuori range`);
       assert.equal(r % 50, 0);
     }
   });
@@ -99,7 +99,7 @@ describe('randomRewardForTier', () => {
   it('tier sconosciuto → fallback tier 1', () => {
     for (let i = 0; i < 20; i++) {
       const r = randomRewardForTier(99);
-      assert.ok(r >= 200 && r <= 500, `fallback reward ${r} fuori range tier 1`);
+      assert.ok(r >= 300 && r <= 700, `fallback reward ${r} fuori range tier 1`);
     }
   });
 });
@@ -150,7 +150,7 @@ describe('generateTargets con tier multipli', () => {
       const targets = generateTargets(5);
       for (const t of targets) {
         if (t.variant.tier === 2) {
-          assert.ok(t.reward >= 1500 && t.reward <= 3000,
+          assert.ok(t.reward >= 2000 && t.reward <= 4000,
             `tier 2 reward ${t.reward} fuori range`);
         }
       }

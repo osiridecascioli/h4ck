@@ -28,7 +28,7 @@ export function getMemorizeBonusMs(owned) {
 
 /** Detection max (base 5 + VPN bonus). */
 export function getDetectionMax(owned) {
-  let max = 5;
+  let max = 7;
   if (owned.has('vpn_v1')) max += 2;
   if (owned.has('vpn_v2')) max += 3;
   if (owned.has('vpn_v3')) max += 5;
