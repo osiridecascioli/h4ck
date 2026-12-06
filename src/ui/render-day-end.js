@@ -3,7 +3,7 @@
  */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { getDetectionMax, getDailyDetectionDelta, getUnlockedCategories } from '../systems/upgrades.js';
+import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
 
 /** Controlla se il mouse è sopra un box. */
 function isHovered(state, box) {
@@ -27,26 +27,14 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.font = FONT.bold(20);
   ctx.fillText(`$${state.money}`, cx, H / 2 - 25);
 
-  // Detection — mostra forecast solo se detection è già attiva
+  // Detection — solo valore attuale, nessuna previsione
   const detMax = getDetectionMax(state.upgrades);
   const det = state.detection;
-  const nd = state.day + 1;
-  const willIncrease = nd % 2 === 1 && nd >= 3;
-  const detAfter = willIncrease ? det + getDailyDetectionDelta(state.upgrades) : det;
-
-  if (det === 0 && !willIncrease) {
-    // Niente da mostrare — detection non è ancora rilevante
-  } else {
+  if (det > 0) {
     const warn = det > detMax * 0.6;
+    ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
     ctx.font = FONT.size(13);
-    if (willIncrease && detAfter !== det) {
-      // Mostra "3/5 → 4/5" per rendere chiaro il cambiamento
-      ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
-      ctx.fillText(`Detection: ${det}/${detMax}  →  ${detAfter}/${detMax}`, cx, H / 2 + 10);
-    } else {
-      ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
-      ctx.fillText(`Detection: ${det}/${detMax}`, cx, H / 2 + 10);
-    }
+    ctx.fillText(`Detection: ${det}/${detMax}`, cx, H / 2 + 10);
   }
 
   // Skill tree button — solo se ci sono categorie sbloccate
