@@ -32,12 +32,13 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   // Detection attuale + previsione delta per il prossimo giorno
   const detMax = getDetectionMax(state.upgrades);
   const det = state.detection;
-  let detLineY = H / 2 + 10;
+  let extraY = 0;
   if (det > 0) {
     const warn = det > detMax * 0.6;
     ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
-    ctx.font = FONT.size(13);
-    ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, detLineY);
+    ctx.font = FONT.size(14);
+    ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, H / 2 + 5);
+    extraY += 22;
   }
   // Mostra se detection salirà a inizio prossimo giorno
   const cfg = getConfig();
@@ -48,18 +49,20 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     const delta = getDailyDetectionDelta(state.upgrades);
     const sign = delta >= 0 ? `+${delta}` : `${delta}`;
     ctx.fillStyle = delta > 0 ? COLORS.magenta : COLORS.green;
-    ctx.font = FONT.size(11);
-    ctx.fillText(t('dayEnd.detWarn', { delta: sign }), cx, detLineY + 18);
+    ctx.font = FONT.bold(14);
+    ctx.fillText(t('dayEnd.detWarn', { delta: sign }), cx, H / 2 + 5 + extraY);
+    extraY += 22;
   }
 
   // Skill tree button — solo se ci sono categorie sbloccate
+  const baseY = H / 2 + 15 + extraY;
   state.buttons.dayEndSkillTree = null;
   const hasCats = getUnlockedCategories(state.day, state.demoMode).length > 0;
   if (hasCats) {
     const stBtnW = 190;
     const stBtnH = 36;
     const stBtnX = cx - stBtnW / 2;
-    const stBtnY = H / 2 + 20;
+    const stBtnY = baseY;
     const stBtn = { x: stBtnX, y: stBtnY, w: stBtnW, h: stBtnH };
     const stBtnHover = isHovered(state, stBtn);
 
@@ -81,7 +84,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   const btnW = 230;
   const btnH = 48;
   const btnX = cx - btnW / 2;
-  const btnY = H / 2 + 75;
+  const btnY = baseY + (hasCats ? 50 : 0);
 
   const dayBtn = { x: btnX, y: btnY, w: btnW, h: btnH };
   const dayBtnHover = isHovered(state, dayBtn);
