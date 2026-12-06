@@ -61,7 +61,7 @@ export function render(state, ctx) {
   if (state.gameOver) drawGameOver(state, ctx, W, H);
 
   // Version tag — angolo basso destra
-  ctx.fillStyle = COLORS.grayDark;
+  ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(9);
   ctx.textAlign = 'right';
   ctx.fillText(VERSION, W - 6, H - 6);
