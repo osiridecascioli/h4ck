@@ -42,7 +42,7 @@ export const UPGRADE_DEFS = [
   { id: 'scanner_v3', category: 'scanner', name: 'Scanner v3', desc: '7th target in pool', cost: 16000 },
 ];
 
-/** Categorie per la skill tree UI. */
+/** Categorie per la RIG upgrade UI. */
 export const UPGRADE_CATEGORIES = [
   { id: 'cpu', label: 'CPU', color: '#00e5ff' },
   { id: 'ram', label: 'RAM', color: '#00ff41' },

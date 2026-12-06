@@ -1,5 +1,5 @@
 /**
- * Skill Tree UI — overlay con 7 categorie, accessibile con Tab.
+ * RIG upgrade UI — overlay con categorie, accessibile con Tab.
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
@@ -42,7 +42,7 @@ export function renderSkillTree(state, ctx) {
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(20);
   ctx.textAlign = 'center';
-  ctx.fillText('— SKILL TREE —', W / 2, 35);
+  ctx.fillText('— RIG UPGRADES —', W / 2, 35);
 
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(16);
@@ -50,31 +50,44 @@ export function renderSkillTree(state, ctx) {
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('[TAB] close    [click/number] buy', W / 2, 76);
+  ctx.fillText('[TAB] close    [click] buy', W / 2, 76);
 
   // Filtra categorie sbloccate per giorno
   const unlockedIds = getUnlockedCategories(state.day);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
-  const cols = visibleCats.length;
-  const colW = 118;
-  const gap = 5;
-  const totalW = cols * colW + (cols - 1) * gap;
-  const startX = (W - totalW) / 2;
-  const headerY = 92;
-  const nodeH = 56;
-  const nodeGap = 6;
-  const nodeStartY = headerY + 24;
 
-  for (let c = 0; c < cols; c++) {
+  // Grid layout: max 4 colonne per riga
+  const maxCols = 4;
+  const colW = 110;
+  const colGap = 6;
+  const nodeH = 52;
+  const nodeGap = 5;
+  const maxNodesPerCat = 3; // massimo upgrade per categoria
+  const catHeaderH = 20;
+  const catBlockH = catHeaderH + maxNodesPerCat * (nodeH + nodeGap);
+  const rowGap = 14;
+  const headerY = 86;
+
+  for (let c = 0; c < visibleCats.length; c++) {
     const cat = visibleCats[c];
-    const cx = startX + c * (colW + gap);
     const upgrades = getUpgradesByCategory(cat.id);
+
+    // Posizione nella griglia
+    const row = Math.floor(c / maxCols);
+    const col = c % maxCols;
+    const rowCatCount = Math.min(maxCols, visibleCats.length - row * maxCols);
+    const rowTotalW = rowCatCount * colW + (rowCatCount - 1) * colGap;
+    const rowStartX = (W - rowTotalW) / 2;
+    const cx = rowStartX + col * (colW + colGap);
+    const rowY = headerY + row * (catBlockH + rowGap);
 
     // Category header
     ctx.fillStyle = cat.color;
-    ctx.font = FONT.bold(13);
+    ctx.font = FONT.bold(12);
     ctx.textAlign = 'center';
-    ctx.fillText(cat.label, cx + colW / 2, headerY + 12);
+    ctx.fillText(cat.label, cx + colW / 2, rowY + 14);
+
+    const nodeStartY = rowY + catHeaderH;
 
     // Nodes
     for (let n = 0; n < upgrades.length; n++) {

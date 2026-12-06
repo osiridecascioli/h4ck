@@ -51,7 +51,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(12);
-  ctx.fillText('SKILL TREE [TAB]', cx, stBtnY + stBtnH / 2 + 4);
+  ctx.fillText('RIG [TAB]', cx, stBtnY + stBtnH / 2 + 4);
 
   state.buttons.dayEndSkillTree = stBtn;
 
