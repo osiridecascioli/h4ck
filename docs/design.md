@@ -60,12 +60,12 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 
 ## 5. Detection
 
-- Detection max: **5** (base, aumentabile con VPN)
+- Detection max: **7** (base, aumentabile con VPN)
 - Detection **NON si resetta** tra i giorni
 - **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
-- **Dal giorno 3: detection +1 ogni 2 giorni** (giorno 3, 5, 7, 9, 11, 13...)
+- **Dal giorno 3: detection +1 nei giorni dispari** (3, 5, 7, 9, 11, 13, 15)
 - Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
-- Proxy v1 ferma la crescita automatica, Proxy v2 la inverte (-1 ogni 2 giorni)
+- Proxy v1 ferma la crescita automatica, Proxy v2 la inverte (-1 nei giorni dispari)
 - **Game over** se detection raggiunge il max
 - Detection corrente e massima sempre visibili nell'HUD, font grande
 
@@ -118,17 +118,17 @@ Più tempo per guardare il pattern. Bottone "skip timer" (Spazio) per non aspett
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| CPU v2 | +1.5s memorizzazione | $1,500 |
-| CPU v3 | +1.5s memorizzazione | $4,000 |
-| CPU v4 | +2s memorizzazione | $8,000 |
+| CPU v2 | +1.5s memorizzazione | $900 |
+| CPU v3 | +1.5s memorizzazione | $2,400 |
+| CPU v4 | +2s memorizzazione | $4,800 |
 
 ### RAM -- Azioni per giorno
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| RAM v2 | +1 azione/giorno | $2,000 |
-| RAM v3 | +1 azione/giorno | $5,000 |
-| RAM v4 | +2 azioni/giorno | $12,000 |
+| RAM v2 | +1 azione/giorno | $1,200 |
+| RAM v3 | +1 azione/giorno | $3,000 |
+| RAM v4 | +2 azioni/giorno | $7,200 |
 
 ### Scripts -- Automazione
 
@@ -136,46 +136,46 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Script v1 | Auto-hack 1 target tier 1/giorno (reward 50%) | $2,500 |
-| Script v2 | Auto-hack al 100% del reward | $6,000 |
-| Script v3 | Auto-hack 2 target/giorno | $14,000 |
+| Script v1 | Auto-hack 1 target tier 1/giorno (reward 50%) | $1,500 |
+| Script v2 | Auto-hack al 100% del reward | $3,600 |
+| Script v3 | Auto-hack 2 target/giorno | $8,400 |
 
 ### VPN -- Detection max
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| VPN v1 | Detection max +2 (5→7) | $3,000 |
-| VPN v2 | Detection max +3 (7→10) | $8,000 |
-| VPN v3 | Detection max +5 (10→15) | $18,000 |
+| VPN v1 | Detection max +2 (7→9) | $1,200 |
+| VPN v2 | Detection max +3 (9→12) | $3,200 |
+| VPN v3 | Detection max +5 (12→17) | $7,200 |
 
 ### Proxy -- Riduzione detection
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Proxy v1 | Detection NON sale a fine giorno | $5,000 |
-| Proxy v2 | Detection -1 a fine giorno | $15,000 |
+| Proxy v1 | Detection NON sale nei giorni dispari | $3,000 |
+| Proxy v2 | Detection -1 nei giorni dispari | $9,000 |
 
 ### Exploit Kit -- Vantaggio nel pattern
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Exploit v1 | 1 opzione sbagliata evidenziata | $3,500 |
-| Exploit v2 | Opzioni ridotte di 1 | $10,000 |
+| Exploit v1 | 1 opzione sbagliata evidenziata | $2,100 |
+| Exploit v2 | Opzioni ridotte di 1 | $6,000 |
 
 ### Overclock -- Combo
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Overclock v1 | Combo moltiplicatori +0.5 per tier | $4,000 |
-| Overclock v2 | Combo 5+ = x4.0 invece di x3.0 | $12,000 |
+| Overclock v1 | Combo moltiplicatori +0.5 per tier | $2,400 |
+| Overclock v2 | Combo 5+ = x4.0 invece di x3.0 | $7,200 |
 
 ### Scanner -- Target nel pool
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Scanner v1 | 5° target nel pool | $2,500 |
-| Scanner v2 | 6° target nel pool | $7,000 |
-| Scanner v3 | 7° target nel pool | $16,000 |
+| Scanner v1 | 5° target nel pool | $1,500 |
+| Scanner v2 | 6° target nel pool | $4,200 |
+| Scanner v3 | 7° target nel pool | $9,600 |
 
 ### Sblocco categorie per giorno
 
@@ -199,7 +199,7 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 ## 9. Target e Progressione
 
-### Tier 1 -- Costo 1 azione, $200-500
+### Tier 1 -- Costo 1 azione, $300-700
 
 | Variante | Nome visibile | Simboli | Opzioni | Tempo memo | Note |
 |----------|---------------|---------|---------|------------|------|
@@ -211,8 +211,8 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 | Tier | Costo azione | Simboli | Opzioni | Tempo | Reward | Giorno sblocco |
 |------|-------------|---------|---------|-------|--------|----------------|
-| 2 | 2 | 5 | 4 simili | 3s | $1,500-3,000 | 5 |
-| 3 | 3 | 5 | 4 molto simili | 2.5s | $5,000-10,000 | 8 |
+| 2 | 2 | 5 | 4 simili | 3s | $2,000-4,000 | 5 |
+| 3 | 3 | 5 | 4 molto simili | 2.5s | $7,000-12,000 | 8 |
 | 4 (finale) | tutte | 6 | 5 molto simili | 3s, multi-round (3-5 pattern) | $50,000 | 12 |
 
 ### Composizione pool
