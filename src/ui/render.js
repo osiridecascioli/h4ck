@@ -9,6 +9,7 @@ import { drawTargets } from './render-targets.js';
 import { drawPattern } from './render-pattern.js';
 import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
 import { drawEnding } from './render-ending.js';
+import { showReportButton, hideReportButton } from './report.js';
 
 const L = LAYOUT;
 
@@ -59,6 +60,10 @@ export function render(state, ctx) {
   if (state.gameOver) drawGameOver(state, ctx, W, H);
 
   renderAdmin(state, ctx);
+
+  // Report button — solo a fine partita
+  if (state.finaleComplete || state.gameOver) showReportButton(state);
+  else hideReportButton();
 
   ctx.restore();
 }
