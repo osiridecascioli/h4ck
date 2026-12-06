@@ -4,6 +4,14 @@
 
 ---
 
+## Dualità casual vs sfida
+
+Il gioco tira in due direzioni: incremental casual (numeri che salgono, impossibile perdere) vs puzzle tattico (detection, build, puoi perdere). Il compromesso rischia di scontentare entrambi i pubblici.
+
+Possibile soluzione: 2 modalità (o 2 giochi su itch con shared codebase). Non separare prima del playtest: prima capire quale direzione piace.
+
+---
+
 ## Principi
 
 - **1 nome = 1 funzione**: ogni categoria upgrade fa una sola cosa. CPU = tempo, RAM = azioni, ecc. Chiarezza per il giocatore.
