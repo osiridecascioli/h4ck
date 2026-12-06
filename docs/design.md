@@ -62,8 +62,9 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 
 - Detection max: **5** (base, aumentabile con VPN)
 - Detection **NON si resetta** tra i giorni
-- A fine giorno: detection +1 automatico
-- Hack sbagliato: detection +1
+- **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
+- **Dal giorno 3: detection +1 a fine giorno** automatico
+- Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
 - Proxy v1 ferma la crescita giornaliera, Proxy v2 la inverte (-1/giorno)
 - **Game over** se detection raggiunge il max
 - Detection corrente e massima sempre visibili nell'HUD, font grande
@@ -181,9 +182,8 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 | Giorno | Categorie disponibili |
 |--------|----------------------|
 | 1 | CPU, RAM |
-| 3 | + Scripts, Scanner |
-| 5 | + VPN |
-| 7 | + Proxy, Exploit Kit, Overclock |
+| 3 | + Scripts, Scanner, VPN |
+| 5 | + Proxy, Exploit Kit, Overclock |
 
 ### UI Skill Tree
 - Accessibile con Tab dalla schermata target
@@ -228,8 +228,35 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 Ogni target mostra: nome, tipo, reward esatto, costo azione. Tutti restano visibili per tutto il giorno.
 
-### Target Finale
-Multi-round (3-5 pattern di fila). Completarlo triggera l'ending. Ending: "HACK COMPLETE", soldi totali, giorni impiegati.
+### Target Finale -- MEGACORP_MAINFRAME
+
+- Appare dal giorno 12+ come target aggiuntivo in cima alla lista (non conta come slot Scanner)
+- Bordo oro/giallo, si distingue dal resto. Tag "FINALE" visibile.
+- Nome: "MEGACORP_MAINFRAME"
+- Costo: TUTTE le azioni del giorno
+- Reward: $50,000
+- Multi-round: 3-5 pattern di fila, difficoltà crescente (round 1: 5 simboli 4 opzioni, round 5: 6 simboli 5 opzioni molto simili)
+- Errore durante il finale: detection +1 ma si continua il round (non si resetta)
+- Detection al max durante il finale: fallito, torni alla lista. Puoi ritentare il giorno dopo.
+- Il giocatore può aspettare (giorno 13, 14...) per comprare più upgrade prima di tentare.
+
+### Ending -- Report Card
+
+Completare il target finale mostra la schermata ending:
+
+```
+HACK COMPLETE
+
+Giorni:            13
+Soldi guadagnati:  $47,350
+Soldi spesi:       $38,000
+Hack riusciti:     34
+Hack falliti:      4
+Hack skippati:     7
+Detection finale:  8/10
+```
+
+Estetica: sfondo scuro, testo verde grande, stile terminale. Nessun rating per ora (lo aggiungiamo dopo i playtest).
 
 ---
 

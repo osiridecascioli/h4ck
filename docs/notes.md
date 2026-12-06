@@ -28,6 +28,8 @@ Possibili fix da testare:
 - Detection max base più alta (8-10)
 - Periodo di grazia (detection non sale fino a giorno 3-4)
 
+**Fix applicato**: periodo di grazia giorni 1-2 (detection non sale) + VPN disponibile dal giorno 3 (insieme a Scripts e Scanner, non più giorno 5). Così il giocatore ha 1-2 giorni per comprare VPN prima che la detection morda.
+
 Decisione: implementare come da spec, testare, se non funziona rimuovere la crescita giornaliera e ribilanciare VPN/Proxy.
 
 ---
