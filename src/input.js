@@ -39,6 +39,7 @@ export function updateCursor(state, canvas) {
       }
     }
     if (!pointer && hitTest(mx, my, state.buttons.endDay)) pointer = true;
+    if (!pointer && hitTest(mx, my, state.buttons.rigTab)) pointer = true;
     if (!pointer && state.scrollBarThumb && hitTest(mx, my, state.scrollBarThumb)) pointer = true;
   } else if (state.hack.phase === 'memorize') {
     if (hitTest(mx, my, state.buttons.skipMemo)) pointer = true;
@@ -77,6 +78,7 @@ export function handleClick(state, mx, my) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
+    if (hitTest(mx, my, state.buttons.rigTab)) { toggleSkillTree(state); return; }
   } else if (state.hack.phase === 'memorize') {
     if (hitTest(mx, my, state.buttons.skipMemo)) { skipMemorize(state); return; }
   } else if (!state.hack.feedback) {

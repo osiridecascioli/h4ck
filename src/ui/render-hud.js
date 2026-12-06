@@ -87,6 +87,7 @@ export function drawHud(state, ctx) {
 /** Disegna lo stato rig in basso nel pannello sinistro. */
 export function drawRig(state, ctx, x0, w) {
   // Nascondi se nessuna categoria sbloccata
+  state.buttons.rigTab = null;
   if (getUnlockedCategories(state.day, state.demoMode).length === 0) return;
 
   const y = 460;
@@ -99,7 +100,13 @@ export function drawRig(state, ctx, x0, w) {
   ctx.lineTo(x0 + w, y);
   ctx.stroke();
 
-  // Label
+  // Label — cliccabile
+  const lblW = 160;
+  const lblH = 20;
+  const lblX = L.leftW / 2 - lblW / 2;
+  const lblY = y + 2;
+  state.buttons.rigTab = { x: lblX, y: lblY, w: lblW, h: lblH };
+
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'center';
