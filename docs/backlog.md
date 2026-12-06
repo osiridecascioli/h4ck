@@ -9,6 +9,7 @@
 - **Azioni: quadratini → numero arabo**: quando le azioni superano N (probabilmente 6-8), passare a "7/10" invece dei quadratini
 - **Speed bonus**: rispondi prima che il timer scada per un moltiplicatore extra sul reward. Trade-off: rispondo subito per il bonus (rischio) o aspetto per essere sicuro (safe)?
 - **Skip non disponibile a tier alti**: sistemi di sicurezza avanzati non ti lasciano disconnettere
+- **Splash screen / boot sequence**: animazione tipo "terminale che si accende" all'avvio. Maschera il caricamento di config, i18n, e qualsiasi altro asset. Stile: testo verde che scorre, progress bar ASCII, beep. Doppio scopo: flavour hacker + loading screen invisibile.
 
 ## Animazioni
 

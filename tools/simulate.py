@@ -1,67 +1,68 @@
 #!/usr/bin/env python3 -I
 """
-HACK_RIG build simulator — updated to current design doc.
-Detection +1 every 2 days (odd days >= 3), grace period days 1-2.
-1 upgrade category unlocked per day (day 2-9).
+HACK_RIG build simulator — reads all values from game-config.json.
 """
+import json
 import random
+from pathlib import Path
 
+CONFIG_PATH = Path(__file__).parent.parent / "src" / "config" / "game-config.json"
+
+def load_config():
+    with open(CONFIG_PATH) as f:
+        return json.load(f)
+
+CFG = load_config()
+
+# --- Derived from config ---
 TIERS = {
-    1: {"reward_min": 200, "reward_max": 500, "action_cost": 1},
-    2: {"reward_min": 1500, "reward_max": 3000, "action_cost": 2},
-    3: {"reward_min": 5000, "reward_max": 10000, "action_cost": 3},
+    int(k): {"reward_min": v["rewardMin"], "reward_max": v["rewardMax"],
+             "action_cost": v["actionCost"]}
+    for k, v in CFG["tiers"].items()
 }
-TIER_UNLOCK_DAY = {1: 1, 2: 5, 3: 8}
-COMBO_MULTS = [1.0, 1.5, 2.0, 2.5, 3.0]
+TIER_UNLOCK_DAY = {int(k): int(v) for k, v in CFG["tierUnlockDay"].items()}
+COMBO_MULTS = CFG["combo"]["multipliers"]
+GROWTH_DAYS = set(CFG["detection"]["growthDays"])
+BASE_DET_MAX = CFG["detection"]["maxBase"]
+MAX_DAYS = CFG["days"]["maxDays"]
+ACTIONS_MAP = CFG["days"]["actionsPerDay"]
+TARGETS_MAP = CFG["days"]["targetsPerDay"]
+
+CAT_UNLOCK = {int(v): k.upper() for k, v in CFG["categoryUnlockDay"].items()}
+
+UPGRADES = {}
+for uid, u in CFG["upgrades"].items():
+    entry = {"cat": u["cat"].upper(), "cost": u["cost"]}
+    if "actions" in u:        entry["actions"] = u["actions"]
+    if "extraTargets" in u:   entry["targets"] = u["extraTargets"]
+    if "detMaxBonus" in u:    entry["det_max"] = u["detMaxBonus"]
+    if "detDailyMod" in u:    entry["det_mod"] = u["detDailyMod"]
+    if "autoHack" in u:       entry["auto_hack"] = u["autoHack"]
+    if "autoRewardPct" in u:  entry["auto_pct"] = u["autoRewardPct"]
+    if "comboBonus" in u:     entry["combo_bonus"] = u["comboBonus"]
+    if "comboCap" in u:       entry["combo_cap"] = u["comboCap"]
+    if "reduceOptions" in u:  entry["reduce_opts"] = u["reduceOptions"]
+    if "revealWrong" in u:    entry["reveal_wrong"] = u["revealWrong"]
+    UPGRADES[uid] = entry
+
+TOTAL_COST = sum(u["cost"] for u in UPGRADES.values())
 ERROR_RATE = {1: 0.05, 2: 0.15, 3: 0.25}
 
-# Category unlock: day -> category name
-CAT_UNLOCK = {2: "CPU", 3: "RAM", 4: "Scripts", 5: "Scanner", 6: "VPN", 7: "Exploit", 8: "Overclock", 9: "Proxy"}
-
-UPGRADES = {
-    "cpu_v2":      {"cat": "CPU",      "cost": 1500},
-    "cpu_v3":      {"cat": "CPU",      "cost": 4000},
-    "cpu_v4":      {"cat": "CPU",      "cost": 8000},
-    "ram_v2":      {"cat": "RAM",      "cost": 2000,  "actions": 1},
-    "ram_v3":      {"cat": "RAM",      "cost": 5000,  "actions": 1},
-    "ram_v4":      {"cat": "RAM",      "cost": 12000, "actions": 2},
-    "script_v1":   {"cat": "Scripts",  "cost": 2500,  "auto_hack": 1, "auto_pct": 0.5},
-    "script_v2":   {"cat": "Scripts",  "cost": 6000,  "auto_pct": 1.0},
-    "script_v3":   {"cat": "Scripts",  "cost": 14000, "auto_hack": 1},
-    "vpn_v1":      {"cat": "VPN",      "cost": 3000,  "det_max": 2},
-    "vpn_v2":      {"cat": "VPN",      "cost": 8000,  "det_max": 3},
-    "vpn_v3":      {"cat": "VPN",      "cost": 18000, "det_max": 5},
-    "proxy_v1":    {"cat": "Proxy",    "cost": 5000,  "det_mod": 0},
-    "proxy_v2":    {"cat": "Proxy",    "cost": 15000, "det_mod": -1},
-    "exploit_v1":  {"cat": "Exploit",  "cost": 3500},
-    "exploit_v2":  {"cat": "Exploit",  "cost": 10000},
-    "overclock_v1":{"cat": "Overclock","cost": 4000,  "combo_bonus": 0.5},
-    "overclock_v2":{"cat": "Overclock","cost": 12000, "combo_cap": 4.0},
-    "scanner_v1":  {"cat": "Scanner",  "cost": 2500,  "targets": 1},
-    "scanner_v2":  {"cat": "Scanner",  "cost": 7000,  "targets": 1},
-    "scanner_v3":  {"cat": "Scanner",  "cost": 16000, "targets": 1},
-}
-TOTAL_COST = sum(u["cost"] for u in UPGRADES.values())
-
-BASE_DET_MAX = 5
-MAX_DAYS = 15
 
 def base_actions(day):
-    return {1: 1, 2: 2}.get(day, 3)
+    return ACTIONS_MAP.get(str(day), ACTIONS_MAP["default"])
 
 def base_targets(day):
-    return {1: 2, 2: 3}.get(day, 4)
+    return TARGETS_MAP.get(str(day), TARGETS_MAP["default"])
 
 def avg_reward(tier):
     t = TIERS[tier]
     return (t["reward_min"] + t["reward_max"]) / 2
 
 def detection_grows(day):
-    """Detection +1 on odd days >= 3."""
-    return day >= 3 and day % 2 == 1
+    return day in GROWTH_DAYS
 
 def unlocked_cats(day):
-    """Returns set of category names unlocked by this day."""
     return {cat for d, cat in CAT_UNLOCK.items() if day >= d}
 
 
@@ -72,13 +73,13 @@ class Sim:
         self.money = 0
         self.det = 0
         self.det_max = BASE_DET_MAX
-        self.det_mod = 1  # default: +1 on detection days
+        self.det_mod = 1
         self.extra_actions = 0
         self.extra_targets = 0
         self.auto_hacks = 0
         self.auto_pct = 0.5
         self.combo_bonus = 0
-        self.combo_cap = 3.0
+        self.combo_cap = COMBO_MULTS[-1]
         self.owned = set()
         self.earned = 0
         self.spent = 0
@@ -117,21 +118,19 @@ class Sim:
                 bought.append(uid)
         return bought
 
-    def day(self, day):
+    def sim_day(self, day):
         if self.dead:
             return
         actions = base_actions(day) + self.extra_actions
         n_targets = base_targets(day) + self.extra_targets
         tiers = [t for t, d in TIER_UNLOCK_DAY.items() if day >= d]
 
-        # Auto-hack
         auto_inc = 0
         for _ in range(self.auto_hacks):
             auto_inc += avg_reward(1) * self.auto_pct
         self.money += auto_inc
         self.earned += auto_inc
 
-        # Build pool
         pool = []
         for t in sorted(tiers, reverse=True):
             pool.append(t)
@@ -161,7 +160,8 @@ class Sim:
                     break
             else:
                 idx = min(combo, len(COMBO_MULTS) - 1)
-                mult = min(COMBO_MULTS[idx] + self.combo_bonus, self.combo_cap)
+                mult = min(COMBO_MULTS[idx] + self.combo_bonus,
+                           self.combo_cap)
                 rew = avg_reward(tier) * mult
                 self.money += rew
                 self.earned += rew
@@ -169,7 +169,6 @@ class Sim:
                 combo += 1
                 used += cost
 
-        # Detection growth: every 2 days (odd >= 3), modified by proxy
         if not self.dead and detection_grows(day):
             self.det += self.det_mod
             self.det = max(0, self.det)
@@ -178,7 +177,6 @@ class Sim:
                 self.dead_day = day
 
         bought = self.try_buy(day)
-
         self.log.append({
             "day": day, "inc": round(inc), "money": round(self.money),
             "det": f"{self.det}/{self.det_max}", "act": actions,
@@ -187,7 +185,7 @@ class Sim:
 
     def run(self):
         for d in range(1, MAX_DAYS + 1):
-            self.day(d)
+            self.sim_day(d)
             if self.dead:
                 break
         return self
@@ -196,15 +194,22 @@ class Sim:
         print(f"\n{'='*70}")
         print(f"BUILD: {self.name}")
         print(f"{'='*70}")
-        print(f"{'Day':>3} {'Income':>8} {'Money':>8} {'Det':>6} {'Act':>3} {'Tgt':>3} {'Err':>3} Bought")
+        hdr = f"{'Day':>3} {'Income':>8} {'Money':>8} {'Det':>6}"
+        hdr += f" {'Act':>3} {'Tgt':>3} {'Err':>3} Bought"
+        print(hdr)
         print(f"{'-'*70}")
         for d in self.log:
             b = ", ".join(d["bought"]) if d["bought"] else ""
-            print(f"{d['day']:>3} {d['inc']:>8} {d['money']:>8} {d['det']:>6} {d['act']:>3} {d['tgt']:>3} {d['err']:>3} {b}")
+            print(f"{d['day']:>3} {d['inc']:>8} {d['money']:>8}"
+                  f" {d['det']:>6} {d['act']:>3} {d['tgt']:>3}"
+                  f" {d['err']:>3} {b}")
         print(f"{'-'*70}")
-        st = f"DEAD day {self.dead_day}" if self.dead else f"ALIVE day {MAX_DAYS}"
+        st = (f"DEAD day {self.dead_day}" if self.dead
+              else f"ALIVE day {MAX_DAYS}")
         pct = round(self.spent / TOTAL_COST * 100) if TOTAL_COST else 0
-        print(f"Status: {st} | Earned: ${round(self.earned):,} | Spent: ${round(self.spent):,} | Upgrades: {len(self.owned)}/{len(UPGRADES)} ({pct}%)")
+        print(f"Status: {st} | Earned: ${round(self.earned):,}"
+              f" | Spent: ${round(self.spent):,}"
+              f" | Upgrades: {len(self.owned)}/{len(UPGRADES)} ({pct}%)")
 
 
 BUILDS = {
@@ -241,10 +246,11 @@ BUILDS = {
 }
 
 if __name__ == "__main__":
-    print(f"HACK_RIG Build Simulator v2")
-    print(f"Detection: +1 every 2 days (odd >= 3), grace days 1-2")
+    print("HACK_RIG Build Simulator v3 (reads game-config.json)")
+    print(f"Detection: +1 on days {sorted(GROWTH_DAYS)}")
     print(f"Categories: 1 new per day (day 2-9)")
-    print(f"Max days: {MAX_DAYS}, Base det max: {BASE_DET_MAX}, Total upgrade cost: ${TOTAL_COST:,}")
+    print(f"Max days: {MAX_DAYS}, Base det max: {BASE_DET_MAX},"
+          f" Total upgrade cost: ${TOTAL_COST:,}")
 
     for name, order in BUILDS.items():
         Sim(name, order).run().report()
@@ -252,10 +258,12 @@ if __name__ == "__main__":
     print(f"\n{'='*70}")
     print("SUMMARY")
     print(f"{'='*70}")
-    print(f"{'Build':<35} {'Status':<15} {'Earned':>10} {'Spent':>10} {'%':>4}")
+    print(f"{'Build':<35} {'Status':<15} {'Earned':>10}"
+          f" {'Spent':>10} {'%':>4}")
     print(f"{'-'*70}")
     for name, order in BUILDS.items():
         s = Sim(name, order).run()
         st = f"DEAD d{s.dead_day}" if s.dead else f"ALIVE d{MAX_DAYS}"
         pct = round(s.spent / TOTAL_COST * 100)
-        print(f"{name:<35} {st:<15} ${round(s.earned):>9,} ${round(s.spent):>9,} {pct:>3}%")
+        print(f"{name:<35} {st:<15} ${round(s.earned):>9,}"
+              f" ${round(s.spent):>9,} {pct:>3}%")
