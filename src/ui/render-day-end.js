@@ -3,7 +3,7 @@
  */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { getDetectionMax } from '../systems/upgrades.js';
+import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
 
 /** Controlla se il mouse è sopra un box. */
 function isHovered(state, box) {
@@ -36,27 +36,30 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   const detHint = willIncrease ? ' (+1 tomorrow)' : '';
   ctx.fillText(`Detection: ${state.detection}/${detMax}${detHint}`, cx, H / 2 + 10);
 
-  // Skill tree button
-  const stBtnW = 190;
-  const stBtnH = 36;
-  const stBtnX = cx - stBtnW / 2;
-  const stBtnY = H / 2 + 20;
-  const stBtn = { x: stBtnX, y: stBtnY, w: stBtnW, h: stBtnH };
-  const stBtnHover = isHovered(state, stBtn);
+  // Skill tree button — solo se ci sono categorie sbloccate
+  state.buttons.dayEndSkillTree = null;
+  const hasCats = getUnlockedCategories(state.day, state.demoMode).length > 0;
+  if (hasCats) {
+    const stBtnW = 190;
+    const stBtnH = 36;
+    const stBtnX = cx - stBtnW / 2;
+    const stBtnY = H / 2 + 20;
+    const stBtn = { x: stBtnX, y: stBtnY, w: stBtnW, h: stBtnH };
+    const stBtnHover = isHovered(state, stBtn);
 
-  ctx.fillStyle = stBtnHover ? 'rgba(136,136,136,0.1)' : 'transparent';
-  roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
-  ctx.fill();
-  ctx.strokeStyle = COLORS.grayLight;
-  ctx.lineWidth = 1;
-  roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
-  ctx.stroke();
+    ctx.fillStyle = stBtnHover ? 'rgba(136,136,136,0.1)' : 'transparent';
+    roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.grayLight;
+    ctx.lineWidth = 1;
+    roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+    ctx.stroke();
 
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(12);
-  ctx.fillText('RIG [TAB]', cx, stBtnY + stBtnH / 2 + 4);
-
-  state.buttons.dayEndSkillTree = stBtn;
+    ctx.fillStyle = COLORS.grayLight;
+    ctx.font = FONT.size(12);
+    ctx.fillText('RIG [TAB]', cx, stBtnY + stBtnH / 2 + 4);
+    state.buttons.dayEndSkillTree = stBtn;
+  }
 
   // Next day button
   const btnW = 230;

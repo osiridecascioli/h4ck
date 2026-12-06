@@ -7,6 +7,7 @@ import {
   getDailyDetectionDelta,
   getAutoHackInfo,
   getTargetPoolSize,
+  getUnlockedCategories,
 } from './upgrades.js';
 import { TIMING } from '../utils/constants.js';
 
@@ -105,5 +106,7 @@ export function toggleSkillTree(state) {
   if (state.hack) return;
   if (state.showDayEnd) return;
   if (state.gameOver) return;
+  // Niente RIG se nessuna categoria sbloccata
+  if (!state.showSkillTree && getUnlockedCategories(state.day, state.demoMode).length === 0) return;
   state.showSkillTree = !state.showSkillTree;
 }

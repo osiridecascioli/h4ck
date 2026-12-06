@@ -2,7 +2,7 @@
  * HUD rendering: day, money, actions, detection, combo, rig status.
  */
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
-import { getDetectionMax } from '../systems/upgrades.js';
+import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
 
 const L = LAYOUT;
 
@@ -85,6 +85,9 @@ export function drawHud(state, ctx) {
 
 /** Disegna lo stato rig in basso nel pannello sinistro. */
 export function drawRig(state, ctx, x0, w) {
+  // Nascondi se nessuna categoria sbloccata
+  if (getUnlockedCategories(state.day, state.demoMode).length === 0) return;
+
   const y = 460;
 
   // Separator

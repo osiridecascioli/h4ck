@@ -191,11 +191,19 @@ describe('skipMemorize', () => {
 });
 
 describe('toggleSkillTree', () => {
-  it('apre e chiude', () => {
+  it('apre e chiude (day >= 2)', () => {
     const s = createState();
+    s.day = 2; // CPU sbloccato
     assert.equal(s.showSkillTree, false);
     toggleSkillTree(s);
     assert.equal(s.showSkillTree, true);
+    toggleSkillTree(s);
+    assert.equal(s.showSkillTree, false);
+  });
+
+  it('non apre al giorno 1 (nessuna categoria)', () => {
+    const s = createState();
+    s.day = 1;
     toggleSkillTree(s);
     assert.equal(s.showSkillTree, false);
   });
