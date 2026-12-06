@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import './test-helper.js';
 import assert from 'node:assert/strict';
 import { TIER1_VARIANTS, generateTargets } from '../src/systems/targets.js';
 import { generateRound, generateDistinctWrongPattern, patternsEqual } from '../src/systems/pattern.js';

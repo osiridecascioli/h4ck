@@ -1,12 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import './test-helper.js';
 import {
   generatePattern,
   generateWrongPattern,
   patternsEqual,
   generateRound,
 } from '../src/systems/pattern.js';
-import { SYMBOLS, PATTERN } from '../src/utils/constants.js';
+import { SYMBOLS } from '../src/utils/constants.js';
 
 describe('generatePattern', () => {
   it('restituisce un array della lunghezza richiesta', () => {
@@ -92,12 +93,12 @@ describe('generateRound', () => {
 
   it('key ha la lunghezza corretta', () => {
     const round = generateRound();
-    assert.equal(round.key.length, PATTERN.symbolCount);
+    assert.equal(round.key.length, 4);
   });
 
   it('options ha il numero corretto di opzioni', () => {
     const round = generateRound();
-    assert.equal(round.options.length, PATTERN.optionCount);
+    assert.equal(round.options.length, 3);
   });
 
   it('correctIndex punta a un pattern identico alla key', () => {
@@ -141,7 +142,7 @@ describe('generateRound', () => {
     for (let i = 0; i < 20; i++) {
       const round = generateRound();
       assert.ok(round.correctIndex >= 0);
-      assert.ok(round.correctIndex < PATTERN.optionCount);
+      assert.ok(round.correctIndex < 3);
     }
   });
 });

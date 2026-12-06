@@ -1,4 +1,4 @@
-import { COMBO_MULTIPLIERS } from '../utils/constants.js';
+import { getConfig } from '../config/config.js';
 
 /**
  * Restituisce il moltiplicatore combo per il numero di hack completati nel giorno.
@@ -8,17 +8,17 @@ import { COMBO_MULTIPLIERS } from '../utils/constants.js';
  */
 export function getComboMultiplier(comboCount, upgrades) {
   if (comboCount <= 0) return 1.0;
-  const idx = Math.min(comboCount - 1, COMBO_MULTIPLIERS.length - 1);
-  let mult = COMBO_MULTIPLIERS[idx];
+  const cfg = getConfig().combo;
+  const mults = cfg.multipliers;
+  const idx = Math.min(comboCount - 1, mults.length - 1);
+  let mult = mults[idx];
 
   if (upgrades) {
-    // Overclock v1: +0.5 per ogni tier
     if (upgrades.has('overclock_v1')) {
-      mult += 0.5;
+      mult += cfg.overclockV1Bonus;
     }
-    // Overclock v2: combo 5+ = x4.0 (prima di OC v1 bonus)
-    if (upgrades.has('overclock_v2') && comboCount >= 5) {
-      mult = Math.max(mult, 4.0);
+    if (upgrades.has('overclock_v2') && comboCount >= cfg.overclockV2Threshold) {
+      mult = Math.max(mult, cfg.overclockV2Cap);
     }
   }
 

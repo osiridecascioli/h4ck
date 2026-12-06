@@ -1,6 +1,4 @@
-/**
- * Pattern options rendering: choose phase with options, feedback, skip button.
- */
+/** Pattern options rendering: choose phase with options, feedback, skip button. */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 
@@ -38,7 +36,8 @@ export function drawChoose(state, ctx, h, cx) {
   ctx.stroke();
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('MATCH PATTERN [1-3]', cx, 185);
+  const visCount = round.options.length - (h.hiddenOptions ? h.hiddenOptions.size : 0);
+  ctx.fillText(`MATCH PATTERN [1-${visCount}]`, cx, 185);
   drawOptions(state, ctx, h, cx);
   drawSkipButton(state, ctx, h, cx);
 }

@@ -38,33 +38,6 @@ export const LAYOUT = {
   rightW: 570,
 };
 
-/** Parametri minigame */
-export const PATTERN = {
-  symbolCount: 4,
-  optionCount: 3,
-};
-
-/** Detection */
-export const DETECTION = {
-  maxBase: 7,
-  dailyIncrease: 1,
-};
-
-/** Parametri giorno */
-export const DAY = {
-  actionsPerDay: 3,
-  targetCount: 4,
-};
-
-/** Reward range per tier 1 */
-export const REWARD = {
-  min: 300,
-  max: 700,
-};
-
-/** Moltiplicatori combo */
-export const COMBO_MULTIPLIERS = [1.0, 1.5, 2.0, 2.5, 3.0];
-
 /** Durate animazioni (ms) */
 export const TIMING = {
   feedbackDuration: 300,

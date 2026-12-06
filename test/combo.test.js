@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import '../test/test-helper.js';
 import { getComboMultiplier } from '../src/systems/combo.js';
-import { COMBO_MULTIPLIERS } from '../src/utils/constants.js';
 
 describe('getComboMultiplier', () => {
   it('combo 0 → x1.0', () => {
@@ -9,7 +9,6 @@ describe('getComboMultiplier', () => {
   });
 
   it('combo 1 → x1.0', () => {
-    assert.equal(getComboMultiplier(1), COMBO_MULTIPLIERS[0]);
     assert.equal(getComboMultiplier(1), 1.0);
   });
 

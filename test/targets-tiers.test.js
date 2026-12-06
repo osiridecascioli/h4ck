@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import './test-helper.js';
 import {
   TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
   randomRewardForTier, getUnlockedTiers, generateTargets,

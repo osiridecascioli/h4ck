@@ -37,7 +37,7 @@ export function renderSkillTree(state, ctx) {
   ctx.fillText(`$${state.money}`, W / 2, 58);
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('[TAB] close    [click] buy', W / 2, 76);
+  ctx.fillText('[TAB] close    [1-9] buy', W / 2, 76);
 
   const unlockedIds = getUnlockedCategories(state.day, state.demoMode);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
@@ -56,6 +56,8 @@ export function renderSkillTree(state, ctx) {
 
   let hoveredUpgrade = null;
   let hoveredBox = null;
+  let buyIdx = 0;
+  state.skillTreeBuyable = [];
 
   for (let c = 0; c < visibleCats.length; c++) {
     const cat = visibleCats[c];
@@ -82,12 +84,15 @@ export function renderSkillTree(state, ctx) {
       const nw = colW - 4;
       const owned = state.upgrades.has(u.id);
       const canBuy = !owned && state.money >= u.cost;
+      const keyHint = canBuy && buyIdx < 9 ? buyIdx + 1 : null;
+      if (canBuy && buyIdx < 9) state.skillTreeBuyable.push(u.id);
+      if (canBuy) buyIdx++;
       const box = { x: nx, y: ny, w: nw, h: nodeH, id: u.id };
       const hov = isHovered(state, box);
 
       if (hov) { hoveredUpgrade = u; hoveredBox = box; }
 
-      drawNode(ctx, u, nx, ny, nw, nodeH, owned, canBuy, hov);
+      drawNode(ctx, u, nx, ny, nw, nodeH, owned, canBuy, hov, keyHint);
       state.skillTreeBoxes.push(box);
     }
   }

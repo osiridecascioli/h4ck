@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import './test-helper.js';
 import assert from 'node:assert/strict';
 import { createState, startHack, nextDay } from '../src/game.js';
 import { checkDayEnd, checkGameOver } from '../src/systems/day.js';

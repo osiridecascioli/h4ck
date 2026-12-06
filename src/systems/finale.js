@@ -2,19 +2,20 @@
  * Finale hack: multi-round escalating difficulty.
  * MEGACORP_MAINFRAME — 4 round, errore = +1 det ma si continua.
  */
+import { getConfig } from '../config/config.js';
 import { generateRound } from './pattern.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
 import { checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 
-/** Round definitions: difficoltà crescente. */
-const FINALE_ROUNDS = [
-  { symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000 },
-  { symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 2500 },
-  { symbolCount: 6, optionCount: 4, similarOptions: true, memorizeMs: 2500 },
-  { symbolCount: 6, optionCount: 5, similarOptions: true, memorizeMs: 2000 },
-];
+/** Round definitions dal config (con similarOptions: true default). */
+function getFinaleRounds() {
+  return getConfig().finale.rounds.map((r) => ({
+    symbolCount: r.symbols, optionCount: r.options,
+    similarOptions: true, memorizeMs: r.memorizeMs,
+  }));
+}
 
 /**
  * Inizia il finale hack.
@@ -26,7 +27,7 @@ export function startFinale(state, targetIndex) {
   if (!target || !target.isFinale) return false;
   if (target.status !== 'available') return false;
 
-  const roundDef = FINALE_ROUNDS[0];
+  const roundDef = getFinaleRounds()[0];
   const round = generateRound(roundDef);
   const markedWrong = computeMarkedWrong(state, round);
   const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
@@ -43,7 +44,7 @@ export function startFinale(state, targetIndex) {
     // Finale-specific
     isFinale: true,
     finaleRound: 0,
-    totalRounds: FINALE_ROUNDS.length,
+    totalRounds: getFinaleRounds().length,
     finaleErrors: 0,
   };
 
@@ -83,7 +84,7 @@ export function finishFinaleFeedback(state) {
     }
 
     // Prossimo round
-    const roundDef = FINALE_ROUNDS[h.finaleRound];
+    const roundDef = getFinaleRounds()[h.finaleRound];
     h.round = generateRound(roundDef);
     h.markedWrong = computeMarkedWrong(state, h.round);
     h.hiddenOptions = computeHiddenOptions(state, h.round, h.markedWrong);
@@ -106,7 +107,7 @@ export function finishFinaleFeedback(state) {
 
     // Continua lo stesso round
     h.phase = 'memorize';
-    h.memorizeTimer = getMemorizeTime(state, FINALE_ROUNDS[h.finaleRound]);
+    h.memorizeTimer = getMemorizeTime(state, getFinaleRounds()[h.finaleRound]);
   }
 }
 

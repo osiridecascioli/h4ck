@@ -44,7 +44,7 @@ function drawIdle(state, ctx, cx, H) {
 
   ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(11);
-  ctx.fillText('[1-4] select target', cx, H / 2 + 20);
+  ctx.fillText('[1-4] select target  [E] end day', cx, H / 2 + 20);
 
   state.optionBoxes = [];
   state.upgradeBoxes = [];
@@ -108,10 +108,22 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.font = FONT.size(11);
   ctx.fillText(`${Math.ceil(h.memorizeTimer / 1000)}s`, cx, barY + 20);
 
+  // Clickable skip button
+  const skipW = 140;
+  const skipH = 28;
+  const skipX = cx - skipW / 2;
+  const skipY = barY + 26;
+  const skipBox = { x: skipX, y: skipY, w: skipW, h: skipH };
+
+  ctx.strokeStyle = COLORS.gray;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(skipX, skipY, skipW, skipH, 4);
+  ctx.stroke();
   ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(10);
-  ctx.fillText('[SPACE] skip timer', cx, barY + 38);
+  ctx.fillText('SKIP [SPACE]', cx, skipY + skipH / 2 + 4);
 
   state.optionBoxes = [];
-  state.buttons.skip = null;
+  state.buttons.skipMemo = skipBox;
 }

@@ -1,11 +1,15 @@
 /**
  * Entry point: canvas setup, event wiring, game loop.
  */
+import { loadConfig } from './config/config.js';
 import { createState, update } from './game.js';
 import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
 import { updateCursor, handleClick, handleKeydown } from './input.js';
+
+// Carica config prima di tutto, poi avvia il gioco
+await loadConfig();
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');

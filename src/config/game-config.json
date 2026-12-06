@@ -1,0 +1,92 @@
+{
+  "detection": {
+    "maxBase": 7,
+    "growthDays": [3, 5, 7, 9, 11, 13, 15],
+    "gracePeriod": 2
+  },
+
+  "days": {
+    "finaleDay": 12,
+    "maxDays": 15,
+    "actionsPerDay": { "1": 1, "2": 2, "default": 3 },
+    "targetsPerDay": { "1": 2, "2": 3, "default": 4 }
+  },
+
+  "tiers": {
+    "1": { "rewardMin": 300, "rewardMax": 700, "actionCost": 1 },
+    "2": { "rewardMin": 2000, "rewardMax": 4000, "actionCost": 2 },
+    "3": { "rewardMin": 7000, "rewardMax": 12000, "actionCost": 3 }
+  },
+  "tierUnlockDay": { "1": 1, "2": 5, "3": 8 },
+
+  "categoryUnlockDay": {
+    "cpu": 2,
+    "ram": 3,
+    "scripts": 4,
+    "scanner": 5,
+    "vpn": 6,
+    "exploit": 7,
+    "overclock": 8,
+    "proxy": 9
+  },
+
+  "upgrades": {
+    "cpu_v2":      { "cat": "cpu",      "cost": 900,   "memorizeBonus": 1500 },
+    "cpu_v3":      { "cat": "cpu",      "cost": 2400,  "memorizeBonus": 1500 },
+    "cpu_v4":      { "cat": "cpu",      "cost": 4800,  "memorizeBonus": 2000 },
+    "ram_v2":      { "cat": "ram",      "cost": 1200,  "actions": 1 },
+    "ram_v3":      { "cat": "ram",      "cost": 3000,  "actions": 1 },
+    "ram_v4":      { "cat": "ram",      "cost": 7200,  "actions": 2 },
+    "script_v1":   { "cat": "scripts",  "cost": 1500,  "autoHack": 1, "autoRewardPct": 0.5 },
+    "script_v2":   { "cat": "scripts",  "cost": 3600,  "autoRewardPct": 1.0 },
+    "script_v3":   { "cat": "scripts",  "cost": 8400,  "autoHack": 1 },
+    "vpn_v1":      { "cat": "vpn",      "cost": 1200,  "detMaxBonus": 2 },
+    "vpn_v2":      { "cat": "vpn",      "cost": 3200,  "detMaxBonus": 3 },
+    "vpn_v3":      { "cat": "vpn",      "cost": 7200,  "detMaxBonus": 5 },
+    "proxy_v1":    { "cat": "proxy",    "cost": 3000,  "detDailyMod": 0 },
+    "proxy_v2":    { "cat": "proxy",    "cost": 9000,  "detDailyMod": -1 },
+    "exploit_v1":  { "cat": "exploit",  "cost": 2100,  "revealWrong": 1 },
+    "exploit_v2":  { "cat": "exploit",  "cost": 6000,  "reduceOptions": 1 },
+    "overclock_v1":{ "cat": "overclock","cost": 2400,  "comboBonus": 0.5 },
+    "overclock_v2":{ "cat": "overclock","cost": 7200,  "comboCap": 4.0 },
+    "scanner_v1":  { "cat": "scanner",  "cost": 1500,  "extraTargets": 1 },
+    "scanner_v2":  { "cat": "scanner",  "cost": 4200,  "extraTargets": 1 },
+    "scanner_v3":  { "cat": "scanner",  "cost": 9600,  "extraTargets": 1 }
+  },
+
+  "combo": {
+    "multipliers": [1.0, 1.5, 2.0, 2.5, 3.0],
+    "overclockV1Bonus": 0.5,
+    "overclockV2Threshold": 5,
+    "overclockV2Cap": 4.0
+  },
+
+  "pattern": {
+    "baseMemorizeMs": 3000,
+    "defaultSymbols": 4,
+    "defaultOptions": 3,
+    "variants": {
+      "A": { "name": "mail_server", "symbols": 4, "options": 3, "memorizeMs": 3000, "similar": false },
+      "B": { "name": "web_server",  "symbols": 4, "options": 3, "memorizeMs": 3000, "similar": true },
+      "C": { "name": "dns_server",  "symbols": 5, "options": 3, "memorizeMs": 2500, "similar": false }
+    }
+  },
+
+  "finale": {
+    "reward": 50000,
+    "rounds": [
+      { "symbols": 5, "options": 4, "memorizeMs": 3000 },
+      { "symbols": 5, "options": 4, "memorizeMs": 2500 },
+      { "symbols": 6, "options": 4, "memorizeMs": 2500 },
+      { "symbols": 6, "options": 5, "memorizeMs": 2000 }
+    ]
+  },
+
+  "demo": {
+    "rewardMultiplier": 3,
+    "tierUnlockDay": { "2": 2, "3": 4 },
+    "finaleDay": 5,
+    "detGraceEnd": 1,
+    "allCategoriesDay": 2
+  }
+}

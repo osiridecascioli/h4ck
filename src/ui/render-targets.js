@@ -95,6 +95,6 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
-  ctx.fillText('[ END DAY ]', L.leftW / 2, btnY + 22);
+  ctx.fillText('[ END DAY ] [E]', L.leftW / 2, btnY + 22);
   state.buttons.endDay = { x: x0, y: btnY, w, h: 35 };
 }

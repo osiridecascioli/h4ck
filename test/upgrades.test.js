@@ -1,16 +1,16 @@
 import { describe, it, beforeEach } from 'node:test';
+import './test-helper.js';
 import assert from 'node:assert/strict';
 import { UPGRADE_DEFS, getAvailableUpgrades, getMemorizeBonusMs, buyUpgrade } from '../src/systems/upgrades.js';
 import { createState, startHack, getMemorizeTime, nextDay } from '../src/game.js';
-import { DAY } from '../src/utils/constants.js';
 
 describe('UPGRADE_DEFS', () => {
   it('contiene almeno 3 upgrade', () => {
-    assert.ok(UPGRADE_DEFS.length >= 3);
+    assert.ok(UPGRADE_DEFS().length >= 3);
   });
 
   it('ogni upgrade ha id, name, desc e cost', () => {
-    for (const u of UPGRADE_DEFS) {
+    for (const u of UPGRADE_DEFS()) {
       assert.ok(u.id, 'manca id');
       assert.ok(u.name, 'manca name');
       assert.ok(u.desc, 'manca desc');
@@ -19,7 +19,7 @@ describe('UPGRADE_DEFS', () => {
   });
 
   it('gli id sono tutti unici', () => {
-    const ids = UPGRADE_DEFS.map((u) => u.id);
+    const ids = UPGRADE_DEFS().map((u) => u.id);
     assert.equal(ids.length, new Set(ids).size);
   });
 });
@@ -31,7 +31,7 @@ describe('getAvailableUpgrades', () => {
     assert.ok(available.some((u) => u.id === 'cpu_v2'));
     assert.ok(available.some((u) => u.id === 'cpu_v3'));
     assert.ok(available.some((u) => u.id === 'ram_v2'));
-    assert.strictEqual(available.length, UPGRADE_DEFS.length);
+    assert.strictEqual(available.length, UPGRADE_DEFS().length);
   });
 
   it('esclude gli upgrade già posseduti', () => {
@@ -47,7 +47,7 @@ describe('getAvailableUpgrades', () => {
   });
 
   it('restituisce array vuoto se tutti posseduti', () => {
-    const owned = new Set(UPGRADE_DEFS.map((u) => u.id));
+    const owned = new Set(UPGRADE_DEFS().map((u) => u.id));
     const available = getAvailableUpgrades(owned);
     assert.equal(available.length, 0);
   });
@@ -76,7 +76,7 @@ describe('buyUpgrade', () => {
   });
 
   it('compra un upgrade valido e scala i soldi', () => {
-    const cost = UPGRADE_DEFS.find((u) => u.id === 'cpu_v2').cost;
+    const cost = UPGRADE_DEFS().find((u) => u.id === 'cpu_v2').cost;
     const result = buyUpgrade(state, 'cpu_v2');
     assert.equal(result, true);
     assert.ok(state.upgrades.has('cpu_v2'));
@@ -163,7 +163,7 @@ describe('integrazione upgrade + gameplay', () => {
     const state = createState();
     state.money = 5000;
     buyUpgrade(state, 'ram_v2');
-    const expected = DAY.actionsPerDay + 1;
+    const expected = 3 + 1; // base actionsPerDay + RAM v2
     assert.equal(state.actionsPerDay, expected);
 
     nextDay(state);

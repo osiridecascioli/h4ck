@@ -8,7 +8,7 @@ const W = CANVAS.width;
 const H = CANVAS.height;
 
 /** Disegna un nodo upgrade nella griglia. */
-export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov) {
+export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
   // Background
   if (owned) ctx.fillStyle = 'rgba(0,255,65,0.08)';
   else if (hov) ctx.fillStyle = 'rgba(0,229,255,0.08)';
@@ -34,6 +34,14 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov) {
   ctx.fillStyle = owned ? COLORS.greenDim : COLORS.grayLight;
   ctx.font = FONT.size(9);
   ctx.fillText(u.short, nx + 6, ny + 28);
+
+  // Key hint badge
+  if (keyHint) {
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = FONT.bold(10);
+    ctx.textAlign = 'right';
+    ctx.fillText(`[${keyHint}]`, nx + nw - 4, ny + 14);
+  }
 
   // Cost / status
   if (owned) {

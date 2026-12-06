@@ -1,4 +1,5 @@
 import { describe, it, mock } from 'node:test';
+import './test-helper.js';
 import assert from 'node:assert/strict';
 import {
   createState, startHack, selectOption, skipHack,

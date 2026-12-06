@@ -1,16 +1,14 @@
 /**
  * Game state initialization, memorize time, effects, update loop.
  */
+import { getConfig } from './config/config.js';
 import { generateTargets } from './systems/targets.js';
 import { getMemorizeBonusMs } from './systems/upgrades.js';
-import { TIMING, DAY } from './utils/constants.js';
+import { TIMING } from './utils/constants.js';
 
 // Re-export so existing imports from game.js don't break
 export { startHack, selectOption, skipHack, skipMemorize, finishFeedback } from './systems/hack.js';
 export { nextDay, endDayEarly, toggleSkillTree } from './systems/day.js';
-
-/** Tempo memorize base in ms. */
-const BASE_MEMORIZE_MS = 3000;
 
 /**
  * Crea lo stato iniziale.
@@ -19,8 +17,8 @@ export function createState() {
   return {
     money: 0,
     day: 1,
-    actionsLeft: DAY.actionsPerDay,
-    actionsPerDay: DAY.actionsPerDay,
+    actionsLeft: getConfig().days.actionsPerDay.default,
+    actionsPerDay: getConfig().days.actionsPerDay.default,
     combo: 0,
     detection: 0,
     targets: generateTargets(),
@@ -70,7 +68,7 @@ export function createState() {
 
 /** Tempo memorize corrente in ms (variante base + bonus CPU). */
 export function getMemorizeTime(state, variant) {
-  const base = (variant && variant.memorizeMs) || BASE_MEMORIZE_MS;
+  const base = (variant && variant.memorizeMs) || getConfig().pattern.baseMemorizeMs;
   return base + getMemorizeBonusMs(state.upgrades);
 }
 

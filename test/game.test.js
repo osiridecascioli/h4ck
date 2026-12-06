@@ -1,4 +1,5 @@
 import { describe, it, beforeEach, mock } from 'node:test';
+import './test-helper.js';
 import assert from 'node:assert/strict';
 import {
   createState,
@@ -10,7 +11,7 @@ import {
   endDayEarly,
   update,
 } from '../src/game.js';
-import { DAY, PATTERN, TIMING } from '../src/utils/constants.js';
+import { TIMING } from '../src/utils/constants.js';
 
 /** Crea uno stato con un hack attivo in fase 'choose'. */
 function stateWithHack() {
@@ -27,10 +28,10 @@ describe('createState', () => {
     const s = createState();
     assert.equal(s.money, 0);
     assert.equal(s.day, 1);
-    assert.equal(s.actionsLeft, DAY.actionsPerDay);
+    assert.equal(s.actionsLeft, 3);
     assert.equal(s.combo, 0);
     assert.equal(s.hack, null);
-    assert.equal(s.targets.length, DAY.targetCount);
+    assert.equal(s.targets.length, 4);
     assert.equal(s.showDayEnd, false);
   });
 });
@@ -91,7 +92,7 @@ describe('selectOption — risposta sbagliata', () => {
 
     const s = stateWithHack();
     const correctIdx = s.hack.round.correctIndex;
-    const wrongIdx = (correctIdx + 1) % PATTERN.optionCount;
+    const wrongIdx = (correctIdx + 1) % 3;
     selectOption(s, wrongIdx);
 
     assert.equal(s.hack.feedback.type, 'wrong');
@@ -266,7 +267,7 @@ describe('nextDay', () => {
     assert.equal(s.combo, 0);
     assert.equal(s.showDayEnd, false);
     assert.equal(s.hack, null);
-    assert.equal(s.targets.length, DAY.targetCount);
+    assert.equal(s.targets.length, 4);
   });
 
   it('genera nuovi target', () => {

@@ -1,14 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import './test-helper.js';
 import { generateTargets, randomReward } from '../src/systems/targets.js';
-import { DAY, REWARD } from '../src/utils/constants.js';
 
 describe('randomReward', () => {
   it('è nel range [min, max]', () => {
     for (let i = 0; i < 100; i++) {
       const r = randomReward();
-      assert.ok(r >= REWARD.min, `${r} < ${REWARD.min}`);
-      assert.ok(r <= REWARD.max, `${r} > ${REWARD.max}`);
+      assert.ok(r >= 300, `${r} < 300`);
+      assert.ok(r <= 700, `${r} > 700`);
     }
   });
 
@@ -27,7 +27,7 @@ describe('randomReward', () => {
 describe('generateTargets', () => {
   it('restituisce il numero corretto di target', () => {
     const targets = generateTargets();
-    assert.equal(targets.length, DAY.targetCount);
+    assert.equal(targets.length, 4);
   });
 
   it('ogni target ha name e reward', () => {
@@ -43,8 +43,8 @@ describe('generateTargets', () => {
     for (let i = 0; i < 20; i++) {
       const targets = generateTargets();
       for (const t of targets) {
-        assert.ok(t.reward >= REWARD.min, `${t.reward} < ${REWARD.min}`);
-        assert.ok(t.reward <= REWARD.max, `${t.reward} > ${REWARD.max}`);
+        assert.ok(t.reward >= 300, `${t.reward} < 300`);
+        assert.ok(t.reward <= 700, `${t.reward} > 700`);
         assert.equal(t.reward % 50, 0, `${t.reward} non multiplo di 50`);
       }
     }

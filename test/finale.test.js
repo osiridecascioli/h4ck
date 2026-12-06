@@ -1,11 +1,12 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import './test-helper.js';
 import { startFinale, finishFinaleFeedback } from '../src/systems/finale.js';
-import { FINALE_VARIANT, FINALE_DAY } from '../src/systems/targets.js';
+import { FINALE_VARIANT, getFinaleDay } from '../src/systems/targets.js';
 
 function makeState() {
   return {
-    day: FINALE_DAY,
+    day: getFinaleDay(),
     money: 0,
     actionsLeft: 5,
     actionsPerDay: 5,

@@ -1,3 +1,4 @@
+import { getConfig } from '../config/config.js';
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { UPGRADE_DEFS, getDailyDetectionDelta, getTargetPoolSize } from '../systems/upgrades.js';
@@ -36,14 +37,17 @@ const ACTIONS = [
   { label: 'Day+1', action: (s) => adminAdvanceDays(s, 1) },
   { label: 'Day+5', action: (s) => adminAdvanceDays(s, 5) },
   { label: 'All Upgr', action: (s) => {
-    for (const u of UPGRADE_DEFS) s.upgrades.add(u.id);
-    s.actionsPerDay = 3 + 4; s.actionsLeft = s.actionsPerDay;
+    for (const u of UPGRADE_DEFS()) s.upgrades.add(u.id);
+    const cfg = getConfig().days;
+    s.actionsPerDay = cfg.actionsPerDay.default + 4; s.actionsLeft = s.actionsPerDay;
   }},
   { label: 'Det=0', action: (s) => { s.detection = 0; } },
   { label: 'Reset', action: (s) => {
-    s.money = 0; s.day = 1; s.actionsLeft = 3; s.actionsPerDay = 3;
+    const c = getConfig().days;
+    s.money = 0; s.day = 1; s.actionsLeft = c.actionsPerDay.default;
+    s.actionsPerDay = c.actionsPerDay.default;
     s.combo = 0; s.detection = 0; s.upgrades.clear(); s.demoMode = false;
-    s.targets = generateTargets(1, 4); s.showDayEnd = false;
+    s.targets = generateTargets(1, c.targetsPerDay.default); s.showDayEnd = false;
     s.showSkillTree = false; s.gameOver = false; s.hack = null; s.effects = [];
   }},
 ];

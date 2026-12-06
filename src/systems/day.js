@@ -1,6 +1,7 @@
 /**
  * Day progression: next day, auto-hack, day end, game over check.
  */
+import { getConfig } from '../config/config.js';
 import { generateTargets } from './targets.js';
 import {
   getDetectionMax,
@@ -46,11 +47,12 @@ export function checkGameOver(state) {
 
 /** Avanza al giorno successivo. */
 export function nextDay(state) {
-  // Detection +1 ogni 2 giorni: solo giorni dispari >= 3 (3, 5, 7, 9...)
-  // Demo: giorni dispari >= 1 (più aggressivo)
+  // Detection sale nei giorni definiti dal config
+  const cfg = getConfig();
+  const detDays = cfg.detection.growthDays;
   const detDay = state.demoMode
-    ? (state.day % 2 === 1 && state.day >= 1)
-    : (state.day % 2 === 1 && state.day >= 3);
+    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd)
+    : detDays.includes(state.day);
   if (detDay) {
     const delta = getDailyDetectionDelta(state.upgrades);
     state.detection = Math.max(0, state.detection + delta);

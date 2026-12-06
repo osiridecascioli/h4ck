@@ -1,4 +1,5 @@
-import { SYMBOLS, PATTERN } from '../utils/constants.js';
+import { SYMBOLS } from '../utils/constants.js';
+import { getConfig } from '../config/config.js';
 
 /**
  * Genera un pattern casuale di simboli.
@@ -62,8 +63,9 @@ export function patternsEqual(a, b) {
  * @returns {{ key: string[], options: string[][], correctIndex: number }}
  */
 export function generateRound(opts) {
-  const symbolCount = (opts && opts.symbolCount) || PATTERN.symbolCount;
-  const optionCount = (opts && opts.optionCount) || PATTERN.optionCount;
+  const defaults = getConfig().pattern;
+  const symbolCount = (opts && opts.symbolCount) || defaults.defaultSymbols || 4;
+  const optionCount = (opts && opts.optionCount) || defaults.defaultOptions || 3;
   const similar = opts ? opts.similarOptions !== false : true;
 
   const key = generatePattern(symbolCount);

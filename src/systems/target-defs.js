@@ -1,6 +1,7 @@
 /**
  * Target variant definitions — pure data, no logic.
  */
+import { getConfig } from '../config/config.js';
 
 export const TIER1_VARIANTS = [
   {
@@ -54,11 +55,14 @@ export const FINALE_VARIANT = {
 };
 
 /** Giorno minimo per il target finale (normal mode). */
-export const FINALE_DAY = 12;
+export function getFinaleDay() { return getConfig().days.finaleDay; }
 
-/** Reward ranges per tier. */
-export const TIER_REWARDS = {
-  1: { min: 300, max: 700 },
-  2: { min: 2000, max: 4000 },
-  3: { min: 7000, max: 12000 },
-};
+/** Reward ranges per tier — from config. */
+export function getTierRewards() {
+  const t = getConfig().tiers;
+  return {
+    1: { min: t['1'].rewardMin, max: t['1'].rewardMax },
+    2: { min: t['2'].rewardMin, max: t['2'].rewardMax },
+    3: { min: t['3'].rewardMin, max: t['3'].rewardMax },
+  };
+}

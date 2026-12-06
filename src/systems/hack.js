@@ -1,6 +1,7 @@
 /**
  * Hack logic: start, select option, skip, feedback.
  */
+import { getConfig } from '../config/config.js';
 import { generateRound } from './pattern.js';
 import { getComboMultiplier } from './combo.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
@@ -99,7 +100,7 @@ export function finishFeedback(state) {
   if (wasCorrect) {
     state.combo += 1;
     const mult = getComboMultiplier(state.combo, state.upgrades);
-    const demoMult = state.demoMode ? 3 : 1;
+    const demoMult = state.demoMode ? getConfig().demo.rewardMultiplier : 1;
     const reward = Math.round(h.target.reward * mult * demoMult);
     state.money += reward;
     state.actionsLeft -= actionCost;

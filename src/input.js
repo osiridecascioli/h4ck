@@ -18,7 +18,7 @@ export function updateCursor(state, canvas) {
   } else if (state.showSkillTree) {
     for (const b of state.skillTreeBoxes) {
       if (hitTest(mx, my, b)) {
-        const def = UPGRADE_DEFS.find((u) => u.id === b.id);
+        const def = UPGRADE_DEFS().find((u) => u.id === b.id);
         if (def && !state.upgrades.has(def.id) && state.money >= def.cost) {
           pointer = true;
         }
@@ -40,6 +40,8 @@ export function updateCursor(state, canvas) {
     }
     if (!pointer && hitTest(mx, my, state.buttons.endDay)) pointer = true;
     if (!pointer && state.scrollBarThumb && hitTest(mx, my, state.scrollBarThumb)) pointer = true;
+  } else if (state.hack.phase === 'memorize') {
+    if (hitTest(mx, my, state.buttons.skipMemo)) pointer = true;
   } else if (!state.hack.feedback) {
     for (const b of state.optionBoxes) {
       if (hitTest(mx, my, b)) { pointer = true; break; }
@@ -75,6 +77,8 @@ export function handleClick(state, mx, my) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
+  } else if (state.hack.phase === 'memorize') {
+    if (hitTest(mx, my, state.buttons.skipMemo)) { skipMemorize(state); return; }
   } else if (!state.hack.feedback) {
     for (const b of state.optionBoxes) {
       if (hitTest(mx, my, b)) { selectOption(state, b.index); return; }
@@ -99,7 +103,11 @@ export function handleKeydown(state, e) {
   }
 
   if (state.showSkillTree) {
-    if (e.key === 'Escape') { state.showSkillTree = false; }
+    if (e.key === 'Escape') { state.showSkillTree = false; return; }
+    const sn = parseInt(e.key, 10);
+    if (sn >= 1 && sn <= 9 && state.skillTreeBuyable && sn <= state.skillTreeBuyable.length) {
+      buyUpgrade(state, state.skillTreeBuyable[sn - 1]);
+    }
     return;
   }
 
@@ -116,6 +124,12 @@ export function handleKeydown(state, e) {
 
   if ((e.key === 's' || e.key === 'S') && state.hack && !state.hack.feedback) {
     skipHack(state);
+    return;
+  }
+
+  // End day da tastiera
+  if ((e.key === 'e' || e.key === 'E') && !state.hack) {
+    endDayEarly(state);
     return;
   }
 
