@@ -45,36 +45,37 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     : cfg.detection.growthDays.includes(state.day);
   if (isGrowth) {
     const delta = getDailyDetectionDelta(state.upgrades);
-    const sign = delta >= 0 ? `+${delta}` : `${delta}`;
-    ctx.fillStyle = delta > 0 ? COLORS.magenta : COLORS.green;
-    ctx.font = FONT.bold(14);
-    ctx.fillText(t('dayEnd.detWarn', { delta: sign }), cx, H / 2 + 5 + extraY);
+    const lethal = det + delta >= detMax;
+    if (lethal) {
+      ctx.fillStyle = COLORS.magenta;
+      ctx.font = FONT.bold(14);
+      ctx.fillText(t('dayEnd.detLethal'), cx, H / 2 + 5 + extraY);
+    } else {
+      const sign = delta >= 0 ? `+${delta}` : `${delta}`;
+      ctx.fillStyle = delta > 0 ? COLORS.magenta : COLORS.green;
+      ctx.font = FONT.bold(14);
+      ctx.fillText(t('dayEnd.detWarn', { delta: sign }), cx, H / 2 + 5 + extraY);
+    }
     extraY += 22;
   }
 
-  // Rig button — solo se ci sono categorie sbloccate
+  // Rig button
   const baseY = H / 2 + 15 + extraY;
   state.buttons.dayEndRig = null;
   const hasCats = getUnlockedCategories(state.day, state.demoMode).length > 0;
   if (hasCats) {
-    const stBtnW = 190;
-    const stBtnH = 36;
-    const stBtnX = cx - stBtnW / 2;
-    const stBtnY = baseY;
-    const stBtn = { x: stBtnX, y: stBtnY, w: stBtnW, h: stBtnH };
-    const stBtnHover = isHovered(state, stBtn);
-
-    ctx.fillStyle = stBtnHover ? 'rgba(136,136,136,0.1)' : 'transparent';
-    roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+    const stBtn = { x: cx - 95, y: baseY, w: 190, h: 36 };
+    const hov = isHovered(state, stBtn);
+    ctx.fillStyle = hov ? 'rgba(136,136,136,0.1)' : 'transparent';
+    roundRect(ctx, stBtn.x, stBtn.y, stBtn.w, stBtn.h, 4);
     ctx.fill();
-    ctx.strokeStyle = COLORS.grayLight;
+    ctx.strokeStyle = hov ? COLORS.cyan : COLORS.grayLight;
     ctx.lineWidth = 1;
-    roundRect(ctx, stBtnX, stBtnY, stBtnW, stBtnH, 4);
+    roundRect(ctx, stBtn.x, stBtn.y, stBtn.w, stBtn.h, 4);
     ctx.stroke();
-
-    ctx.fillStyle = COLORS.grayLight;
+    ctx.fillStyle = hov ? COLORS.cyan : COLORS.grayLight;
     ctx.font = FONT.size(12);
-    ctx.fillText(t('dayEnd.rigTab'), cx, stBtnY + stBtnH / 2 + 4);
+    ctx.fillText(t('dayEnd.rigTab'), cx, stBtn.y + 22);
     state.buttons.dayEndRig = stBtn;
   }
 

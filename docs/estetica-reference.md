@@ -1,7 +1,5 @@
 # HACK_RIG — Estetica: Riferimenti e Decisioni
 
-> Da riprendere dopo il playtest. Non per la sessione di sviluppo corrente.
-
 ---
 
 ## Stato attuale
@@ -10,18 +8,37 @@ Sfondo scuro, neon verde/ciano/magenta, font monospace. Minimalista. Funziona ma
 
 ## Approccio
 
-Guardare giochi specifici per le parti specifiche di HACK_RIG, scegliere 2-3 come "nord estetico", estrarre una mini style guide (3-4 regole) da usare come riferimento per tutti i prompt di coding visivi.
+Guardare giochi mirati per le parti specifiche di HACK_RIG. Estrarre cosa funziona e cosa no per noi. Poi sintetizzare una style guide.
 
-## Giochi da guardare
+## Principi emersi
 
-| Gioco | Guarda cosa | Perché |
-|-------|------------|--------|
-| Hacknet | UI terminale, animazione breach | Stesso tema, estetica terminal pulita |
-| Bitburner | HUD hacker, layout info-dense | Incremental + hacker, stesso incrocio |
-| Universal Paperclips | Minimalismo che funziona | Prova che poco basta se è curato |
-| SHENZHEN I/O | Puzzle HUD, clean ma denso | Zachtronics fa UI info-dense leggibile |
-| Invisible Inc. | Feedback azioni, detection UI | Come comunicano "sei in pericolo" visivamente |
-| Inscryption | Transizioni, atmosfera con poco | Low budget ma altissima atmosfera |
+- **No muri di testo**: anche se il tema è hacker, il pubblico non è programmatori. Meglio un effetto visivo che comunica "hacking" (alla Matrix) che testo realistico che guardi e non capisci.
+- **Aria**: gli elementi hanno bisogno di spazio. Layout denso ≠ layout pieno.
+- **Leggibilità > realismo**: il gioco deve sembrare un film su un hacker, non un vero terminale.
+
+## Analisi riferimenti
+
+### Hacknet
+- **Guardato per**: UI terminale, animazione breach, tema identico
+- **Pro**: boot sequence bella, estetica terminal coerente
+- **Contro**: respingente per non-programmatori. Muri di testo, troppo "linux reale". Manca aria. L'art direction è chiara ma il target è troppo niche.
+- **Da prendere**: l'idea della boot sequence
+- **Da evitare**: l'estetica terminale-realistica, il testo fitto
+
+### Bitburner
+- **Guardato per**: _da analizzare_
+
+### Universal Paperclips
+- **Guardato per**: _da analizzare_
+
+### SHENZHEN I/O
+- **Guardato per**: _da analizzare_
+
+### Invisible Inc.
+- **Guardato per**: _da analizzare_
+
+### Inscryption
+- **Guardato per**: _da analizzare_
 
 ## Canvas vs DOM
 

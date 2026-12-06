@@ -28,6 +28,7 @@
     "title": "— END OF DAY {day} —",
     "detection": "Detection: {det}/{max}",
     "detWarn": "tomorrow: {delta} Detection",
+    "detLethal": "⚠ GAME OVER tomorrow — Detection maxed out!",
     "rigTab": "RIG [TAB]",
     "nextDay": "[ DAY {day} ]",
     "pressEnter": "press ENTER",

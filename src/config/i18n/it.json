@@ -28,6 +28,7 @@
     "title": "— FINE GIORNO {day} —",
     "detection": "Detection: {det}/{max}",
     "detWarn": "domani: {delta} Detection",
+    "detLethal": "⚠ GAME OVER domani — Detection al massimo!",
     "rigTab": "RIG [TAB]",
     "nextDay": "[ GIORNO {day} ]",
     "pressEnter": "premi INVIO",
