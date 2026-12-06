@@ -3,6 +3,7 @@
  */
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
 import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
+import { t } from '../config/i18n/i18n.js';
 
 const L = LAYOUT;
 
@@ -14,14 +15,14 @@ export function drawHud(state, ctx) {
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(18);
   ctx.textAlign = 'center';
-  ctx.fillText(`DAY ${state.day}`, L.leftW / 2, 35);
+  ctx.fillText(`${t('hud.day')} ${state.day}`, L.leftW / 2, 35);
 
   // Demo mode indicator
   if (state.demoMode) {
     ctx.fillStyle = COLORS.green;
     ctx.font = FONT.bold(10);
     ctx.textAlign = 'right';
-    ctx.fillText('⚡ DEMO', L.leftW - 15, 20);
+    ctx.fillText(t('hud.demo'), L.leftW - 15, 20);
   }
 
   // Money
@@ -34,7 +35,7 @@ export function drawHud(state, ctx) {
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'right';
   ctx.fillStyle = COLORS.grayLight;
-  ctx.fillText('ACT', L.leftW - 15, 60);
+  ctx.fillText(t('hud.actions'), L.leftW - 15, 60);
   const blockSize = 14;
   const blockGap = 4;
   const totalBlocksW = state.actionsPerDay * (blockSize + blockGap) - blockGap;
@@ -71,7 +72,7 @@ export function drawHud(state, ctx) {
     ctx.fillStyle = COLORS.yellow;
     ctx.font = FONT.bold(13);
     ctx.textAlign = 'right';
-    ctx.fillText(`COMBO ×${state.combo}`, L.leftW - 15, 93);
+    ctx.fillText(`${t('hud.combo')} ×${state.combo}`, L.leftW - 15, 93);
   }
 
   // Separator
@@ -102,7 +103,7 @@ export function drawRig(state, ctx, x0, w) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'center';
-  ctx.fillText('RIG [TAB] upgrades', L.leftW / 2, y + 16);
+  ctx.fillText(t('hud.rigTab'), L.leftW / 2, y + 16);
 
   // Count upgrades owned
   const count = state.upgrades.size;

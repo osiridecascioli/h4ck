@@ -4,6 +4,7 @@
  */
 import { COLORS, FONT } from '../utils/constants.js';
 import { getDetectionMax } from '../systems/upgrades.js';
+import { t } from '../config/i18n/i18n.js';
 
 /**
  * Disegna la schermata ending (report card).
@@ -28,20 +29,20 @@ export function drawEnding(state, ctx, W, H) {
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(36);
   ctx.textAlign = 'center';
-  ctx.fillText('HACK COMPLETE', cx, y);
+  ctx.fillText(t('ending.title'), cx, y);
   y += 60;
 
   // Stats
   const stats = state.stats || {};
   const detMax = getDetectionMax(state.upgrades);
   const lines = [
-    ['Giorni', `${state.day}`],
-    ['Soldi guadagnati', `$${stats.earned || 0}`],
-    ['Soldi spesi', `$${stats.spent || 0}`],
-    ['Hack riusciti', `${stats.hacked || 0}`],
-    ['Hack falliti', `${stats.failed || 0}`],
-    ['Hack skippati', `${stats.skipped || 0}`],
-    ['Detection finale', `${state.detection}/${detMax}`],
+    [t('ending.days'), `${state.day}`],
+    [t('ending.earned'), `$${stats.earned || 0}`],
+    [t('ending.spent'), `$${stats.spent || 0}`],
+    [t('ending.hacked'), `${stats.hacked || 0}`],
+    [t('ending.failed'), `${stats.failed || 0}`],
+    [t('ending.skipped'), `${stats.skipped || 0}`],
+    [t('ending.detection'), `${state.detection}/${detMax}`],
   ];
 
   ctx.font = FONT.size(18);
@@ -69,5 +70,5 @@ export function drawEnding(state, ctx, W, H) {
   y += 40;
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(12);
-  ctx.fillText('Refresh to play again', cx, y);
+  ctx.fillText(t('ending.restart'), cx, y);
 }

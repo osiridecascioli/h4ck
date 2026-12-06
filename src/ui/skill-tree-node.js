@@ -3,6 +3,7 @@
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect } from './render-utils.js';
+import { t } from '../config/i18n/i18n.js';
 
 const W = CANVAS.width;
 const H = CANVAS.height;
@@ -48,7 +49,7 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
     ctx.fillStyle = COLORS.greenDim;
     ctx.font = FONT.bold(10);
     ctx.textAlign = 'right';
-    ctx.fillText('OWNED', nx + nw - 6, ny + 42);
+    ctx.fillText(t('skillTree.owned'), nx + nw - 6, ny + 42);
   } else {
     ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
     ctx.font = FONT.bold(11);
@@ -80,7 +81,7 @@ export function drawTooltip(ctx, u, box) {
   ctx.fillStyle = COLORS.white;
   ctx.font = FONT.size(10);
   ctx.textAlign = 'left';
-  ctx.fillText(u.desc, tipX + 8, tipY + 14);
+  ctx.fillText(t(`upgrades.${u.id}.desc`), tipX + 8, tipY + 14);
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(9);

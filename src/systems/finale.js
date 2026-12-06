@@ -3,6 +3,7 @@
  * MEGACORP_MAINFRAME — 4 round, errore = +1 det ma si continua.
  */
 import { getConfig } from '../config/config.js';
+import { t } from '../config/i18n/i18n.js';
 import { generateRound } from './pattern.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
 import { checkGameOver } from './day.js';
@@ -96,7 +97,7 @@ export function finishFinaleFeedback(state) {
     h.finaleErrors += 1;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
-    addFlyingText(state, '+1 DET', 'magenta');
+    addFlyingText(state, t('feedback.detUp'), 'magenta');
 
     if (checkGameOver(state)) {
       // Detection max → fallito, ritenta domani

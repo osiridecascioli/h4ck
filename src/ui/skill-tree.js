@@ -3,6 +3,7 @@
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { hitTest } from './render-utils.js';
+import { t } from '../config/i18n/i18n.js';
 import {
   UPGRADE_CATEGORIES,
   getUpgradesByCategory,
@@ -31,13 +32,13 @@ export function renderSkillTree(state, ctx) {
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(20);
   ctx.textAlign = 'center';
-  ctx.fillText('— RIG UPGRADES —', W / 2, 35);
+  ctx.fillText(t('skillTree.header'), W / 2, 35);
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(16);
   ctx.fillText(`$${state.money}`, W / 2, 58);
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('[TAB] close    [1-9] buy', W / 2, 76);
+  ctx.fillText(t('skillTree.close'), W / 2, 76);
 
   const unlockedIds = getUnlockedCategories(state.day, state.demoMode);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));

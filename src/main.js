@@ -2,14 +2,17 @@
  * Entry point: canvas setup, event wiring, game loop.
  */
 import { loadConfig } from './config/config.js';
+import { loadI18n } from './config/i18n/i18n.js';
 import { createState, update } from './game.js';
 import { render } from './ui/render.js';
 import { CANVAS } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
 import { updateCursor, handleClick, handleKeydown } from './input.js';
 
-// Carica config prima di tutto, poi avvia il gioco
+// Carica config e i18n prima di tutto
 await loadConfig();
+const lang = new URLSearchParams(location.search).get('lang') || 'it';
+await loadI18n(lang);
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');

@@ -4,6 +4,7 @@
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
+import { t } from '../config/i18n/i18n.js';
 
 /** Controlla se il mouse è sopra un box. */
 function isHovered(state, box) {
@@ -21,7 +22,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(24);
   ctx.textAlign = 'center';
-  ctx.fillText(`— END OF DAY ${state.day} —`, cx, H / 2 - 60);
+  ctx.fillText(t('dayEnd.title', { day: state.day }), cx, H / 2 - 60);
 
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(20);
@@ -34,7 +35,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     const warn = det > detMax * 0.6;
     ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
     ctx.font = FONT.size(13);
-    ctx.fillText(`Detection: ${det}/${detMax}`, cx, H / 2 + 10);
+    ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, H / 2 + 10);
   }
 
   // Skill tree button — solo se ci sono categorie sbloccate
@@ -58,7 +59,7 @@ export function drawDayEndOverlay(state, ctx, W, H) {
 
     ctx.fillStyle = COLORS.grayLight;
     ctx.font = FONT.size(12);
-    ctx.fillText('RIG [TAB]', cx, stBtnY + stBtnH / 2 + 4);
+    ctx.fillText(t('dayEnd.rigTab'), cx, stBtnY + stBtnH / 2 + 4);
     state.buttons.dayEndSkillTree = stBtn;
   }
 
@@ -82,11 +83,11 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(16);
   ctx.textAlign = 'center';
-  ctx.fillText(`[ DAY ${state.day + 1} ]`, cx, btnY + btnH / 2 + 5);
+  ctx.fillText(t('dayEnd.nextDay', { day: state.day + 1 }), cx, btnY + btnH / 2 + 5);
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
-  ctx.fillText('press ENTER', cx, btnY + btnH + 22);
+  ctx.fillText(t('dayEnd.pressEnter'), cx, btnY + btnH + 22);
 
   state.buttons.nextDay = dayBtn;
 }
@@ -100,14 +101,14 @@ export function drawGameOver(state, ctx, W, H) {
   ctx.fillStyle = COLORS.magenta;
   ctx.font = FONT.bold(32);
   ctx.textAlign = 'center';
-  ctx.fillText('DETECTED', cx, H / 2 - 30);
+  ctx.fillText(t('dayEnd.detected'), cx, H / 2 - 30);
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(14);
-  ctx.fillText('Detection reached maximum. Game over.', cx, H / 2 + 10);
+  ctx.fillText(t('dayEnd.gameOver'), cx, H / 2 + 10);
 
   ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(12);
-  ctx.fillText(`Day ${state.day} — $${state.money} earned`, cx, H / 2 + 40);
-  ctx.fillText('Refresh to restart', cx, H / 2 + 65);
+  ctx.fillText(t('dayEnd.daySummary', { day: state.day, money: state.money }), cx, H / 2 + 40);
+  ctx.fillText(t('dayEnd.restart'), cx, H / 2 + 65);
 }

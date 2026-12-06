@@ -9,11 +9,11 @@ describe('UPGRADE_DEFS', () => {
     assert.ok(UPGRADE_DEFS().length >= 3);
   });
 
-  it('ogni upgrade ha id, name, desc e cost', () => {
+  it('ogni upgrade ha id, name, short e cost', () => {
     for (const u of UPGRADE_DEFS()) {
       assert.ok(u.id, 'manca id');
       assert.ok(u.name, 'manca name');
-      assert.ok(u.desc, 'manca desc');
+      assert.ok(u.short, 'manca short');
       assert.ok(typeof u.cost === 'number' && u.cost > 0, 'cost invalido');
     }
   });

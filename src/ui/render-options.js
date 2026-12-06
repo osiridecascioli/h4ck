@@ -1,6 +1,7 @@
 /** Pattern options rendering: choose phase with options, feedback, skip button. */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
+import { t } from '../config/i18n/i18n.js';
 
 /** Controlla se il mouse è sopra un box. */
 function isHovered(state, box) {
@@ -21,7 +22,7 @@ export function drawChoose(state, ctx, h, cx) {
   ctx.fillStyle = COLORS.grayDark;
   ctx.font = FONT.size(14);
   ctx.textAlign = 'center';
-  ctx.fillText('[ KEY HIDDEN ]', cx, 85);
+  ctx.fillText(t('hack.keyHidden'), cx, 85);
 
   const keyLen = round.key.length;
   const hiddenSize = keyLen >= 6 ? 26 : 34;
@@ -37,7 +38,7 @@ export function drawChoose(state, ctx, h, cx) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
   const visCount = round.options.length - (h.hiddenOptions ? h.hiddenOptions.size : 0);
-  ctx.fillText(`MATCH PATTERN [1-${visCount}]`, cx, 185);
+  ctx.fillText(t('hack.matchPattern', { n: visCount }), cx, 185);
   drawOptions(state, ctx, h, cx);
   drawSkipButton(state, ctx, h, cx);
 }
@@ -78,7 +79,7 @@ function drawOptions(state, ctx, h, cx) {
       ctx.fillStyle = COLORS.magenta;
       ctx.font = FONT.bold(9);
       ctx.textAlign = 'right';
-      ctx.fillText('✗ WRONG', x + optW - 10, y + 14);
+      ctx.fillText(t('hack.markedWrong'), x + optW - 10, y + 14);
     }
 
     // Key hint
@@ -143,7 +144,7 @@ function drawSkipButton(state, ctx, h, cx) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
-  ctx.fillText('SKIP [S]', cx, skipY + skipH / 2 + 4);
+  ctx.fillText(t('hack.skipHack'), cx, skipY + skipH / 2 + 4);
 
   state.buttons.skip = skipBox;
 }

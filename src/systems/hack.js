@@ -2,6 +2,7 @@
  * Hack logic: start, select option, skip, feedback.
  */
 import { getConfig } from '../config/config.js';
+import { t } from '../config/i18n/i18n.js';
 import { generateRound } from './pattern.js';
 import { getComboMultiplier } from './combo.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
@@ -74,7 +75,7 @@ export function skipHack(state) {
   state.combo = 0;
   h.target.status = 'skipped';
   if (state.stats) state.stats.skipped += 1;
-  addFlyingText(state, 'SKIP', 'grayLight');
+  addFlyingText(state, t('feedback.skip'), 'grayLight');
   state.hack = null;
   checkDayEnd(state);
 }
@@ -119,7 +120,7 @@ export function finishFeedback(state) {
     state.combo = 0;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
-    addFlyingText(state, 'FAILED +1 DET', 'magenta');
+    addFlyingText(state, t('feedback.failed'), 'magenta');
     h.target.status = 'failed';
     if (state.stats) state.stats.failed += 1;
     state.hack = null;

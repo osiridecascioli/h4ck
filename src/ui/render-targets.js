@@ -3,6 +3,7 @@
  */
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
+import { t } from '../config/i18n/i18n.js';
 import { drawTargetCard } from './render-target-card.js';
 
 const L = LAYOUT;
@@ -21,7 +22,7 @@ export function drawTargets(state, ctx, H) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
   ctx.textAlign = 'center';
-  ctx.fillText('TARGETS [1-4]', L.leftW / 2, 125);
+  ctx.fillText(t('targets.header'), L.leftW / 2, 125);
 
   // Target cards (scrollable)
   const cardH = 50;
@@ -95,6 +96,6 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
-  ctx.fillText('[ END DAY ] [E]', L.leftW / 2, btnY + 22);
+  ctx.fillText(t('targets.endDay'), L.leftW / 2, btnY + 22);
   state.buttons.endDay = { x: x0, y: btnY, w, h: 35 };
 }
