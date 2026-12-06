@@ -48,25 +48,28 @@ export function drawHud(state, ctx) {
     ctx.fillRect(bx, by, blockSize, blockSize);
   }
 
-  // Detection bar
-  const detMax = getDetectionMax(state.upgrades);
-  const detPct = state.detection / detMax;
-  const detColor = detPct > 0.7 ? COLORS.magenta : detPct > 0.4 ? COLORS.yellow : COLORS.cyan;
-  ctx.fillStyle = detColor;
-  ctx.font = FONT.bold(12);
-  ctx.textAlign = 'left';
-  ctx.fillText('DET', x0, 93);
-  const detBarX = x0 + 32;
-  const detBarW = 80;
-  const detBarH = 10;
-  const detBarY = 84;
-  ctx.fillStyle = COLORS.grayDark;
-  ctx.fillRect(detBarX, detBarY, detBarW, detBarH);
-  ctx.fillStyle = detColor;
-  ctx.fillRect(detBarX, detBarY, detBarW * detPct, detBarH);
-  ctx.fillStyle = detColor;
-  ctx.font = FONT.bold(12);
-  ctx.fillText(`${state.detection}/${detMax}`, detBarX + detBarW + 5, 94);
+  // Detection bar — nascosta finché non è rilevante
+  const showDetection = state.detection > 0 || state.day >= 3;
+  if (showDetection) {
+    const detMax = getDetectionMax(state.upgrades);
+    const detPct = state.detection / detMax;
+    const detColor = detPct > 0.7 ? COLORS.magenta : detPct > 0.4 ? COLORS.yellow : COLORS.cyan;
+    ctx.fillStyle = detColor;
+    ctx.font = FONT.bold(12);
+    ctx.textAlign = 'left';
+    ctx.fillText('DET', x0, 93);
+    const detBarX = x0 + 32;
+    const detBarW = 80;
+    const detBarH = 10;
+    const detBarY = 84;
+    ctx.fillStyle = COLORS.grayDark;
+    ctx.fillRect(detBarX, detBarY, detBarW, detBarH);
+    ctx.fillStyle = detColor;
+    ctx.fillRect(detBarX, detBarY, detBarW * detPct, detBarH);
+    ctx.fillStyle = detColor;
+    ctx.font = FONT.bold(12);
+    ctx.fillText(`${state.detection}/${detMax}`, detBarX + detBarW + 5, 94);
+  }
 
   // Combo
   if (state.combo > 0) {
