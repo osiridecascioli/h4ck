@@ -86,16 +86,18 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   if (state.hack || state.actionsLeft <= 0) return;
 
   const btnY = H - 80;
-  ctx.fillStyle = COLORS.bgLight;
+  const btn = { x: x0, y: btnY, w, h: 35 };
+  const hovered = isHovered(state, btn);
+  ctx.fillStyle = hovered ? 'rgba(136,136,136,0.12)' : COLORS.bgLight;
   roundRect(ctx, x0, btnY, w, 35, 4);
   ctx.fill();
-  ctx.strokeStyle = COLORS.grayDark;
+  ctx.strokeStyle = hovered ? COLORS.grayLight : COLORS.grayDark;
   ctx.lineWidth = 1;
   roundRect(ctx, x0, btnY, w, 35, 4);
   ctx.stroke();
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = hovered ? COLORS.white : COLORS.grayLight;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
   ctx.fillText(t('targets.endDay'), L.leftW / 2, btnY + 22);
-  state.buttons.endDay = { x: x0, y: btnY, w, h: 35 };
+  state.buttons.endDay = btn;
 }

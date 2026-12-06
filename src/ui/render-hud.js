@@ -2,6 +2,7 @@
  * HUD rendering: day, money, actions, detection, combo, rig status.
  */
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
+import { hitTest } from './render-utils.js';
 import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
 import { t } from '../config/i18n/i18n.js';
 
@@ -105,9 +106,11 @@ export function drawRig(state, ctx, x0, w) {
   const lblH = 20;
   const lblX = L.leftW / 2 - lblW / 2;
   const lblY = y + 2;
-  state.buttons.rigTab = { x: lblX, y: lblY, w: lblW, h: lblH };
+  const rigBtn = { x: lblX, y: lblY, w: lblW, h: lblH };
+  state.buttons.rigTab = rigBtn;
+  const hovered = state.mouse && hitTest(state.mouse.x, state.mouse.y, rigBtn);
 
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = hovered ? COLORS.cyan : COLORS.grayLight;
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'center';
   ctx.fillText(t('hud.rigTab'), L.leftW / 2, y + 16);
