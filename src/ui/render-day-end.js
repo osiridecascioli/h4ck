@@ -3,7 +3,8 @@
  */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { getDetectionMax, getUnlockedCategories } from '../systems/upgrades.js';
+import { getDetectionMax, getDailyDetectionDelta, getUnlockedCategories } from '../systems/upgrades.js';
+import { getConfig } from '../config/config.js';
 import { t } from '../config/i18n/i18n.js';
 
 /** Controlla se il mouse è sopra un box. */
@@ -28,14 +29,27 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.font = FONT.bold(20);
   ctx.fillText(`$${state.money}`, cx, H / 2 - 25);
 
-  // Detection — solo valore attuale, nessuna previsione
+  // Detection attuale + previsione delta per il prossimo giorno
   const detMax = getDetectionMax(state.upgrades);
   const det = state.detection;
+  let detLineY = H / 2 + 10;
   if (det > 0) {
     const warn = det > detMax * 0.6;
     ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
     ctx.font = FONT.size(13);
-    ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, H / 2 + 10);
+    ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, detLineY);
+  }
+  // Mostra se detection salirà a inizio prossimo giorno
+  const cfg = getConfig();
+  const isGrowth = state.demoMode
+    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd)
+    : cfg.detection.growthDays.includes(state.day);
+  if (isGrowth) {
+    const delta = getDailyDetectionDelta(state.upgrades);
+    const sign = delta >= 0 ? `+${delta}` : `${delta}`;
+    ctx.fillStyle = delta > 0 ? COLORS.magenta : COLORS.green;
+    ctx.font = FONT.size(11);
+    ctx.fillText(t('dayEnd.detWarn', { delta: sign }), cx, detLineY + 18);
   }
 
   // Skill tree button — solo se ci sono categorie sbloccate
