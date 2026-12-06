@@ -23,7 +23,7 @@ function isHovered(state, box) {
  * Popola state.skillTreeBoxes con hitbox { x, y, w, h, id }.
  */
 export function renderSkillTree(state, ctx) {
-  ctx.fillStyle = 'rgba(0,0,0,0.88)';
+  ctx.fillStyle = '#0a0a0a';
   ctx.fillRect(0, 0, W, H);
   state.skillTreeBoxes = [];
 
