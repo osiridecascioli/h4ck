@@ -1,53 +1,33 @@
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { UPGRADE_DEFS, getDailyDetectionDelta, getDetectionMax, getTargetPoolSize } from '../systems/upgrades.js';
+import { UPGRADE_DEFS, getDailyDetectionDelta, getTargetPoolSize } from '../systems/upgrades.js';
 import { generateTargets } from '../systems/targets.js';
 
 const BAR_H = 28;
 const BAR_Y = CANVAS.height - BAR_H;
+const admin = { open: true, buttons: [] };
 
-const admin = {
-  open: true,
-  buttons: [],
-};
-
-export function toggleAdmin() {
-  admin.open = !admin.open;
-}
-
-export function isAdminOpen() {
-  return admin.open;
-}
+export function toggleAdmin() { admin.open = !admin.open; }
+export function isAdminOpen() { return admin.open; }
 
 export function handleAdminClick(state, mx, my) {
   if (!admin.open) return false;
   for (const btn of admin.buttons) {
-    if (hitTest(mx, my, btn)) {
-      btn.action(state);
-      return true;
-    }
+    if (hitTest(mx, my, btn)) { btn.action(state); return true; }
   }
   return false;
 }
 
-export function handleAdminKey(state, key) {
-  return false;
-}
+export function handleAdminKey(state, key) { return false; }
 
-/** Avanza N giorni con detection, senza game over. */
+/** Avanza N giorni con detection. */
 function adminAdvanceDays(s, n) {
   for (let i = 0; i < n; i++) {
-    const delta = getDailyDetectionDelta(s.upgrades);
-    s.detection = Math.max(0, s.detection + delta);
+    s.detection = Math.max(0, s.detection + getDailyDetectionDelta(s.upgrades));
   }
-  s.day += n;
-  s.actionsLeft = s.actionsPerDay;
-  s.combo = 0;
-  const poolSize = getTargetPoolSize(s.upgrades);
-  s.targets = generateTargets(s.day, poolSize);
-  s.showDayEnd = false;
-  s.showSkillTree = false;
-  s.hack = null;
+  s.day += n; s.actionsLeft = s.actionsPerDay; s.combo = 0;
+  s.targets = generateTargets(s.day, getTargetPoolSize(s.upgrades), s.demoMode);
+  s.showDayEnd = false; s.showSkillTree = false; s.hack = null;
 }
 
 const ACTIONS = [
@@ -57,72 +37,68 @@ const ACTIONS = [
   { label: 'Day+5', action: (s) => adminAdvanceDays(s, 5) },
   { label: 'All Upgr', action: (s) => {
     for (const u of UPGRADE_DEFS) s.upgrades.add(u.id);
-    // RAM totale: +1 +1 +2 = 4 extra
-    s.actionsPerDay = 3 + 4;
-    s.actionsLeft = s.actionsPerDay;
+    s.actionsPerDay = 3 + 4; s.actionsLeft = s.actionsPerDay;
   }},
   { label: 'Det=0', action: (s) => { s.detection = 0; } },
   { label: 'Reset', action: (s) => {
     s.money = 0; s.day = 1; s.actionsLeft = 3; s.actionsPerDay = 3;
-    s.combo = 0; s.detection = 0; s.upgrades.clear();
+    s.combo = 0; s.detection = 0; s.upgrades.clear(); s.demoMode = false;
     s.targets = generateTargets(1, 4); s.showDayEnd = false;
-    s.showSkillTree = false; s.gameOver = false;
-    s.hack = null; s.effects = [];
+    s.showSkillTree = false; s.gameOver = false; s.hack = null; s.effects = [];
   }},
 ];
+
+/** Disegna un bottone admin, ritorna la X dopo il bottone. */
+function drawBtn(state, ctx, label, action, curX, btnY, btnH, pad, style) {
+  const textW = ctx.measureText(label).width;
+  const btnW = textW + pad * 2;
+  const mx = state.mouse ? state.mouse.x : -1;
+  const my = state.mouse ? state.mouse.y : -1;
+  const box = { x: curX, y: btnY, w: btnW, h: btnH, action };
+  const hovered = hitTest(mx, my, box);
+
+  const bg = style.bg || (hovered ? 'rgba(255,102,0,0.2)' : COLORS.bgLight);
+  const border = style.border || (hovered ? '#ff6600' : COLORS.grayDark);
+  const text = style.text || (hovered ? '#ff6600' : COLORS.grayLight);
+
+  ctx.fillStyle = bg; roundRect(ctx, curX, btnY, btnW, btnH, 3); ctx.fill();
+  ctx.strokeStyle = border; ctx.lineWidth = 1;
+  roundRect(ctx, curX, btnY, btnW, btnH, 3); ctx.stroke();
+  ctx.fillStyle = text; ctx.textAlign = 'center';
+  ctx.fillText(label, curX + btnW / 2, btnY + 14);
+  admin.buttons.push(box);
+  return curX + btnW + 6;
+}
+
+const DEFAULT_STYLE = {};
 
 export function renderAdmin(state, ctx) {
   if (!admin.open) return;
 
-  // Barra in basso
   ctx.fillStyle = 'rgba(0,0,0,0.85)';
   ctx.fillRect(0, BAR_Y, CANVAS.width, BAR_H);
-  ctx.strokeStyle = '#ff6600';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, BAR_Y);
-  ctx.lineTo(CANVAS.width, BAR_Y);
-  ctx.stroke();
+  ctx.strokeStyle = '#ff6600'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, BAR_Y); ctx.lineTo(CANVAS.width, BAR_Y); ctx.stroke();
 
   admin.buttons = [];
   ctx.font = FONT.size(10);
-
-  // Label
-  ctx.fillStyle = '#ff6600';
-  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ff6600'; ctx.textAlign = 'left';
   ctx.fillText('ADMIN [F2]', 8, BAR_Y + 18);
 
-  // Bottoni inline
   let curX = 90;
   const btnH = 20;
   const btnY = BAR_Y + 4;
-  const pad = 10; // padding orizzontale dentro il bottone
-  const gap = 6;
+  const pad = 10;
 
   for (const a of ACTIONS) {
-    const textW = ctx.measureText(a.label).width;
-    const btnW = textW + pad * 2;
-    const box = { x: curX, y: btnY, w: btnW, h: btnH, action: a.action };
-
-    const hovered = hitTest(
-      state.mouse ? state.mouse.x : -1,
-      state.mouse ? state.mouse.y : -1,
-      box
-    );
-
-    ctx.fillStyle = hovered ? 'rgba(255,102,0,0.2)' : COLORS.bgLight;
-    roundRect(ctx, curX, btnY, btnW, btnH, 3);
-    ctx.fill();
-    ctx.strokeStyle = hovered ? '#ff6600' : COLORS.grayDark;
-    ctx.lineWidth = 1;
-    roundRect(ctx, curX, btnY, btnW, btnH, 3);
-    ctx.stroke();
-
-    ctx.fillStyle = hovered ? '#ff6600' : COLORS.grayLight;
-    ctx.textAlign = 'center';
-    ctx.fillText(a.label, curX + btnW / 2, btnY + 14);
-
-    admin.buttons.push(box);
-    curX += btnW + gap;
+    curX = drawBtn(state, ctx, a.label, a.action, curX, btnY, btnH, pad, DEFAULT_STYLE);
   }
+
+  // DEMO toggle
+  const on = !!state.demoMode;
+  const demoStyle = on
+    ? { bg: 'rgba(0,255,65,0.15)', border: COLORS.green, text: COLORS.green }
+    : DEFAULT_STYLE;
+  drawBtn(state, ctx, on ? 'DEMO:ON' : 'DEMO:OFF',
+    (s) => { s.demoMode = !s.demoMode; }, curX, btnY, btnH, pad, demoStyle);
 }

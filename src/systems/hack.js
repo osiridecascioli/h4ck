@@ -99,7 +99,8 @@ export function finishFeedback(state) {
   if (wasCorrect) {
     state.combo += 1;
     const mult = getComboMultiplier(state.combo, state.upgrades);
-    const reward = Math.round(h.target.reward * mult);
+    const demoMult = state.demoMode ? 3 : 1;
+    const reward = Math.round(h.target.reward * mult * demoMult);
     state.money += reward;
     state.actionsLeft -= actionCost;
     state.flash = { color: 'green', time: TIMING.flashDuration };

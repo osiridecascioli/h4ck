@@ -16,6 +16,14 @@ export function drawHud(state, ctx) {
   ctx.textAlign = 'center';
   ctx.fillText(`DAY ${state.day}`, L.leftW / 2, 35);
 
+  // Demo mode indicator
+  if (state.demoMode) {
+    ctx.fillStyle = COLORS.green;
+    ctx.font = FONT.bold(10);
+    ctx.textAlign = 'right';
+    ctx.fillText('⚡ DEMO', L.leftW - 15, 20);
+  }
+
   // Money
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(22);

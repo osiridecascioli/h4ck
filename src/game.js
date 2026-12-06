@@ -51,6 +51,9 @@ export function createState() {
     // Input
     mouse: null,
 
+    // Demo mode (admin toggle)
+    demoMode: false,
+
     // Stats per report card
     stats: { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 },
 

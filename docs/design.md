@@ -63,9 +63,9 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 - Detection max: **5** (base, aumentabile con VPN)
 - Detection **NON si resetta** tra i giorni
 - **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
-- **Dal giorno 3: detection +1 a fine giorno** automatico
+- **Dal giorno 3: detection +1 ogni 2 giorni** (giorno 3, 5, 7, 9, 11, 13...)
 - Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
-- Proxy v1 ferma la crescita giornaliera, Proxy v2 la inverte (-1/giorno)
+- Proxy v1 ferma la crescita automatica, Proxy v2 la inverte (-1 ogni 2 giorni)
 - **Game over** se detection raggiunge il max
 - Detection corrente e massima sempre visibili nell'HUD, font grande
 
@@ -179,11 +179,16 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 ### Sblocco categorie per giorno
 
-| Giorno | Categorie disponibili |
-|--------|----------------------|
-| 2 | CPU, RAM |
-| 3 | + Scripts, Scanner, VPN |
-| 5 | + Proxy, Exploit Kit, Overclock |
+| Giorno | Nuova categoria |
+|--------|----------------|
+| 2 | CPU |
+| 3 | RAM |
+| 4 | Scripts |
+| 5 | Scanner |
+| 6 | VPN |
+| 7 | Exploit Kit |
+| 8 | Overclock |
+| 9 | Proxy |
 
 ### UI Skill Tree
 - Accessibile con Tab dalla schermata target

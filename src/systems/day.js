@@ -45,8 +45,9 @@ export function checkGameOver(state) {
 
 /** Avanza al giorno successivo. */
 export function nextDay(state) {
-  // Detection giornaliera — grazia nei giorni 1-2
-  if (state.day >= 3) {
+  // Detection giornaliera — grazia giorni 1-2 (demo: solo giorno 1)
+  const graceEnd = state.demoMode ? 2 : 3;
+  if (state.day >= graceEnd) {
     const delta = getDailyDetectionDelta(state.upgrades);
     state.detection = Math.max(0, state.detection + delta);
   }
@@ -58,7 +59,7 @@ export function nextDay(state) {
   state.actionsLeft = state.actionsPerDay;
   state.combo = 0;
   const poolSize = getTargetPoolSize(state.upgrades);
-  state.targets = generateTargets(state.day, poolSize);
+  state.targets = generateTargets(state.day, poolSize, state.demoMode);
 
   // Auto-hack da Scripts
   runAutoHacks(state);

@@ -53,7 +53,7 @@ export function renderSkillTree(state, ctx) {
   ctx.fillText('[TAB] close    [click] buy', W / 2, 76);
 
   // Filtra categorie sbloccate per giorno
-  const unlockedIds = getUnlockedCategories(state.day);
+  const unlockedIds = getUnlockedCategories(state.day, state.demoMode);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
 
   // Grid layout: max 4 colonne per riga

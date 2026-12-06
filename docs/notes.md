@@ -28,7 +28,13 @@ Possibili fix da testare:
 - Detection max base più alta (8-10)
 - Periodo di grazia (detection non sale fino a giorno 3-4)
 
-**Fix applicato**: periodo di grazia giorni 1-2 (detection non sale) + VPN disponibile dal giorno 3 (insieme a Scripts e Scanner, non più giorno 5). Così il giocatore ha 1-2 giorni per comprare VPN prima che la detection morda.
+**Fix applicato**: periodo di grazia giorni 1-2 (detection non sale) + VPN disponibile dal giorno 6.
+
+**Fix 2**: detection +1 ogni 2 giorni invece che ogni giorno. Ispirazione: heat in Blades in the Dark. La detection sale inevitabilmente, è il costo del mestiere (sei un criminale, la legge ti cerca), non una punizione per errori. Ma il ritmo ogni 2 giorni dà respiro e rende VPN importante ma non obbligatorio dal giorno 3.
+
+Timeline detection senza upgrade: 0,0, 1, 1, 2, 2, 3, 3, 4, 4, 5(max) al giorno 13. VPN si sblocca al giorno 6, il giocatore ha tempo.
+
+**Sblocco categorie**: 1 nuova categoria al giorno (dal giorno 2 al 9). Meno sovraccarico cognitivo, il giocatore esplora una novità per volta.
 
 Decisione: implementare come da spec, testare, se non funziona rimuovere la crescita giornaliera e ribilanciare VPN/Proxy.
 
