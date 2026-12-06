@@ -34,7 +34,7 @@
     "detected": "RILEVATO",
     "gameOver": "Detection al massimo. Game over.",
     "daySummary": "Giorno {day} — ${money} guadagnati",
-    "restart": "Ricarica per ricominciare"
+    "restart": "[ RICOMINCIA ]"
   },
   "feedback": {
     "failed": "FAILED +1 DET",

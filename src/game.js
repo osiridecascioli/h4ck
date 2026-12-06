@@ -66,6 +66,22 @@ export function createState() {
   };
 }
 
+/** Resetta lo stato per ricominciare una nuova partita. */
+export function resetGame(state) {
+  const c = getConfig().days;
+  state.money = 0; state.day = 1;
+  state.actionsLeft = c.actionsPerDay.default;
+  state.actionsPerDay = c.actionsPerDay.default;
+  state.combo = 0; state.detection = 0;
+  state.upgrades.clear();
+  state.targets = generateTargets(1, c.targetsPerDay.default);
+  state.showDayEnd = false; state.showRig = false;
+  state.gameOver = false; state.finaleComplete = false;
+  state.hack = null; state.effects = [];
+  state.stats = { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 };
+  state.targetScroll = 0;
+}
+
 /** Tempo memorize corrente in ms (variante base + bonus CPU). */
 export function getMemorizeTime(state, variant) {
   const base = (variant && variant.memorizeMs) || getConfig().pattern.baseMemorizeMs;

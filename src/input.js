@@ -1,7 +1,5 @@
-/**
- * Input handling: click, keyboard, cursor updates.
- */
-import { startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, toggleRig } from './game.js';
+/** Input handling: click, keyboard, cursor updates. */
+import { startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, toggleRig, resetGame } from './game.js';
 import { buyUpgrade, UPGRADE_DEFS } from './systems/upgrades.js';
 import { hitTest } from './ui/render-utils.js';
 import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
@@ -14,7 +12,7 @@ export function updateCursor(state, canvas) {
   let pointer = false;
 
   if (state.gameOver) {
-    // Niente cliccabile
+    if (hitTest(mx, my, state.buttons.restart)) pointer = true;
   } else if (state.showRig) {
     for (const b of state.rigBoxes) {
       if (hitTest(mx, my, b)) {
@@ -55,7 +53,11 @@ export function updateCursor(state, canvas) {
 
 /** Gestisce click sul canvas. */
 export function handleClick(state, mx, my) {
-  if (state.gameOver) return;
+  if (state.gameOver) {
+    if (hitTest(mx, my, state.buttons.restart)) resetGame(state);
+    if (handleAdminClick(state, mx, my)) return;
+    return;
+  }
   if (handleAdminClick(state, mx, my)) return;
 
   // Rig click — buy upgrade or close on empty area
@@ -91,8 +93,11 @@ export function handleClick(state, mx, my) {
 
 /** Gestisce keydown. */
 export function handleKeydown(state, e) {
-  if (state.gameOver) return;
   if (e.key === 'F2') { e.preventDefault(); toggleAdmin(); return; }
+  if (state.gameOver) {
+    if (e.key === 'Enter' || e.key === ' ') resetGame(state);
+    return;
+  }
 
   if (e.key === 'Tab') {
     e.preventDefault();
@@ -129,7 +134,6 @@ export function handleKeydown(state, e) {
     return;
   }
 
-  // End day da tastiera
   if ((e.key === 'e' || e.key === 'E') && !state.hack) {
     endDayEarly(state);
     return;

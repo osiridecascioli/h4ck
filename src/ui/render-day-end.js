@@ -1,6 +1,4 @@
-/**
- * Day end overlay + game over screen.
- */
+/** Day end overlay + game over screen. */
 import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { getDetectionMax, getDailyDetectionDelta, getUnlockedCategories } from '../systems/upgrades.js';
@@ -127,5 +125,25 @@ export function drawGameOver(state, ctx, W, H) {
   ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(12);
   ctx.fillText(t('dayEnd.daySummary', { day: state.day, money: state.money }), cx, H / 2 + 40);
-  ctx.fillText(t('dayEnd.restart'), cx, H / 2 + 65);
+
+  // Restart button
+  const btnW = 200;
+  const btnH = 42;
+  const btnX = cx - btnW / 2;
+  const btnY = H / 2 + 65;
+  const btn = { x: btnX, y: btnY, w: btnW, h: btnH };
+  const hovered = isHovered(state, btn);
+
+  ctx.fillStyle = hovered ? 'rgba(255,0,64,0.1)' : COLORS.bgLight;
+  roundRect(ctx, btnX, btnY, btnW, btnH, 4);
+  ctx.fill();
+  ctx.strokeStyle = hovered ? COLORS.magenta : COLORS.gray;
+  ctx.lineWidth = hovered ? 2 : 1;
+  roundRect(ctx, btnX, btnY, btnW, btnH, 4);
+  ctx.stroke();
+
+  ctx.fillStyle = hovered ? COLORS.magenta : COLORS.grayLight;
+  ctx.font = FONT.bold(14);
+  ctx.fillText(t('dayEnd.restart'), cx, btnY + btnH / 2 + 5);
+  state.buttons.restart = btn;
 }

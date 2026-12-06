@@ -34,7 +34,7 @@
     "detected": "DETECTED",
     "gameOver": "Detection reached maximum. Game over.",
     "daySummary": "Day {day} — ${money} earned",
-    "restart": "Refresh to restart"
+    "restart": "[ RESTART ]"
   },
   "feedback": {
     "failed": "FAILED +1 DET",

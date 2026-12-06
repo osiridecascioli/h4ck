@@ -3,6 +3,7 @@ import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { UPGRADE_DEFS, getDailyDetectionDelta, getTargetPoolSize } from '../systems/upgrades.js';
 import { generateTargets } from '../systems/targets.js';
+import { resetGame } from '../game.js';
 
 const BAR_H = 28;
 const BAR_Y = CANVAS.height - BAR_H;
@@ -42,14 +43,7 @@ const ACTIONS = [
     s.actionsPerDay = cfg.actionsPerDay.default + 4; s.actionsLeft = s.actionsPerDay;
   }},
   { label: 'Det=0', action: (s) => { s.detection = 0; } },
-  { label: 'Reset', action: (s) => {
-    const c = getConfig().days;
-    s.money = 0; s.day = 1; s.actionsLeft = c.actionsPerDay.default;
-    s.actionsPerDay = c.actionsPerDay.default;
-    s.combo = 0; s.detection = 0; s.upgrades.clear(); s.demoMode = false;
-    s.targets = generateTargets(1, c.targetsPerDay.default); s.showDayEnd = false;
-    s.showRig = false; s.gameOver = false; s.hack = null; s.effects = [];
-  }},
+  { label: 'Reset', action: (s) => { resetGame(s); s.demoMode = false; } },
 ];
 
 /** Disegna un bottone admin, ritorna la X dopo il bottone. */
