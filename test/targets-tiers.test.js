@@ -132,6 +132,19 @@ describe('generateTargets con tier multipli', () => {
     assert.equal(targets.length, 6);
   });
 
+  it('giorno 12+ include target finale in cima', () => {
+    const targets = generateTargets(12);
+    assert.ok(targets[0].isFinale, 'primo target deve essere finale');
+    assert.equal(targets[0].name, 'MEGACORP_MAINFRAME');
+    // Pool normale è invariato (finale non conta come slot)
+    assert.ok(targets.length > 4, 'finale aggiunto oltre il pool');
+  });
+
+  it('giorno 11 non include target finale', () => {
+    const targets = generateTargets(11);
+    assert.ok(!targets.some((t) => t.isFinale));
+  });
+
   it('reward tier 2 è nel range corretto', () => {
     for (let i = 0; i < 10; i++) {
       const targets = generateTargets(5);

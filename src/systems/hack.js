@@ -1,15 +1,13 @@
 /**
- * Hack logic: start, select option, skip, feedback, exploit computation.
+ * Hack logic: start, select option, skip, feedback.
  */
 import { generateRound } from './pattern.js';
 import { getComboMultiplier } from './combo.js';
-import {
-  getExploitMarkedCount,
-  getExploitReduceCount,
-} from './upgrades.js';
+import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
 import { checkDayEnd, checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
+import { startFinale, selectFinaleOption } from './finale.js';
 
 /** Inizia un hack su un target. */
 export function startHack(state, targetIndex) {
@@ -17,6 +15,13 @@ export function startHack(state, targetIndex) {
   if (state.showSkillTree) return;
   const target = state.targets[targetIndex];
   if (!target) return;
+
+  // Finale target — logica separata
+  if (target.isFinale) {
+    startFinale(state, targetIndex);
+    return;
+  }
+
   if (target.status !== 'available' && target.status !== 'skipped') return;
   const actionCost = (target.variant && target.variant.actionCost) || 1;
   if (state.actionsLeft < actionCost) return;
@@ -39,56 +44,17 @@ export function startHack(state, targetIndex) {
   };
 }
 
-/**
- * Calcola quali opzioni sbagliate evidenziare (Exploit v1).
- * @returns {Set<number>}
- */
-function computeMarkedWrong(state, round) {
-  const count = getExploitMarkedCount(state.upgrades);
-  const marked = new Set();
-  if (count <= 0) return marked;
-
-  const wrongIndices = [];
-  for (let i = 0; i < round.options.length; i++) {
-    if (i !== round.correctIndex) wrongIndices.push(i);
-  }
-  for (let i = wrongIndices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [wrongIndices[i], wrongIndices[j]] = [wrongIndices[j], wrongIndices[i]];
-  }
-  for (let i = 0; i < Math.min(count, wrongIndices.length); i++) {
-    marked.add(wrongIndices[i]);
-  }
-  return marked;
-}
-
-/**
- * Calcola quali opzioni nascondere (Exploit v2).
- * @returns {Set<number>}
- */
-function computeHiddenOptions(state, round, alreadyMarked) {
-  const count = getExploitReduceCount(state.upgrades);
-  const hidden = new Set();
-  if (count <= 0) return hidden;
-
-  const candidates = [];
-  for (let i = 0; i < round.options.length; i++) {
-    if (i !== round.correctIndex && !alreadyMarked.has(i)) candidates.push(i);
-  }
-  for (let i = candidates.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-  }
-  for (let i = 0; i < Math.min(count, candidates.length); i++) {
-    hidden.add(candidates[i]);
-  }
-  return hidden;
-}
-
 /** Seleziona un'opzione pattern. */
 export function selectOption(state, index) {
   const h = state.hack;
   if (!h || h.feedback || h.phase !== 'choose') return;
+
+  // Finale — logica separata
+  if (h.isFinale) {
+    selectFinaleOption(state, index);
+    return;
+  }
+
   if (h.hiddenOptions && h.hiddenOptions.has(index)) return;
 
   const correct = index === h.round.correctIndex;
@@ -106,6 +72,7 @@ export function skipHack(state) {
   state.actionsLeft -= skipCost;
   state.combo = 0;
   h.target.status = 'skipped';
+  if (state.stats) state.stats.skipped += 1;
   addFlyingText(state, 'SKIP', 'grayLight');
   state.hack = null;
   checkDayEnd(state);
@@ -141,6 +108,7 @@ export function finishFeedback(state) {
       addFlyingText(state, `x${mult} COMBO`, 'yellow', 40);
     }
     h.target.status = 'hacked';
+    if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
     state.hack = null;
     checkDayEnd(state);
   } else {
@@ -151,6 +119,7 @@ export function finishFeedback(state) {
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
     addFlyingText(state, 'FAILED +1 DET', 'magenta');
     h.target.status = 'failed';
+    if (state.stats) state.stats.failed += 1;
     state.hack = null;
 
     if (checkGameOver(state)) return;

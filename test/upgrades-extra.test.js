@@ -56,15 +56,10 @@ describe('getUnlockedCategories', () => {
     assert.deepEqual(cats, ['cpu', 'ram']);
   });
 
-  it('giorno 3 → aggiunge scripts, scanner', () => {
+  it('giorno 3 → aggiunge scripts, scanner, vpn', () => {
     const cats = getUnlockedCategories(3);
     assert.ok(cats.includes('scripts'));
     assert.ok(cats.includes('scanner'));
-    assert.ok(!cats.includes('vpn'));
-  });
-
-  it('giorno 5 → aggiunge vpn', () => {
-    const cats = getUnlockedCategories(5);
     assert.ok(cats.includes('vpn'));
     assert.ok(!cats.includes('proxy'));
   });

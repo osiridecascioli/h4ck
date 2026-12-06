@@ -47,6 +47,16 @@ export const TIER3_VARIANTS = [
   },
 ];
 
+/** Variante speciale: target finale. */
+export const FINALE_VARIANT = {
+  id: 'finale', label: 'FINALE', namePrefix: 'MEGACORP_MAINFRAME',
+  tier: 'finale', actionCost: 'all', // costa tutte le azioni del giorno
+  totalRounds: 4,
+};
+
+/** Giorno minimo per il target finale. */
+export const FINALE_DAY = 12;
+
 /** Reward ranges per tier. */
 const TIER_REWARDS = {
   1: { min: 200, max: 500 },
@@ -151,5 +161,18 @@ export function generateTargets(day, poolSize) {
     });
   }
 
-  return targets.sort(() => Math.random() - 0.5);
+  const shuffled = targets.sort(() => Math.random() - 0.5);
+
+  // Target finale dal giorno 12+ — in cima, non conta come slot
+  if (d >= FINALE_DAY) {
+    shuffled.unshift({
+      name: 'MEGACORP_MAINFRAME',
+      reward: 50000,
+      variant: FINALE_VARIANT,
+      status: 'available',
+      isFinale: true,
+    });
+  }
+
+  return shuffled;
 }

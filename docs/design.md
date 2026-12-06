@@ -181,7 +181,7 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 | Giorno | Categorie disponibili |
 |--------|----------------------|
-| 1 | CPU, RAM |
+| 2 | CPU, RAM |
 | 3 | + Scripts, Scanner, VPN |
 | 5 | + Proxy, Exploit Kit, Overclock |
 

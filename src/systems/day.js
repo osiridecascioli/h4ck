@@ -45,9 +45,11 @@ export function checkGameOver(state) {
 
 /** Avanza al giorno successivo. */
 export function nextDay(state) {
-  // Detection giornaliera
-  const delta = getDailyDetectionDelta(state.upgrades);
-  state.detection = Math.max(0, state.detection + delta);
+  // Detection giornaliera — grazia nei giorni 1-2
+  if (state.day >= 3) {
+    const delta = getDailyDetectionDelta(state.upgrades);
+    state.detection = Math.max(0, state.detection + delta);
+  }
 
   // Check game over da detection giornaliera
   if (checkGameOver(state)) return;

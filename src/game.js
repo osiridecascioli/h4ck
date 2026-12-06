@@ -51,6 +51,12 @@ export function createState() {
     // Input
     mouse: null,
 
+    // Stats per report card
+    stats: { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 },
+
+    // Finale completato
+    finaleComplete: false,
+
     // Hitbox (populate during render)
     targetBoxes: [],
     optionBoxes: [],

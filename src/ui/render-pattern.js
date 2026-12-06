@@ -52,15 +52,22 @@ function drawIdle(state, ctx, cx, H) {
 
 /** Header comune durante hack: target name + reward + separator. */
 function drawHackHeader(ctx, h, cx) {
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.grayLight;
   ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
   ctx.fillText(`HACKING: ${h.target.name}`, cx, 35);
 
-  ctx.fillStyle = COLORS.green;
-  ctx.font = FONT.size(13);
-  ctx.textAlign = 'left';
-  ctx.fillText(`$${h.target.reward}`, L.rightX + 15, 35);
+  if (h.isFinale) {
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = FONT.bold(12);
+    ctx.textAlign = 'left';
+    ctx.fillText(`ROUND ${h.finaleRound + 1}/${h.totalRounds}`, L.rightX + 15, 35);
+  } else {
+    ctx.fillStyle = COLORS.green;
+    ctx.font = FONT.size(13);
+    ctx.textAlign = 'left';
+    ctx.fillText(`$${h.target.reward}`, L.rightX + 15, 35);
+  }
 
   ctx.strokeStyle = COLORS.grayDark;
   ctx.beginPath();
@@ -78,9 +85,12 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.textAlign = 'center';
   ctx.fillText('[ MEMORIZE ]', cx, 85);
 
+  const symCount = round.key.length;
+  const fontSize = symCount >= 6 ? 26 : 34;
+  const spacing = symCount >= 6 ? ' ' : '  ';
   ctx.fillStyle = COLORS.white;
-  ctx.font = FONT.bold(34);
-  ctx.fillText(round.key.join('  '), cx, 140);
+  ctx.font = FONT.bold(fontSize);
+  ctx.fillText(round.key.join(spacing), cx, 140);
 
   // Timer bar
   const barW = 200;

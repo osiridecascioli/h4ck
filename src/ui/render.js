@@ -8,6 +8,7 @@ import { drawHud, drawRig } from './render-hud.js';
 import { drawTargets } from './render-targets.js';
 import { drawPattern } from './render-pattern.js';
 import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
+import { drawEnding } from './render-ending.js';
 
 const L = LAYOUT;
 
@@ -52,7 +53,8 @@ export function render(state, ctx) {
   drawEffects(state, ctx);
 
   // Overlays
-  if (state.showDayEnd) drawDayEndOverlay(state, ctx, W, H);
+  if (state.finaleComplete) { drawEnding(state, ctx, W, H); }
+  else if (state.showDayEnd) drawDayEndOverlay(state, ctx, W, H);
   if (state.showSkillTree) renderSkillTree(state, ctx);
   if (state.gameOver) drawGameOver(state, ctx, W, H);
 

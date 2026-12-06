@@ -129,8 +129,7 @@ export function getTargetPoolSize(owned) {
  */
 export function getUnlockedCategories(day) {
   const cats = ['cpu', 'ram'];
-  if (day >= 3) cats.push('scripts', 'scanner');
-  if (day >= 5) cats.push('vpn');
+  if (day >= 3) cats.push('scripts', 'scanner', 'vpn');
   if (day >= 7) cats.push('proxy', 'exploit', 'overclock');
   return cats;
 }
@@ -148,6 +147,7 @@ export function buyUpgrade(state, upgradeId) {
   if (state.money < def.cost) return false;
 
   state.money -= def.cost;
+  if (state.stats) state.stats.spent += def.cost;
   state.upgrades.add(def.id);
 
   // Applica effetti immediati — RAM incrementa azioni

@@ -43,21 +43,35 @@ describe('detection persistente', () => {
 
   it('detection NON si resetta a nextDay', () => {
     const s = createState();
+    s.day = 3; // grazia finita
     s.detection = 3;
     nextDay(s);
     // +1 giornaliero, quindi 3 + 1 = 4
     assert.equal(s.detection, 4);
   });
 
-  it('nextDay aggiunge +1 detection (base)', () => {
+  it('nextDay aggiunge +1 detection (base) da day 3+', () => {
     const s = createState();
+    s.day = 3;
     s.detection = 0;
     nextDay(s);
     assert.equal(s.detection, 1);
   });
 
+  it('nextDay NON aggiunge detection nei giorni 1-2 (grazia)', () => {
+    const s = createState();
+    s.day = 1;
+    s.detection = 0;
+    nextDay(s);
+    assert.equal(s.detection, 0);
+    // Ora siamo al day 2, nextDay di nuovo
+    nextDay(s);
+    assert.equal(s.detection, 0);
+  });
+
   it('game over quando detection raggiunge max', () => {
     const s = createState();
+    s.day = 5;
     s.detection = 4; // max base = 5, +1 giornaliero = 5 → game over
     nextDay(s);
     assert.equal(s.gameOver, true);
@@ -114,6 +128,7 @@ describe('getDailyDetectionDelta', () => {
 
   it('Proxy v2 con detection > 0 riduce', () => {
     const s = createState();
+    s.day = 5; // past grace period
     s.detection = 3;
     s.upgrades.add('proxy_v1');
     s.upgrades.add('proxy_v2');
@@ -123,6 +138,7 @@ describe('getDailyDetectionDelta', () => {
 
   it('detection non scende sotto 0', () => {
     const s = createState();
+    s.day = 5;
     s.detection = 0;
     s.upgrades.add('proxy_v1');
     s.upgrades.add('proxy_v2');
