@@ -60,7 +60,16 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
 
 /** Disegna tooltip sotto il nodo hoverato. */
 export function drawTooltip(ctx, u, box) {
-  const tipW = 220;
+  const pad = 10;
+  const desc = t(`upgrades.${u.id}.desc`);
+  const sub = u.name + (u.cost ? ` — $${u.cost}` : '');
+
+  // Misura larghezza testo per adattare il tooltip
+  ctx.font = FONT.size(10);
+  const descW = ctx.measureText(desc).width;
+  ctx.font = FONT.size(9);
+  const subW = ctx.measureText(sub).width;
+  const tipW = Math.max(descW, subW) + pad * 2;
   const tipH = 36;
   let tipX = box.x + box.w / 2 - tipW / 2;
   let tipY = box.y + box.h + 6;
@@ -81,9 +90,9 @@ export function drawTooltip(ctx, u, box) {
   ctx.fillStyle = COLORS.white;
   ctx.font = FONT.size(10);
   ctx.textAlign = 'left';
-  ctx.fillText(t(`upgrades.${u.id}.desc`), tipX + 8, tipY + 14);
+  ctx.fillText(desc, tipX + pad, tipY + 14);
 
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(9);
-  ctx.fillText(u.name + (u.cost ? ` — $${u.cost}` : ''), tipX + 8, tipY + 28);
+  ctx.fillText(sub, tipX + pad, tipY + 28);
 }
