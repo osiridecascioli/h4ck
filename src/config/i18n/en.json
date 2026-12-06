@@ -27,7 +27,7 @@
   "dayEnd": {
     "title": "— END OF DAY {day} —",
     "detection": "Detection: {det}/{max}",
-    "detWarn": "⚠ Detection {delta} tomorrow",
+    "detWarn": "tomorrow: {delta} Detection",
     "rigTab": "RIG [TAB]",
     "nextDay": "[ DAY {day} ]",
     "pressEnter": "press ENTER",

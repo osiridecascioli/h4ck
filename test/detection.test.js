@@ -192,9 +192,9 @@ describe('skipMemorize', () => {
 });
 
 describe('toggleRig', () => {
-  it('apre e chiude (day >= 2)', () => {
+  it('apre e chiude (day >= 3)', () => {
     const s = createState();
-    s.day = 2; // CPU sbloccato
+    s.day = 3; // RIG disponibile dal giorno 3
     assert.equal(s.showRig, false);
     toggleRig(s);
     assert.equal(s.showRig, true);
@@ -202,9 +202,16 @@ describe('toggleRig', () => {
     assert.equal(s.showRig, false);
   });
 
-  it('non apre al giorno 1 (nessuna categoria)', () => {
+  it('non apre al giorno 1', () => {
     const s = createState();
     s.day = 1;
+    toggleRig(s);
+    assert.equal(s.showRig, false);
+  });
+
+  it('non apre al giorno 2 (solo dal 3+)', () => {
+    const s = createState();
+    s.day = 2;
     toggleRig(s);
     assert.equal(s.showRig, false);
   });

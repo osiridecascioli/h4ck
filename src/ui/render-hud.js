@@ -49,7 +49,7 @@ export function drawHud(state, ctx) {
   }
 
   // Detection bar — nascosta finché non è rilevante
-  const showDetection = state.detection > 0 || state.day >= 3;
+  const showDetection = state.detection > 0 || state.day >= 4;
   if (showDetection) {
     const detMax = getDetectionMax(state.upgrades);
     const detPct = state.detection / detMax;
@@ -90,8 +90,9 @@ export function drawHud(state, ctx) {
 
 /** Disegna lo stato rig in basso nel pannello sinistro. */
 export function drawRig(state, ctx, x0, w) {
-  // Nascondi se nessuna categoria sbloccata
+  // RIG tab nella IDLE solo dal giorno 3+ (prima volta nel DAY-END del giorno 2)
   state.buttons.rigTab = null;
+  if (state.day < 3) return;
   if (getUnlockedCategories(state.day, state.demoMode).length === 0) return;
 
   const y = 460;

@@ -108,7 +108,8 @@ export function toggleRig(state) {
   if (state.hack) return;
   if (state.showDayEnd) return;
   if (state.gameOver) return;
-  // Niente RIG se nessuna categoria sbloccata
+  // RIG nella IDLE solo dal giorno 3+ (TAB bloccato prima)
+  if (!state.showRig && state.day < 3) return;
   if (!state.showRig && getUnlockedCategories(state.day, state.demoMode).length === 0) return;
   state.showRig = !state.showRig;
 }

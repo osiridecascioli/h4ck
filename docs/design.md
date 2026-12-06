@@ -276,7 +276,7 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 | **MEMORIZE** | Pattern visibile, timer che scorre | `hack.phase === 'memorize'` |
 | **CHOOSE** | Opzioni visibili, pattern nascosto | `hack.phase === 'choose'` |
 | **FEEDBACK** | Flash breach/wrong/skip | Effetto temporaneo post-choose |
-| **RIG** | Overlay griglia upgrade | `showSkillTree === true` |
+| **RIG** | Overlay griglia upgrade | `showRig === true` |
 | **DAY-END** | Riepilogo giorno, detection | `showDayEnd === true` |
 | **GAME-OVER** | Detection al massimo, fine partita | `gameOver === true` |
 | **REPORT** | Stats finali, bottone copia report | `finaleComplete === true` |

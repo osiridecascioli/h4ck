@@ -27,7 +27,7 @@
   "dayEnd": {
     "title": "— FINE GIORNO {day} —",
     "detection": "Detection: {det}/{max}",
-    "detWarn": "⚠ Detection {delta} domani",
+    "detWarn": "domani: {delta} Detection",
     "rigTab": "RIG [TAB]",
     "nextDay": "[ GIORNO {day} ]",
     "pressEnter": "premi INVIO",
