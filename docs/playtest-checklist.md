@@ -1,0 +1,104 @@
+# HACK_RIG — Playtest Checklist
+
+> Da seguire prima di far provare il gioco agli amici. Verifica che tutto funzioni end-to-end.
+
+---
+
+## 1. Tutorial (giorni 1-2)
+
+- [ ] Giorno 1: 1 sola azione, 2 target nel pool
+- [ ] Giorno 1: pattern con 3 simboli pieni, 2 opzioni
+- [ ] Giorno 2: 2 azioni, 3 target nel pool
+- [ ] Giorno 2: 3 opzioni
+- [ ] Detection NON sale nei giorni 1-2 (periodo di grazia)
+- [ ] Hack sbagliato nei giorni 1-2: detection +1 comunque
+- [ ] Fine giorno 1: combo si resetta
+- [ ] Fine giorno 2: categoria CPU sbloccata nello skill tree
+
+## 2. Onboarding (giorno 3)
+
+- [ ] 3 azioni, 4 target, pattern completo (4 simboli, 3 opzioni)
+- [ ] Categoria RAM sbloccata
+- [ ] Detection +1 (primo giorno dispari ≥3)
+- [ ] Primo upgrade comprabile con i soldi accumulati
+
+## 3. Crescita (giorni 4-7)
+
+- [ ] Nuova categoria ogni giorno (Scripts→Scanner→VPN→Exploit)
+- [ ] Tier 2 appare dal giorno 5 (2 azioni, reward $2000-4000)
+- [ ] Combo funziona: hack consecutivi nello stesso giorno scalano x1→x1.5→x2→x2.5→x3
+- [ ] Skip: consuma azione, $0, combo reset, detection invariata
+- [ ] Hack sbagliato: consuma azione, $0, combo reset, detection +1
+- [ ] Detection sale nei giorni dispari (3, 5, 7)
+- [ ] Upgrade CPU: tempo memorizzazione aumenta visibilmente
+- [ ] Upgrade RAM: azioni per giorno aumentano
+- [ ] Scanner: target nel pool aumentano
+
+## 4. Potenza (giorni 8-11)
+
+- [ ] Tier 3 appare dal giorno 8 (3 azioni, reward $7000-12000)
+- [ ] Categoria Overclock sbloccata (giorno 8), Proxy (giorno 9)
+- [ ] Scripts: target auto-hackati appaiono verdi con icona nel pool
+- [ ] Scripts: reward auto-hack corretto (50% con v1, 100% con v2)
+- [ ] Overclock v1: combo multiplier +0.5 per livello
+- [ ] Proxy v1: detection NON sale nei giorni dispari
+- [ ] VPN: detection max aumenta (verificare HUD)
+- [ ] Non riesci a comprare tutto — il budget forza scelte
+
+## 5. Finale (giorni 12+)
+
+- [ ] MEGACORP_MAINFRAME appare in cima alla lista dal giorno 12
+- [ ] Bordo oro/giallo, tag "FINALE" visibile
+- [ ] Costa TUTTE le azioni del giorno
+- [ ] Multi-round: 3-5 pattern di fila, difficoltà crescente
+- [ ] Errore durante finale: detection +1 ma si continua
+- [ ] Detection al max durante finale: fallito, torni alla lista
+- [ ] Puoi ritentare il giorno dopo
+- [ ] Completare il finale: mostra report card
+
+## 6. Report Card
+
+- [ ] Mostra: giorni, soldi guadagnati, soldi spesi, hack riusciti/falliti/skippati, detection finale
+- [ ] Estetica: sfondo scuro, testo verde, stile terminale
+
+## 7. Game Over
+
+- [ ] Detection raggiunge il max → game over
+- [ ] Messaggio chiaro ("Detection al massimo")
+- [ ] Possibile ricominciare
+
+## 8. UI generale
+
+- [ ] HUD sempre visibile: soldi, detection (corrente/max), giorno, azioni
+- [ ] Detection leggibile e grande
+- [ ] Skill tree: Tab apre/chiude
+- [ ] Skill tree: nodi mostrano nome, effetto, costo, stato (comprabile/troppo caro/comprato)
+- [ ] Tasti numerici funzionano (1-4 per target, 1-9 per upgrade)
+- [ ] Spazio per skip timer memorizzazione
+- [ ] E per fine giorno
+- [ ] Nessun testo troncato o fuori schermo
+
+## 9. Demo Mode
+
+- [ ] Attivabile dall'admin panel
+- [ ] Reward x3
+- [ ] Tier sbloccati prima (tier 2 giorno 2, tier 3 giorno 4)
+- [ ] Finale dal giorno 5
+- [ ] Tutte le categorie sbloccate dal giorno 2
+- [ ] Partita completabile in ~5 minuti
+
+## 10. Bilanciamento (sensazioni)
+
+- [ ] Compro qualcosa ogni 1-2 giorni? Mai "devo grindare 5 giorni"
+- [ ] Detection crea tensione ma non frustrazione?
+- [ ] Skip è una scelta tattica, non la cosa da fare sempre?
+- [ ] Il finale è difficile ma fattibile con una build ragionevole?
+- [ ] La partita dura 10-20 minuti?
+- [ ] C'è un momento "wow, ora sono potente" (giorni 8-10)?
+
+---
+
+## Note dal playtest
+
+_Spazio libero per appunti durante il test._
+
