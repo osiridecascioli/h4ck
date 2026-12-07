@@ -107,6 +107,8 @@ Con tier 1 avg $350 e combo, un giorno ideale (3 hack perfetti) = ~$2,250. Un gi
 
 I costi nel design doc sono indicativi. Il bilanciamento reale verrà fatto con playtest e con il simulatore (tools/simulate.py).
 
+**Regola del simulatore**: i parametri del simulatore (error rate, buy order, strategia) devono riflettere i dati reali dei rapportini di fine partita. Se il simulatore usa valori inventati, fa i conti suoi e le conclusioni sono sbagliate. Dopo ogni playtest: confrontare le build reali (dal report) con quelle simulate, e calibrare error rate e strategie di conseguenza. Il simulatore è utile solo se simula i giocatori veri, non giocatori immaginari.
+
 ---
 
 ## Simulazione post-playtest (2026-12-07): prezzi troppo bassi
