@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HACK_RIG — Pattern Breach</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="src/v2/ui/v2.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -34,6 +35,110 @@
 <body>
   <div id="loader">LOADING<span class="blink">_</span></div>
   <canvas id="game"></canvas>
+
+  <!-- V2 DOM root (hidden unless ?v=2) -->
+  <div id="v2-root" style="display:none">
+    <!-- Splash overlay -->
+    <div id="splash-overlay">
+      <div class="scanlines"></div>
+      <div id="splash-lines"></div>
+      <div id="splash-bar"></div>
+      <div id="splash-prompt">[ ENTER ]</div>
+    </div>
+
+    <!-- Laptop frame -->
+    <div id="laptop-frame">
+      <div id="desktop">
+        <!-- Timer bar -->
+        <div id="timer-bar"><div id="timer-fill"></div></div>
+        <div id="timer-text">10s</div>
+
+        <!-- Desktop icons -->
+        <div class="desktop-icon" style="top:30px">📁</div>
+        <div class="desktop-icon" style="top:80px">📄</div>
+        <div class="desktop-icon" style="top:130px">🔒</div>
+        <div class="desktop-icon" style="top:180px">📡</div>
+
+        <!-- Terminal windows (back to front z-order) -->
+        <div class="terminal-window" id="exploit-runner">
+          <div class="title-bar">
+            <span class="title-text">exploit_runner</span>
+            <span class="dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="win-body" id="exploit-log"></div>
+        </div>
+
+        <div class="terminal-window" id="activity-log">
+          <div class="title-bar">
+            <span class="title-text">activity_log</span>
+            <span class="dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="win-body" id="earnings-log"></div>
+        </div>
+
+        <div class="terminal-window" id="wallet-window">
+          <div class="title-bar">
+            <span class="title-text">wallet</span>
+            <span class="dots"><span></span><span></span><span></span></span>
+          </div>
+          <div id="wallet-amount">$0</div>
+        </div>
+
+        <div class="terminal-window" id="hack-session">
+          <div class="title-bar">
+            <span class="title-text" id="hack-title">hack_session</span>
+            <span class="dots"><span></span><span></span><span></span></span>
+          </div>
+          <div class="win-body">
+            <div id="hack-op"></div>
+            <div id="symbol-display">
+              <div id="flash-reward"></div>
+              <div id="current-symbol"></div>
+            </div>
+            <div id="symbol-buttons">
+              <button class="sym-btn" data-idx="0"><span class="sym">#</span><span class="key-label">←</span></button>
+              <button class="sym-btn" data-idx="1"><span class="sym">@</span><span class="key-label">↓</span></button>
+              <button class="sym-btn" data-idx="2"><span class="sym">$</span><span class="key-label">↑</span></button>
+              <button class="sym-btn" data-idx="3"><span class="sym">%</span><span class="key-label">→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar widget -->
+        <div id="cal-widget">
+          <div class="cal-bar">📅 cal</div>
+          <div class="cal-day" id="cal-day">DAY 1</div>
+        </div>
+
+        <!-- Pause overlay -->
+        <div id="pause-overlay">⏸ PAUSED</div>
+      </div>
+    </div>
+
+    <!-- Keyboard base (decorative) -->
+    <div id="keyboard-base"></div>
+
+    <!-- Ticker -->
+    <div id="ticker"><div id="ticker-content"></div></div>
+
+    <!-- Day-end overlay -->
+    <div id="day-end-overlay">
+      <div class="de-title" id="de-title">DAY 1</div>
+      <div class="de-divider"></div>
+      <div class="de-earnings" id="de-earnings">+$0</div>
+      <div class="de-hacks" id="de-hacks">0 hacks completed</div>
+      <div class="de-total" id="de-total">TOTAL  $0</div>
+      <div class="de-prompt">[ ENTER ]</div>
+    </div>
+
+    <!-- Admin bar -->
+    <div id="admin-bar">
+      <span class="admin-label">ADMIN</span>
+      <button class="admin-btn" id="admin-pause">PAUSE</button>
+      <button class="admin-btn" id="admin-hint">HINT</button>
+    </div>
+  </div>
+
   <script type="module">
     const v = new URLSearchParams(location.search).get('v');
     const src = v === '2' ? './src/main-v2.js' : './src/main.js';

@@ -1,18 +1,15 @@
 /**
  * V2 game loop logic: update + render dispatcher by phase.
+ * DOM-based rendering — no canvas for UI elements.
  */
-import { updateSplash, drawSplash } from '../ui/render-splash.js';
-import { updateTicker, drawTicker } from '../ui/render-ticker.js';
 import { updateDay } from './day.js';
 import { flushLogLine } from './rhythm.js';
+import { updateSplashDom, renderSplashDom } from './ui/dom-splash.js';
+import { updateTickerDom } from './ui/dom-ticker.js';
+import { renderGameplay } from './ui/dom-render.js';
+import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
 
 const LOG_INTERVAL = 250; // ms between log lines
-import { drawLaptop, drawDesktopIcons } from './ui/laptop.js';
-import { drawHud } from './ui/hud.js';
-import { drawHackScreen } from './ui/hack-screen.js';
-import { drawDayEnd } from './ui/day-end.js';
-import { renderAdminV2 } from './ui/admin.js';
-import { COLORS, CANVAS } from '../utils/constants.js';
 
 /**
  * Update v2 game state.
@@ -21,10 +18,10 @@ import { COLORS, CANVAS } from '../utils/constants.js';
  */
 export function updateV2(state, dt) {
   // Ticker always updates
-  updateTicker(state.ticker, dt);
+  updateTickerDom(state.ticker, dt);
 
   if (state.phase === 'splash') {
-    updateSplash(state.splash, dt);
+    updateSplashDom(state.splash, dt);
     return;
   }
 
@@ -52,36 +49,20 @@ export function updateV2(state, dt) {
 }
 
 /**
- * Render v2 game.
+ * Render v2 game to DOM.
  * @param {object} state
- * @param {CanvasRenderingContext2D} ctx
  */
-export function renderV2(state, ctx) {
-  // Clear
-  ctx.fillStyle = COLORS.bg;
-  ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
-
+export function renderV2(state) {
   if (state.phase === 'splash') {
-    drawSplash(state.splash, ctx);
+    renderSplashDom(state.splash);
     return;
   }
 
-  // Laptop frame + desktop icons (drawn before windows so they peek behind)
-  drawLaptop(ctx);
-  drawDesktopIcons(ctx);
-
   if (state.phase === 'gameplay') {
-    drawHackScreen(state, ctx);
-    drawHud(state, ctx); // HUD on top of everything
+    renderGameplay(state);
+    renderExploitLog(state);
+    renderEarningsLog(state);
   }
 
-  if (state.phase === 'dayEnd') {
-    drawDayEnd(state, ctx);
-  }
-
-  // Ticker always on top
-  drawTicker(state, ctx);
-
-  // Admin overlay (topmost)
-  renderAdminV2(state, ctx);
+  // dayEnd rendering is handled by showDayEnd/hideDayEnd in input.js
 }

@@ -1,56 +1,48 @@
 /**
- * Entry point for v2 (incremental rhythm-hack).
+ * Entry point for v2 (incremental rhythm-hack, DOM-based UI).
  * Loaded when ?v=2 is in the URL.
- * Reuses: canvas setup, splash, ticker, audio from v1.
  */
-import { CANVAS } from './utils/constants.js';
 import { createStateV2 } from './v2/state.js';
 import { updateV2, renderV2 } from './v2/game.js';
-import { handleKeydownV2, handleClickV2 } from './v2/input.js';
+import { initInputV2 } from './v2/input.js';
+import { initDomRefs } from './v2/ui/dom-render.js';
+import { initSplashDom } from './v2/ui/dom-splash.js';
+import { initTickerDom } from './v2/ui/dom-ticker.js';
+import { initAdminDom } from './v2/ui/dom-admin.js';
 
+// Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-canvas.width = CANVAS.width;
-canvas.height = CANVAS.height;
-
-// Hide loader
+if (canvas) canvas.style.display = 'none';
 const loader = document.getElementById('loader');
 if (loader) loader.style.display = 'none';
+const root = document.getElementById('v2-root');
+root.style.display = 'block';
 
-/** Scale canvas CSS to fill window at 16:9. */
-function resizeCanvas() {
+// Responsive scaling — scale #v2-root to fit window (like canvas did)
+function resizeRoot() {
+  const baseW = 1280;
+  const baseH = 720;
   const scale = Math.min(
-    window.innerWidth / CANVAS.width,
-    window.innerHeight / CANVAS.height,
+    window.innerWidth / baseW,
+    window.innerHeight / baseH,
   );
-  canvas.style.width = `${Math.floor(CANVAS.width * scale)}px`;
-  canvas.style.height = `${Math.floor(CANVAS.height * scale)}px`;
+  root.style.transform = `scale(${scale})`;
+  root.style.transformOrigin = 'top left';
+  // Center horizontally
+  const scaledW = baseW * scale;
+  const offsetX = Math.max(0, (window.innerWidth - scaledW) / 2);
+  root.style.marginLeft = `${offsetX}px`;
 }
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+resizeRoot();
+window.addEventListener('resize', resizeRoot);
 
+// Create state and init DOM
 const state = createStateV2();
-
-/** Convert DOM mouse coords to canvas coords. */
-function getCanvasCoords(e) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: (e.clientX - rect.left) * (CANVAS.width / rect.width),
-    y: (e.clientY - rect.top) * (CANVAS.height / rect.height),
-  };
-}
-
-// --- Events ---
-canvas.addEventListener('click', (e) => {
-  const { x, y } = getCanvasCoords(e);
-  handleClickV2(state, x, y);
-});
-
-window.addEventListener('keydown', (e) => handleKeydownV2(state, e));
-
-canvas.addEventListener('mousemove', (e) => {
-  state.mouse = getCanvasCoords(e);
-});
+initDomRefs();
+initSplashDom();
+initTickerDom();
+initAdminDom(state);
+initInputV2(state);
 
 // --- Game Loop (resilient) ---
 let lastTime = performance.now();
@@ -60,7 +52,7 @@ function gameLoop(ts) {
   lastTime = ts;
   try {
     updateV2(state, dt);
-    renderV2(state, ctx);
+    renderV2(state);
   } catch (err) {
     console.error('Frame error:', err);
   }

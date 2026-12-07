@@ -1,0 +1,96 @@
+/**
+ * DOM log renderers: exploit_runner + activity_log trickle feed.
+ * Separated from dom-render.js to keep files under 150 lines.
+ */
+
+import { getDomRefs } from './dom-render.js';
+
+/** Track rendered line counts to avoid full re-renders. */
+let prevExploitCount = -1;
+let prevEarningsCount = -1;
+
+const MAX_VISIBLE_EXPLOIT = 28;
+const MAX_VISIBLE_EARNINGS = 28;
+
+/**
+ * Sync the exploit_runner log to DOM.
+ * Only appends new lines / trims old ones.
+ * @param {object} state
+ */
+export function renderExploitLog(state) {
+  const el = getDomRefs();
+  if (!el) return;
+  const container = el.exploitLog;
+  const lines = state.exploitLog;
+
+  if (lines.length === prevExploitCount) return;
+
+  // If we're way behind, rebuild entirely
+  if (Math.abs(lines.length - prevExploitCount) > 5 || prevExploitCount < 0) {
+    rebuildLog(container, lines, MAX_VISIBLE_EXPLOIT);
+  } else {
+    // Append new lines
+    const newCount = lines.length - prevExploitCount;
+    for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
+      appendLogLine(container, lines[i].text);
+    }
+    // Trim old lines
+    while (container.children.length > MAX_VISIBLE_EXPLOIT) {
+      container.removeChild(container.firstChild);
+    }
+  }
+
+  prevExploitCount = lines.length;
+  container.scrollTop = container.scrollHeight;
+}
+
+/**
+ * Sync the activity_log (earnings) to DOM.
+ * @param {object} state
+ */
+export function renderEarningsLog(state) {
+  const el = getDomRefs();
+  if (!el) return;
+  const container = el.earningsLog;
+  const lines = state.earningsLog;
+
+  if (lines.length === prevEarningsCount) return;
+
+  if (Math.abs(lines.length - prevEarningsCount) > 5 || prevEarningsCount < 0) {
+    rebuildLog(container, lines, MAX_VISIBLE_EARNINGS);
+  } else {
+    const newCount = lines.length - prevEarningsCount;
+    for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
+      appendLogLine(container, lines[i].text);
+    }
+    while (container.children.length > MAX_VISIBLE_EARNINGS) {
+      container.removeChild(container.firstChild);
+    }
+  }
+
+  prevEarningsCount = lines.length;
+  container.scrollTop = container.scrollHeight;
+}
+
+/** Reset tracked counts (call on day start). */
+export function resetLogCounts() {
+  prevExploitCount = -1;
+  prevEarningsCount = -1;
+}
+
+/** Rebuild a log container from scratch. */
+function rebuildLog(container, lines, max) {
+  container.innerHTML = '';
+  const visible = lines.slice(-max);
+  for (const entry of visible) {
+    appendLogLine(container, entry.text);
+  }
+}
+
+/** Append a single log line div. */
+function appendLogLine(container, text) {
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  div.textContent = text;
+  container.appendChild(div);
+}

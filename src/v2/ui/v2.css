@@ -1,0 +1,431 @@
+/* V2 DOM UI — terminal windows on a laptop frame */
+
+#v2-root {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  background: #0a0a0a;
+  font-family: "Courier New", Courier, monospace;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* === Laptop frame === */
+#laptop-frame {
+  position: absolute;
+  top: 38px; left: 188px;
+  width: 904px; height: 524px;
+  background: #1a1a1a;
+  border-radius: 14px;
+  border: 2px solid #333;
+  padding: 12px;
+}
+
+#desktop {
+  position: relative;
+  width: 100%; height: 100%;
+  background: #050510;
+  overflow: hidden;
+}
+
+/* Keyboard base (decorative) */
+#keyboard-base {
+  position: absolute;
+  top: 562px; left: 158px;
+  width: 964px; height: 80px;
+  background: #141414;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+}
+
+/* === Desktop icons === */
+.desktop-icon {
+  position: absolute;
+  left: 28px;
+  font-size: 18px;
+  color: #333;
+  text-align: center;
+  width: 32px;
+  pointer-events: none;
+}
+
+/* === Timer bar === */
+#timer-bar {
+  position: absolute;
+  top: 8px; left: 8px;
+  right: 8px; height: 5px;
+  background: rgba(255,255,255,0.06);
+  z-index: 10;
+}
+#timer-fill {
+  height: 100%;
+  width: 100%;
+  background: #00ff41;
+  transition: background-color 0.3s;
+}
+#timer-text {
+  position: absolute;
+  top: 13px; left: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #00ff41;
+  z-index: 10;
+}
+
+/* === Calendar widget === */
+#cal-widget {
+  position: absolute;
+  top: 22px; right: 12px;
+  width: 90px; height: 44px;
+  background: rgba(8,12,8,0.9);
+  border: 1px solid #2a4a2a;
+  z-index: 10;
+}
+#cal-widget .cal-bar {
+  background: #1a2a1a;
+  height: 14px;
+  font-size: 9px;
+  color: #00cc33;
+  padding: 2px 4px;
+  line-height: 10px;
+}
+#cal-widget .cal-day {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: #e0e0e0;
+  padding-top: 4px;
+}
+
+/* === Terminal windows (shared) === */
+.terminal-window {
+  position: absolute;
+  background: rgba(2,8,4,0.92);
+  border: 1px solid #1a3a1a;
+  overflow: hidden;
+}
+.terminal-window .title-bar {
+  height: 22px;
+  background: #0a1a0a;
+  border-bottom: 1px solid #1a3a1a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+.terminal-window .title-bar .title-text {
+  font-size: 10px;
+  color: #00cc33;
+}
+.terminal-window .title-bar .dots {
+  display: flex;
+  gap: 6px;
+}
+.terminal-window .title-bar .dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #555;
+  display: inline-block;
+}
+.terminal-window .win-body {
+  padding: 6px;
+  overflow: hidden;
+}
+
+/* exploit_runner — back left */
+#exploit-runner {
+  left: 28px; top: 28px;
+  width: 360px; height: 440px;
+  border-color: #1a3020;
+  z-index: 1;
+}
+#exploit-runner .log-line {
+  font-size: 9px;
+  color: rgba(0,190,55,0.55);
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* activity_log — back right */
+#activity-log {
+  left: 570px; top: 22px;
+  width: 300px; height: 450px;
+  border-color: #1a3020;
+  z-index: 2;
+}
+#activity-log .log-line {
+  font-size: 10px;
+  color: #00ff41;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* wallet — bottom right, small */
+#wallet-window {
+  left: 710px; top: 434px;
+  width: 150px; height: 56px;
+  z-index: 3;
+}
+#wallet-amount {
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: #00ff41;
+  padding-top: 4px;
+}
+
+/* hack_session — center, largest, front */
+#hack-session {
+  left: 110px; top: 35px;
+  width: 640px; height: 420px;
+  border-color: #00cc33;
+  z-index: 4;
+}
+
+/* === Hack session internals === */
+#hack-op {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  padding: 6px 0 0;
+  height: 24px;
+}
+
+#symbol-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 220px;
+}
+#current-symbol {
+  font-size: 72px;
+  font-weight: bold;
+  color: #e0e0e0;
+  transition: color 0.1s, text-shadow 0.1s;
+}
+#current-symbol.flash {
+  color: #00ff41;
+  text-shadow: 0 0 30px #00ff41;
+}
+#flash-reward {
+  font-size: 22px;
+  font-weight: bold;
+  color: #00ff41;
+  height: 28px;
+  visibility: hidden;
+}
+#flash-reward.visible {
+  visibility: visible;
+}
+
+/* Symbol buttons */
+#symbol-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px 0;
+  position: absolute;
+  bottom: 20px;
+  left: 0; right: 0;
+}
+.sym-btn {
+  width: 100px; height: 70px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid #333;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.sym-btn:hover {
+  background: rgba(0,255,65,0.08);
+  border-color: #00cc33;
+}
+.sym-btn:active {
+  background: rgba(0,255,65,0.15);
+}
+.sym-btn .sym {
+  font-size: 26px;
+  font-weight: bold;
+  color: #aaa;
+}
+.sym-btn .key-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #e0e0e0;
+}
+.sym-btn.hint {
+  background: rgba(0,255,65,0.12);
+  border-color: #00ff41;
+}
+.sym-btn.hint .sym { color: #00ff41; }
+
+/* === Ticker === */
+#ticker {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 32px;
+  background: rgba(0,0,0,0.75);
+  border-top: 1px solid #333;
+  overflow: hidden;
+  z-index: 20;
+}
+#ticker-content {
+  position: absolute;
+  top: 0; left: 0;
+  white-space: nowrap;
+  line-height: 32px;
+  font-size: 12px;
+  color: #999;
+}
+#ticker-content .breaking {
+  color: #ffdd00;
+}
+
+/* === Day-end overlay === */
+#day-end-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+#day-end-overlay.visible { display: flex; }
+#day-end-overlay .de-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #e0e0e0;
+}
+#day-end-overlay .de-divider {
+  width: 240px;
+  border-top: 1px solid #333;
+  margin: 14px 0;
+}
+#day-end-overlay .de-earnings {
+  font-size: 44px;
+  font-weight: bold;
+  color: #00ff41;
+}
+#day-end-overlay .de-hacks {
+  font-size: 16px;
+  color: #e0e0e0;
+  margin-top: 12px;
+}
+#day-end-overlay .de-total {
+  font-size: 14px;
+  color: #00ff41;
+  margin-top: 12px;
+}
+#day-end-overlay .de-prompt {
+  font-size: 14px;
+  color: #e0e0e0;
+  margin-top: 40px;
+  animation: blink-prompt 1s step-end infinite;
+}
+@keyframes blink-prompt { 50% { opacity: 0; } }
+
+/* === Splash overlay === */
+#splash-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+#splash-overlay.hidden { display: none; }
+#splash-overlay .scanlines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    transparent, transparent 2px,
+    rgba(0,255,65,0.02) 2px, rgba(0,255,65,0.02) 3px
+  );
+  pointer-events: none;
+}
+#splash-lines {
+  font-size: 15px;
+  color: #e0e0e0;
+  text-align: left;
+  line-height: 30px;
+}
+#splash-lines .tag { font-weight: bold; color: #00ff41; }
+#splash-bar {
+  font-size: 14px;
+  color: #e0e0e0;
+  margin-top: 10px;
+}
+#splash-bar .pct-done { color: #00ff41; }
+#splash-prompt {
+  font-size: 14px;
+  color: #aaa;
+  margin-top: 30px;
+  animation: blink-prompt 1s step-end infinite;
+  visibility: hidden;
+}
+#splash-prompt.visible { visibility: visible; }
+
+/* === Pause overlay === */
+#pause-overlay {
+  position: absolute;
+  top: 8px; left: 0; right: 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffdd00;
+  z-index: 15;
+  display: none;
+  pointer-events: none;
+}
+#pause-overlay.visible { display: block; }
+
+/* === Admin bar === */
+#admin-bar {
+  position: absolute;
+  top: 0; right: 0;
+  width: 240px; height: 28px;
+  background: rgba(0,0,0,0.85);
+  border-bottom: 1px solid #ff6600;
+  display: none;
+  align-items: center;
+  padding: 0 8px;
+  gap: 6px;
+  z-index: 70;
+}
+#admin-bar.visible { display: flex; }
+#admin-bar .admin-label {
+  font-size: 10px;
+  color: #ff6600;
+  margin-right: 8px;
+}
+.admin-btn {
+  font-size: 10px;
+  color: #999;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  padding: 2px 8px;
+  cursor: pointer;
+  height: 20px;
+  line-height: 16px;
+}
+.admin-btn:hover {
+  color: #ff6600;
+  border-color: #ff6600;
+  background: rgba(255,102,0,0.2);
+}
+.admin-btn.active {
+  color: #00ff41;
+  border-color: #00ff41;
+  background: rgba(0,255,65,0.15);
+}

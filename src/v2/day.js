@@ -4,6 +4,7 @@
 import { DAY_DURATION_MS } from './state.js';
 import { spawnSymbol, seedLog } from './rhythm.js';
 import { playDayChange } from '../audio.js';
+import { showDayEnd } from './input.js';
 
 /**
  * Start a new day: reset timer, spawn first symbol.
@@ -46,6 +47,7 @@ function endDay(state) {
   state.currentSymbol = null;
   state.phase = 'dayEnd';
   playDayChange();
+  showDayEnd(state);
 }
 
 /** Advance to next day. */

@@ -1,8 +1,6 @@
 /**
  * V2 game state — incremental rhythm-hack version.
  */
-import { createTickerState } from '../ui/render-ticker.js';
-import { createSplashState } from '../ui/render-splash.js';
 
 /** Symbols used in rhythm-hack (terminal/hacker theme). */
 export const RHYTHM_SYMBOLS = ['#', '@', '$', '%'];
@@ -50,8 +48,8 @@ export const HACK_OPS = [
 export function createStateV2() {
   return {
     phase: 'splash',    // 'splash' | 'gameplay' | 'dayEnd'
-    splash: createSplashState(),
-    ticker: createTickerState(),
+    splash: { elapsed: 0, visibleLines: 0, progress: 0, showPrompt: false },
+    ticker: { queue: [], belt: [], offset: 0, lastIdx: -1 },
     mouse: null,
 
     // Economy
@@ -83,7 +81,7 @@ export function createStateV2() {
     paused: false,
     hintActive: false,
 
-    // Button hitboxes (set by render)
+    // Buttons no longer needed (DOM handles clicks directly)
     buttons: [],
   };
 }
