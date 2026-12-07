@@ -155,6 +155,9 @@ python3 -m http.server 8080
 
 # Lanciare i test unitari
 node --test 'test/*.test.js'
+
+# Deploy su itch.io (dopo commit e push git)
+bash tools/build-itch.sh --push
 ```
 
 ## Cosa NON fare
