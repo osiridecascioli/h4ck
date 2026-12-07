@@ -1,28 +1,33 @@
 /**
  * Terminal window drawing utility + background windows.
  * Three overlapping windows create the "hacker desktop" look.
+ *
+ * Layout: icons at left (x~240), HUD at top (~80px).
+ * Background windows stay center-right, below HUD zone.
  */
 import { COLORS, FONT } from '../../utils/constants.js';
-import { LAPTOP } from './laptop.js';
 
 const LINE_H = 15;
 const TITLE_H = 22;
 
-/** Window positions (back-to-front draw order). */
+/**
+ * Window positions (back-to-front draw order).
+ * exploit + log start at x>=310 (clear of icons) and y>=170 (clear of HUD).
+ * main window is taller and starts higher (HUD overlays on top).
+ */
 export const WINS = {
-  exploit: { x: 210, y: 65, w: 320, h: 260, title: 'exploit_runner' },
-  log:     { x: 230, y: 210, w: 400, h: 260, title: 'activity_log' },
-  main:    { x: 400, y: 90, w: 500, h: 400, title: 'hack_session — bash' },
+  exploit: { x: 310, y: 170, w: 300, h: 230, title: 'exploit_runner' },
+  log:     { x: 340, y: 270, w: 370, h: 220, title: 'activity_log' },
+  main:    { x: 420, y: 100, w: 500, h: 390, title: 'hack_session — bash' },
 };
 
 /**
  * Draw a terminal window frame.
  * @param {CanvasRenderingContext2D} ctx
  * @param {object} win - { x, y, w, h, title }
- * @param {string} [borderColor] - border color override
+ * @param {string} [borderColor]
  */
 export function drawTerminalFrame(ctx, win, borderColor = '#1a3a1a') {
-  // Window body
   ctx.fillStyle = 'rgba(2, 8, 4, 0.92)';
   ctx.fillRect(win.x, win.y, win.w, win.h);
   ctx.strokeStyle = borderColor;
@@ -41,18 +46,21 @@ export function drawTerminalFrame(ctx, win, borderColor = '#1a3a1a') {
   ctx.fillStyle = COLORS.greenDim;
   ctx.fillText(win.title, win.x + 8, win.y + 15);
 
-  // Window buttons (decorative)
+  // Window buttons (decorative circles)
   const btnY = win.y + 7;
   const btnX = win.x + win.w - 36;
-  ['#555', '#555', '#555'].forEach((c, i) => {
-    ctx.fillStyle = c;
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = '#555';
     ctx.beginPath();
     ctx.arc(btnX + i * 12, btnY, 3, 0, Math.PI * 2);
     ctx.fill();
-  });
+  }
 }
 
-/** Draw the exploit_runner background window. */
+/**
+ * Draw the exploit_runner background window.
+ * Text at uniform opacity — readable at a glance, not competing.
+ */
 export function drawExploitWindow(state, ctx) {
   const w = WINS.exploit;
   drawTerminalFrame(ctx, w, '#1a2a1a');
@@ -62,9 +70,9 @@ export function drawExploitWindow(state, ctx) {
   ctx.textAlign = 'left';
   const startY = w.y + TITLE_H + 12;
 
+  // Uniform opacity — no gradient, clearly visible as flavour text
+  ctx.fillStyle = 'rgba(0,180,60,0.55)';
   lines.forEach((entry, i) => {
-    const alpha = 0.15 + (i / lines.length) * 0.35;
-    ctx.fillStyle = `rgba(0,180,40,${alpha})`;
     ctx.fillText(entry.text, w.x + 8, startY + i * LINE_H);
   });
 }
@@ -79,12 +87,13 @@ export function drawLogWindow(state, ctx) {
   ctx.textAlign = 'left';
   const startY = w.y + TITLE_H + 14;
 
+  // Slight fade on older lines, newest fully visible
   lines.forEach((entry, i) => {
-    const alpha = 0.25 + (i / lines.length) * 0.55;
+    const alpha = 0.4 + (i / Math.max(lines.length - 1, 1)) * 0.5;
     ctx.fillStyle = `rgba(0,204,51,${alpha})`;
     ctx.fillText(entry.text, w.x + 8, startY + i * LINE_H);
   });
 }
 
-/** Content height of terminal title bar. */
+/** Title bar height constant. */
 export const TITLE_BAR_H = TITLE_H;

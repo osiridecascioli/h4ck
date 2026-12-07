@@ -4,7 +4,7 @@
 import { updateSplash, drawSplash } from '../ui/render-splash.js';
 import { updateTicker, drawTicker } from '../ui/render-ticker.js';
 import { updateDay } from './day.js';
-import { drawLaptop } from './ui/laptop.js';
+import { drawLaptop, drawDesktopIcons } from './ui/laptop.js';
 import { drawHud } from './ui/hud.js';
 import { drawHackScreen } from './ui/hack-screen.js';
 import { drawDayEnd } from './ui/day-end.js';
@@ -54,12 +54,13 @@ export function renderV2(state, ctx) {
     return;
   }
 
-  // Laptop frame (terminal windows drawn by hack screen)
+  // Laptop frame + desktop icons (drawn before windows so they peek behind)
   drawLaptop(ctx);
+  drawDesktopIcons(ctx);
 
   if (state.phase === 'gameplay') {
-    drawHud(state, ctx);
     drawHackScreen(state, ctx);
+    drawHud(state, ctx); // HUD on top of everything
   }
 
   if (state.phase === 'dayEnd') {
