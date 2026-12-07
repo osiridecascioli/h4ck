@@ -48,6 +48,7 @@
     "header": "— RIG UPGRADES —",
     "headerIdle": "— YOUR RIG —",
     "close": "[TAB] close    [←→↑↓] nav    [ENTER] buy",
+    "closeIdle": "[TAB] close    [←→↑↓] nav",
     "owned": "OWNED"
   },
   "ending": {

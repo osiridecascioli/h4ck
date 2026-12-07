@@ -48,6 +48,7 @@
     "header": "— RIG UPGRADES —",
     "headerIdle": "— IL TUO RIG —",
     "close": "[TAB] chiudi    [←→↑↓] nav    [INVIO] compra",
+    "closeIdle": "[TAB] chiudi    [←→↑↓] nav",
     "owned": "COMPRATO"
   },
   "ending": {
