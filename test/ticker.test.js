@@ -12,7 +12,7 @@ describe('ticker news pool', () => {
 
   it('dynamic templates coprono mail, web, dns per success', () => {
     assert.ok(DYNAMIC_TEMPLATES.mail.length >= 4);
-    assert.ok(DYNAMIC_TEMPLATES.web.length >= 4);
+    assert.ok(DYNAMIC_TEMPLATES.web.length >= 8, `web success ha solo ${DYNAMIC_TEMPLATES.web.length}`);
     assert.ok(DYNAMIC_TEMPLATES.dns.length >= 4);
   });
 
@@ -41,6 +41,22 @@ describe('ticker news pool', () => {
   it('makeDynamicNews default = success', () => {
     const news = makeDynamicNews('mail', 'test');
     assert.ok(news); // non null
+  });
+
+  it('makeDynamicNews non ripete lo stesso template consecutivamente', () => {
+    // With 10 web success templates, getting the same 20 times in a row
+    // has probability (1/10)^19 ≈ 0 — if anti-repeat works, never happens.
+    const results = new Set();
+    let prev = null;
+    let consecutiveRepeats = 0;
+    for (let i = 0; i < 40; i++) {
+      const news = makeDynamicNews('web', 'test', 'success');
+      if (news === prev) consecutiveRepeats++;
+      prev = news;
+      results.add(news);
+    }
+    assert.equal(consecutiveRepeats, 0, 'should never repeat consecutively');
+    assert.ok(results.size >= 3, 'should produce variety');
   });
 });
 
