@@ -18,7 +18,7 @@ if (loader) loader.style.display = 'none';
 const root = document.getElementById('v2-root');
 root.style.display = 'block';
 
-// Responsive scaling — scale #v2-root to fit window, centered
+// Responsive scaling — center #v2-root and scale to fit viewport
 function resizeRoot() {
   const baseW = 1280;
   const baseH = 720;
@@ -26,10 +26,11 @@ function resizeRoot() {
     window.innerWidth / baseW,
     window.innerHeight / baseH,
   );
-  const offsetX = (window.innerWidth - baseW * scale) / 2;
-  const offsetY = (window.innerHeight - baseH * scale) / 2;
-  root.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
-  root.style.transformOrigin = 'top left';
+  root.style.position = 'absolute';
+  root.style.top = '50%';
+  root.style.left = '50%';
+  root.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  root.style.transformOrigin = 'center center';
 }
 resizeRoot();
 window.addEventListener('resize', resizeRoot);
