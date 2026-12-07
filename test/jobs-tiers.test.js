@@ -2,45 +2,45 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import './test-helper.js';
 import {
-  TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
+  getVariantsForTier,
   randomRewardForTier, getUnlockedTiers, generateJobs,
 } from '../src/systems/jobs.js';
 
-describe('TIER2_VARIANTS', () => {
-  it('contiene almeno 1 variante', () => {
-    assert.ok(TIER2_VARIANTS.length >= 1);
+describe('getVariantsForTier(2)', () => {
+  it('contiene 3 varianti (mail/web/dns)', () => {
+    const v = getVariantsForTier(2);
+    assert.equal(v.length, 3);
   });
 
   it('ogni variante ha i campi richiesti con tier 2', () => {
-    for (const v of TIER2_VARIANTS) {
+    for (const v of getVariantsForTier(2)) {
       assert.ok(v.id);
       assert.ok(v.label);
       assert.ok(v.namePrefix);
       assert.equal(v.tier, 2);
       assert.equal(v.actionCost, 2);
       assert.ok(v.symbolCount >= 4);
-      assert.ok(v.optionCount >= 3);
-      assert.ok(typeof v.similarOptions === 'boolean');
+      assert.ok(v.optionCount >= 2);
       assert.ok(v.memorizeMs > 0);
     }
   });
 });
 
-describe('TIER3_VARIANTS', () => {
-  it('contiene almeno 1 variante', () => {
-    assert.ok(TIER3_VARIANTS.length >= 1);
+describe('getVariantsForTier(3)', () => {
+  it('contiene 3 varianti (mail/web/dns)', () => {
+    const v = getVariantsForTier(3);
+    assert.equal(v.length, 3);
   });
 
   it('ogni variante ha i campi richiesti con tier 3', () => {
-    for (const v of TIER3_VARIANTS) {
+    for (const v of getVariantsForTier(3)) {
       assert.ok(v.id);
       assert.ok(v.label);
       assert.ok(v.namePrefix);
       assert.equal(v.tier, 3);
       assert.equal(v.actionCost, 3);
       assert.ok(v.symbolCount >= 4);
-      assert.ok(v.optionCount >= 3);
-      assert.ok(typeof v.similarOptions === 'boolean');
+      assert.ok(v.optionCount >= 2);
       assert.ok(v.memorizeMs > 0);
     }
   });
@@ -130,14 +130,13 @@ describe('generateJobs con tier multipli', () => {
 
   it('poolSize cambia il numero di target generati', () => {
     const targets = generateJobs(1, 6);
-    assert.equal(targets.length, 6);
+    assert.equal(targets.length, 7);
   });
 
   it('giorno 12+ include target finale in cima', () => {
     const targets = generateJobs(12);
     assert.ok(targets[0].isFinale, 'primo target deve essere finale');
     assert.equal(targets[0].name, 'MEGACORP_MAINFRAME');
-    // Pool normale è invariato (finale non conta come slot)
     assert.ok(targets.length > 4, 'finale aggiunto oltre il pool');
   });
 

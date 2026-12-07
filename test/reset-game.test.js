@@ -90,7 +90,7 @@ describe('resetGame', () => {
     resetGame(s);
 
     assert.notEqual(s.jobs, oldTargets);
-    assert.equal(s.jobs.length, 4);
+    assert.equal(s.jobs.length, 5);
   });
 
   it('effetti visivi resettati', () => {

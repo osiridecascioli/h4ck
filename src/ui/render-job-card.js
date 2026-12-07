@@ -21,7 +21,7 @@ function isHovered(state, box) {
  * @param {number} cardH - Card height
  */
 export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
-  const isActive = state.hack && state.hack.targetIndex === i;
+  const isActive = state.hack && state.hack.jobIndex === i;
   const st = t.status || 'available';
   const selectable = (st === 'available' || st === 'skipped') && st !== 'auto-hacked';
   const canClick = !state.hack && state.actionsLeft > 0 && selectable;
@@ -31,7 +31,10 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   // Background per stato
   let bgColor = COLORS.bgLight;
   let borderColor = COLORS.grayDark;
-  if (t.isFinale && st === 'available') {
+  if (t.isDayJob) {
+    bgColor = hovered ? 'rgba(136,136,136,0.08)' : COLORS.bg;
+    borderColor = hovered ? COLORS.grayLight : COLORS.grayDark;
+  } else if (t.isFinale && st === 'available') {
     bgColor = 'rgba(255,221,0,0.06)';
     borderColor = COLORS.yellow;
   } else if (isActive) {
@@ -65,7 +68,8 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   ctx.textAlign = 'left';
   ctx.fillText(`${i + 1}`, x0 + 8, y + 16);
 
-  const nameColor = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
+  const nameColor = t.isDayJob ? COLORS.grayLight
+    : (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
     : st === 'failed' ? COLORS.magenta
     : st === 'skipped' ? COLORS.gray
     : (canClick || isActive) ? COLORS.white : COLORS.gray;
@@ -76,7 +80,10 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   // Variant + tier + cost + status (seconda riga)
   ctx.font = FONT.size(9);
   let line2;
-  if (t.isFinale) {
+  if (t.isDayJob) {
+    ctx.fillStyle = COLORS.grayDark;
+    line2 = '1 ACT • no combo';
+  } else if (t.isFinale) {
     ctx.fillStyle = COLORS.yellow;
     line2 = 'FINALE • ALL ACT';
     if (st === 'hacked') line2 += '  ✓ COMPLETE';
@@ -94,7 +101,8 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   ctx.fillText(line2, x0 + 24, y + 32);
 
   // Reward
-  ctx.fillStyle = (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
+  ctx.fillStyle = t.isDayJob ? COLORS.grayLight
+    : (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
     : st === 'failed' ? COLORS.grayDark
     : COLORS.green;
   ctx.font = FONT.bold(14);

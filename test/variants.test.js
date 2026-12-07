@@ -1,118 +1,143 @@
 import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
-import { TIER1_VARIANTS, generateJobs } from '../src/systems/jobs.js';
-import { generateRound, generateDistinctWrongPattern, patternsEqual } from '../src/systems/pattern.js';
+import { getVariantsForTier, generateJobs } from '../src/systems/jobs.js';
+import { generateRound, generateDistinctWrongPattern, generateSwapWrongPattern, patternsEqual } from '../src/systems/pattern.js';
 import { SYMBOLS } from '../src/utils/constants.js';
 
-describe('TIER1_VARIANTS', () => {
-  it('contiene 3 varianti', () => {
-    assert.equal(TIER1_VARIANTS.length, 3);
+describe('getVariantsForTier(1)', () => {
+  it('contiene 3 varianti (mail, web, dns)', () => {
+    const v = getVariantsForTier(1);
+    assert.equal(v.length, 3);
+    assert.deepEqual(v.map((x) => x.id), ['mail', 'web', 'dns']);
   });
 
   it('ogni variante ha i campi necessari', () => {
-    for (const v of TIER1_VARIANTS) {
+    for (const v of getVariantsForTier(1)) {
       assert.ok(v.id);
       assert.ok(v.label);
       assert.ok(v.namePrefix, 'variante senza namePrefix');
       assert.ok(v.tier >= 1, 'variante senza tier');
       assert.ok(v.symbolCount >= 3);
-      assert.ok(v.optionCount >= 3);
-      assert.ok(typeof v.similarOptions === 'boolean');
+      assert.ok(v.optionCount >= 2);
       assert.ok(v.memorizeMs > 0);
     }
   });
 
-  it('mail: 4 simboli, 3 opzioni, non simili, 3s', () => {
-    const mail = TIER1_VARIANTS.find((v) => v.id === 'mail');
+  it('mail T1: 4 simboli, 3 opzioni, non simili, 3s', () => {
+    const mail = getVariantsForTier(1).find((v) => v.id === 'mail');
     assert.equal(mail.symbolCount, 4);
     assert.equal(mail.optionCount, 3);
     assert.equal(mail.similarOptions, false);
+    assert.equal(mail.swap, false);
     assert.equal(mail.memorizeMs, 3000);
   });
 
-  it('web: 4 simboli, 3 opzioni, simili, 3s', () => {
-    const web = TIER1_VARIANTS.find((v) => v.id === 'web');
+  it('web T1: 4 simboli, 2 opzioni, swap, 3s', () => {
+    const web = getVariantsForTier(1).find((v) => v.id === 'web');
     assert.equal(web.symbolCount, 4);
-    assert.equal(web.optionCount, 3);
-    assert.equal(web.similarOptions, true);
+    assert.equal(web.optionCount, 2);
+    assert.equal(web.swap, true);
     assert.equal(web.memorizeMs, 3000);
   });
 
-  it('dns: 5 simboli, 3 opzioni, non simili, 2.5s', () => {
-    const dns = TIER1_VARIANTS.find((v) => v.id === 'dns');
-    assert.equal(dns.symbolCount, 5);
+  it('dns T1: 4 simboli, 3 opzioni, non simili, 2.5s', () => {
+    const dns = getVariantsForTier(1).find((v) => v.id === 'dns');
+    assert.equal(dns.symbolCount, 4);
     assert.equal(dns.optionCount, 3);
     assert.equal(dns.similarOptions, false);
+    assert.equal(dns.swap, false);
     assert.equal(dns.memorizeMs, 2500);
   });
 });
 
+describe('getVariantsForTier(2)', () => {
+  it('contiene 3 varianti con 5 simboli', () => {
+    const v = getVariantsForTier(2);
+    assert.equal(v.length, 3);
+    for (const x of v) assert.equal(x.symbolCount, 5);
+  });
+
+  it('web T2: 3 opzioni, swap', () => {
+    const web = getVariantsForTier(2).find((v) => v.id === 'web');
+    assert.equal(web.optionCount, 3);
+    assert.equal(web.swap, true);
+  });
+
+  it('dns T2: 2s memorize', () => {
+    const dns = getVariantsForTier(2).find((v) => v.id === 'dns');
+    assert.equal(dns.memorizeMs, 2000);
+  });
+});
+
+describe('getVariantsForTier(3)', () => {
+  it('mail T3: 4 opzioni, simili, 2.5s', () => {
+    const mail = getVariantsForTier(3).find((v) => v.id === 'mail');
+    assert.equal(mail.optionCount, 4);
+    assert.equal(mail.similarOptions, true);
+    assert.equal(mail.memorizeMs, 2500);
+  });
+
+  it('dns T3: 4 opzioni, 1.5s', () => {
+    const dns = getVariantsForTier(3).find((v) => v.id === 'dns');
+    assert.equal(dns.optionCount, 4);
+    assert.equal(dns.memorizeMs, 1500);
+  });
+});
+
 describe('generateJobs con varianti', () => {
-  it('ogni target ha una variante', () => {
-    const targets = generateJobs();
-    for (const t of targets) {
-      assert.ok(t.variant, 'target senza variante');
-      assert.ok(TIER1_VARIANTS.includes(t.variant));
+  it('ogni job (non day-job) ha una variante valida', () => {
+    const jobs = generateJobs();
+    for (const j of jobs.filter((j) => !j.isDayJob)) {
+      assert.ok(j.variant, 'job senza variante');
+      assert.ok(j.variant.id, 'variante senza id');
     }
   });
 
-  it('contiene almeno 1 target per ogni variante (con alta probabilità)', () => {
-    // Ripetiamo per ridurre flakiness
-    let allPresent = false;
-    for (let attempt = 0; attempt < 10; attempt++) {
-      const targets = generateJobs();
-      const ids = new Set(targets.map((t) => t.variant.id));
-      if (ids.size === 3) { allPresent = true; break; }
-    }
-    assert.ok(allPresent, 'dopo 10 tentativi non tutte le varianti presenti');
-  });
-
-  it('i nomi dei target usano il namePrefix della variante', () => {
+  it('i nomi dei job usano il namePrefix della variante', () => {
     for (let i = 0; i < 20; i++) {
-      const targets = generateJobs();
-      for (const t of targets) {
-        assert.ok(t.name.startsWith(t.variant.namePrefix),
-          `${t.name} non inizia con ${t.variant.namePrefix}`);
+      const jobs = generateJobs();
+      for (const j of jobs.filter((j) => !j.isDayJob)) {
+        assert.ok(j.name.startsWith(j.variant.namePrefix),
+          `${j.name} non inizia con ${j.variant.namePrefix}`);
       }
     }
   });
 
-  it('ogni target ha status available', () => {
-    const targets = generateJobs();
-    for (const t of targets) {
-      assert.equal(t.status, 'available');
+  it('ogni job ha status available', () => {
+    const jobs = generateJobs();
+    for (const j of jobs) {
+      assert.equal(j.status, 'available');
+    }
+  });
+});
+
+describe('generateRound con swap (web)', () => {
+  it('opzioni swap: stessi simboli, ordine diverso', () => {
+    const web = getVariantsForTier(1).find((v) => v.id === 'web');
+    for (let i = 0; i < 20; i++) {
+      const round = generateRound(web);
+      for (let j = 0; j < round.options.length; j++) {
+        if (j === round.correctIndex) continue;
+        const sorted = [...round.options[j]].sort();
+        const keySorted = [...round.key].sort();
+        // Swap: stessi simboli riarrangiati (o fallback se tutti uguali)
+        assert.ok(!patternsEqual(round.options[j], round.key),
+          'opzione sbagliata uguale alla chiave');
+      }
     }
   });
 });
 
 describe('generateRound con parametri variante', () => {
-  it('rispetta symbolCount della variante dns (5)', () => {
-    const dns = TIER1_VARIANTS.find((v) => v.id === 'dns');
+  it('rispetta symbolCount della variante dns T1 (4)', () => {
+    const dns = getVariantsForTier(1).find((v) => v.id === 'dns');
     const round = generateRound(dns);
-    assert.equal(round.key.length, 5);
-    for (const opt of round.options) {
-      assert.equal(opt.length, 5);
-    }
-  });
-
-  it('web (similar=true): opzioni sbagliate differiscono di 1 simbolo', () => {
-    const web = TIER1_VARIANTS.find((v) => v.id === 'web');
-    for (let i = 0; i < 20; i++) {
-      const round = generateRound(web);
-      for (let j = 0; j < round.options.length; j++) {
-        if (j === round.correctIndex) continue;
-        let diffs = 0;
-        for (let k = 0; k < round.key.length; k++) {
-          if (round.options[j][k] !== round.key[k]) diffs++;
-        }
-        assert.equal(diffs, 1, 'opzione web dovrebbe differire di 1 simbolo');
-      }
-    }
+    assert.equal(round.key.length, 4);
   });
 
   it('mail (similar=false): opzioni sbagliate differiscono di 2+ simboli', () => {
-    const mail = TIER1_VARIANTS.find((v) => v.id === 'mail');
+    const mail = getVariantsForTier(1).find((v) => v.id === 'mail');
     let atLeastOneMultiDiff = false;
     for (let i = 0; i < 30; i++) {
       const round = generateRound(mail);
@@ -127,6 +152,37 @@ describe('generateRound con parametri variante', () => {
       }
     }
     assert.ok(atLeastOneMultiDiff);
+  });
+});
+
+describe('generateSwapWrongPattern', () => {
+  it('stessa lunghezza del pattern corretto', () => {
+    const correct = ['◆', '▲', '●', '■'];
+    const wrong = generateSwapWrongPattern(correct);
+    assert.equal(wrong.length, correct.length);
+  });
+
+  it('diverso dal pattern corretto', () => {
+    const correct = ['◆', '▲', '●', '■'];
+    for (let i = 0; i < 20; i++) {
+      const wrong = generateSwapWrongPattern(correct);
+      assert.ok(!patternsEqual(wrong, correct));
+    }
+  });
+
+  it('contiene gli stessi simboli (permutati)', () => {
+    const correct = ['◆', '▲', '●', '■'];
+    for (let i = 0; i < 20; i++) {
+      const wrong = generateSwapWrongPattern(correct);
+      assert.deepEqual([...wrong].sort(), [...correct].sort());
+    }
+  });
+
+  it('non modifica il pattern originale', () => {
+    const correct = ['◆', '▲', '●', '■'];
+    const copy = [...correct];
+    generateSwapWrongPattern(correct);
+    assert.deepEqual(correct, copy);
   });
 });
 

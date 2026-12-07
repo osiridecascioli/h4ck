@@ -22,7 +22,8 @@
   },
   "jobs": {
     "header": "JOBS [1-4]",
-    "endDay": "[ END DAY ] [E]"
+    "endDay": "[ END DAY ] [E]",
+    "noActions": "No actions left"
   },
   "dayEnd": {
     "title": "— END OF DAY {day} —",

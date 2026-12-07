@@ -80,14 +80,24 @@ function drawScrollbar(state, ctx, x0, cardW, barW, startY, clipBottom, totalH, 
   state.scrollBarTrack = { trackH, thumbH, maxScroll };
 }
 
-/** Disegna il bottone "End Day" se applicabile. */
+/** Disegna il bottone "End Day" (sempre visibile quando non in hack). */
 function drawEndDayButton(state, ctx, x0, w, H) {
   state.buttons.endDay = null;
-  if (state.hack || state.actionsLeft <= 0) return;
+  if (state.hack) return;
 
+  const noActions = state.actionsLeft <= 0;
   const btnY = H - 80;
   const btn = { x: x0, y: btnY, w, h: 35 };
   const hovered = isHovered(state, btn);
+
+  // Messaggio "nessuna azione" sopra il bottone
+  if (noActions) {
+    ctx.fillStyle = COLORS.yellow;
+    ctx.font = FONT.size(10);
+    ctx.textAlign = 'center';
+    ctx.fillText(t('jobs.noActions'), L.leftW / 2, btnY - 8);
+  }
+
   ctx.fillStyle = hovered ? 'rgba(0,229,255,0.08)' : COLORS.bgLight;
   roundRect(ctx, x0, btnY, w, 35, 4);
   ctx.fill();

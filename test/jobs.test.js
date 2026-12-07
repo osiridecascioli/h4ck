@@ -27,7 +27,7 @@ describe('randomReward', () => {
 describe('generateJobs', () => {
   it('restituisce il numero corretto di target', () => {
     const targets = generateJobs();
-    assert.equal(targets.length, 4);
+    assert.equal(targets.length, 5);
   });
 
   it('ogni target ha name e reward', () => {
@@ -42,7 +42,7 @@ describe('generateJobs', () => {
   it('reward di ogni target è nel range valido', () => {
     for (let i = 0; i < 20; i++) {
       const targets = generateJobs();
-      for (const t of targets) {
+      for (const t of targets.filter((j) => !j.isDayJob)) {
         assert.ok(t.reward >= 300, `${t.reward} < 300`);
         assert.ok(t.reward <= 700, `${t.reward} > 700`);
         assert.equal(t.reward % 50, 0, `${t.reward} non multiplo di 50`);

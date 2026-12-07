@@ -48,6 +48,29 @@ export function generateDistinctWrongPattern(correct) {
 }
 
 /**
+ * Genera un pattern sbagliato scambiando posizioni di simboli (swap).
+ * Per web: le opzioni sembrano uguali ma con ordine diverso.
+ * @param {string[]} correct - Il pattern corretto
+ * @returns {string[]}
+ */
+export function generateSwapWrongPattern(correct) {
+  const wrong = [...correct];
+  // Trova due indici con simboli diversi e scambiali
+  let attempts = 0;
+  while (attempts < 50) {
+    const i = Math.floor(Math.random() * wrong.length);
+    const j = Math.floor(Math.random() * wrong.length);
+    if (i !== j && wrong[i] !== wrong[j]) {
+      [wrong[i], wrong[j]] = [wrong[j], wrong[i]];
+      return wrong;
+    }
+    attempts++;
+  }
+  // Fallback: cambia 1 simbolo se impossibile swappare (tutti uguali)
+  return generateWrongPattern(correct);
+}
+
+/**
  * Controlla se due pattern sono identici.
  */
 export function patternsEqual(a, b) {
@@ -59,18 +82,21 @@ export function patternsEqual(a, b) {
  * @param {object} [opts] - Opzioni della variante
  * @param {number} [opts.symbolCount] - Numero simboli nel pattern
  * @param {number} [opts.optionCount] - Numero opzioni
- * @param {boolean} [opts.similarOptions] - true = 1 simbolo diverso, false = 2-3 simboli diversi
+ * @param {boolean} [opts.similarOptions] - true = 1 simbolo diverso, false = 2-3 diversi
+ * @param {boolean} [opts.swap] - true = opzioni sbagliate via swap di posizione
  * @returns {{ key: string[], options: string[][], correctIndex: number }}
  */
 export function generateRound(opts) {
   const defaults = getConfig().pattern;
   const symbolCount = (opts && opts.symbolCount) || defaults.defaultSymbols || 4;
   const optionCount = (opts && opts.optionCount) || defaults.defaultOptions || 3;
+  const useSwap = opts && opts.swap;
   const similar = opts ? opts.similarOptions !== false : true;
 
   const key = generatePattern(symbolCount);
   const correctIndex = Math.floor(Math.random() * optionCount);
-  const wrongFn = similar ? generateWrongPattern : generateDistinctWrongPattern;
+  const wrongFn = useSwap ? generateSwapWrongPattern
+    : similar ? generateWrongPattern : generateDistinctWrongPattern;
 
   const options = [];
   for (let i = 0; i < optionCount; i++) {

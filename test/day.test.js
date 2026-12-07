@@ -2,21 +2,44 @@ import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
 import { createState, startHack, nextDay } from '../src/game.js';
-import { checkDayEnd, checkGameOver } from '../src/systems/day.js';
+import { checkDayEnd, checkGameOver, endDayEarly } from '../src/systems/day.js';
 import { buyUpgrade } from '../src/systems/upgrades.js';
 
 describe('checkDayEnd', () => {
-  it('imposta showDayEnd se azioni = 0', () => {
+  it('non triggera day-end automatico (noop)', () => {
     const s = createState();
     s.actionsLeft = 0;
     checkDayEnd(s);
-    assert.equal(s.showDayEnd, true);
+    assert.equal(s.showDayEnd, false, 'day-end è solo manuale');
   });
 
-  it('non imposta showDayEnd se azioni > 0', () => {
+  it('non modifica showDayEnd con azioni > 0', () => {
     const s = createState();
     s.actionsLeft = 2;
     checkDayEnd(s);
+    assert.equal(s.showDayEnd, false);
+  });
+});
+
+describe('endDayEarly — manuale con 0 azioni', () => {
+  it('funziona con 0 azioni rimaste', () => {
+    const s = createState();
+    s.actionsLeft = 0;
+    endDayEarly(s);
+    assert.equal(s.showDayEnd, true);
+  });
+
+  it('funziona con azioni rimaste', () => {
+    const s = createState();
+    s.actionsLeft = 2;
+    endDayEarly(s);
+    assert.equal(s.showDayEnd, true);
+  });
+
+  it('non funziona durante un hack', () => {
+    const s = createState();
+    s.hack = { jobIndex: 0 };
+    endDayEarly(s);
     assert.equal(s.showDayEnd, false);
   });
 });
@@ -148,6 +171,6 @@ describe('nextDay — scanner pool size', () => {
     s.money = 10000;
     buyUpgrade(s, 'scanner_v1');
     nextDay(s);
-    assert.equal(s.jobs.length, 5);
+    assert.equal(s.jobs.length, 6);
   });
 });

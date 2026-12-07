@@ -4,14 +4,13 @@
  */
 import { getConfig } from '../config/config.js';
 import {
-  TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
   FINALE_VARIANT, getFinaleDay, getTierRewards,
+  getVariantsForTier,
 } from './job-defs.js';
 
-// Re-export so existing imports don't break
+// Re-export
 export {
-  TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
-  FINALE_VARIANT, getFinaleDay,
+  FINALE_VARIANT, getFinaleDay, getVariantsForTier,
 } from './job-defs.js';
 
 /** Genera un nome job con numero random. */
@@ -52,12 +51,7 @@ export function getUnlockedTiers(day, demo) {
   return tiers;
 }
 
-/** Varianti per tier. */
-function getVariantsForTier(tier) {
-  if (tier === 2) return TIER2_VARIANTS;
-  if (tier === 3) return TIER3_VARIANTS;
-  return TIER1_VARIANTS;
-}
+// getVariantsForTier importato da job-defs.js
 
 /**
  * Genera la lista di job per il giorno.
@@ -83,7 +77,7 @@ export function generateJobs(day, poolSize, demo) {
   }
 
   while (targets.length < size) {
-    const variant = pickVariant(TIER1_VARIANTS);
+    const variant = pickVariant(getVariantsForTier(1));
     targets.push({
       name: generateName(variant.namePrefix),
       reward: randomRewardForTier(1),
@@ -102,6 +96,13 @@ export function generateJobs(day, poolSize, demo) {
       variant: FINALE_VARIANT, status: 'available', isFinale: true,
     });
   }
+
+  // Day Job — sempre in fondo, non conta come slot
+  shuffled.push({
+    name: 'Day Job', reward: cfg.dayJob.reward,
+    variant: { tier: 0, actionCost: cfg.dayJob.actionCost },
+    status: 'available', isDayJob: true,
+  });
 
   return shuffled;
 }

@@ -22,7 +22,8 @@
   },
   "jobs": {
     "header": "JOBS [1-4]",
-    "endDay": "[ FINE GIORNO ] [E]"
+    "endDay": "[ FINE GIORNO ] [E]",
+    "noActions": "Nessuna azione rimasta"
   },
   "dayEnd": {
     "title": "— FINE GIORNO {day} —",

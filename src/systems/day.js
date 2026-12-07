@@ -25,11 +25,13 @@ function addFlyingText(state, text, color, offsetY) {
   });
 }
 
-/** Controlla se azioni esaurite → mostra day end. */
+/**
+ * Chiamato dopo ogni hack/skip. Non triggera più day-end automatico:
+ * il giocatore resta in IDLE e preme E quando è pronto.
+ */
 export function checkDayEnd(state) {
-  if (state.actionsLeft <= 0) {
-    state.showDayEnd = true;
-  }
+  // Noop — il day-end è solo manuale via endDayEarly().
+  // Manteniamo la funzione per non rompere i call-site.
 }
 
 /**

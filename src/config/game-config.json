@@ -54,6 +54,11 @@
     "scanner_v3":  { "cat": "scanner",  "cost": 9600,  "extraTargets": 1 }
   },
 
+  "dayJob": {
+    "reward": 75,
+    "actionCost": 1
+  },
+
   "combo": {
     "multipliers": [1.0, 1.5, 2.0, 2.5, 3.0],
     "overclockV1Bonus": 0.5,
@@ -66,9 +71,23 @@
     "defaultSymbols": 4,
     "defaultOptions": 3,
     "variants": {
-      "A": { "name": "mail_server", "symbols": 4, "options": 3, "memorizeMs": 3000, "similar": false },
-      "B": { "name": "web_server",  "symbols": 4, "options": 3, "memorizeMs": 3000, "similar": true },
-      "C": { "name": "dns_server",  "symbols": 5, "options": 3, "memorizeMs": 2500, "similar": false }
+      "mail": { "namePrefix": "mail_server", "identity": "options" },
+      "web":  { "namePrefix": "web_server",  "identity": "swap" },
+      "dns":  { "namePrefix": "dns_server",  "identity": "speed" }
+    },
+    "tierVariants": {
+      "1": { "symbols": 4,
+        "mail": { "options": 3, "similar": false, "memorizeMs": 3000 },
+        "web":  { "options": 2, "swap": true,     "memorizeMs": 3000 },
+        "dns":  { "options": 3, "similar": false, "memorizeMs": 2500 } },
+      "2": { "symbols": 5,
+        "mail": { "options": 4, "similar": false, "memorizeMs": 3000 },
+        "web":  { "options": 3, "swap": true,     "memorizeMs": 3000 },
+        "dns":  { "options": 3, "similar": false, "memorizeMs": 2000 } },
+      "3": { "symbols": 5,
+        "mail": { "options": 4, "similar": true,  "memorizeMs": 2500 },
+        "web":  { "options": 4, "swap": true,     "memorizeMs": 2500 },
+        "dns":  { "options": 4, "similar": false, "memorizeMs": 1500 } }
     }
   },
 

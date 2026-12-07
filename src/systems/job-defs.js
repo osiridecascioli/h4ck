@@ -1,51 +1,31 @@
 /**
- * Target variant definitions — pure data, no logic.
+ * Target variant definitions — built from config tierVariants.
+ * Each variant (mail/web/dns) exists at every tier with its identity.
  */
 import { getConfig } from '../config/config.js';
 
-export const TIER1_VARIANTS = [
-  {
-    id: 'mail', label: 'MAIL', namePrefix: 'mail_server',
-    symbolCount: 4, optionCount: 3, similarOptions: false,
-    memorizeMs: 3000, tier: 1, actionCost: 1,
-  },
-  {
-    id: 'web', label: 'WEB', namePrefix: 'web_server',
-    symbolCount: 4, optionCount: 3, similarOptions: true,
-    memorizeMs: 3000, tier: 1, actionCost: 1,
-  },
-  {
-    id: 'dns', label: 'DNS', namePrefix: 'dns_server',
-    symbolCount: 5, optionCount: 3, similarOptions: false,
-    memorizeMs: 2500, tier: 1, actionCost: 1,
-  },
-];
+/** Costruisce le varianti per un dato tier dal config. */
+export function getVariantsForTier(tier) {
+  const cfg = getConfig();
+  const tv = cfg.pattern.tierVariants[String(tier)];
+  if (!tv) return [];
+  const varDefs = cfg.pattern.variants;
+  const actionCost = cfg.tiers[String(tier)].actionCost;
 
-export const TIER2_VARIANTS = [
-  {
-    id: 'db', label: 'DATABASE', namePrefix: 'corp_db',
-    symbolCount: 5, optionCount: 4, similarOptions: true,
-    memorizeMs: 3000, tier: 2, actionCost: 2,
-  },
-  {
-    id: 'api', label: 'API', namePrefix: 'api_gateway',
-    symbolCount: 5, optionCount: 4, similarOptions: true,
-    memorizeMs: 3000, tier: 2, actionCost: 2,
-  },
-];
-
-export const TIER3_VARIANTS = [
-  {
-    id: 'firewall', label: 'FIREWALL', namePrefix: 'firewall',
-    symbolCount: 5, optionCount: 4, similarOptions: true,
-    memorizeMs: 2500, tier: 3, actionCost: 3,
-  },
-  {
-    id: 'vault', label: 'VAULT', namePrefix: 'sec_vault',
-    symbolCount: 5, optionCount: 4, similarOptions: true,
-    memorizeMs: 2500, tier: 3, actionCost: 3,
-  },
-];
+  return Object.keys(varDefs).map((id) => {
+    const def = varDefs[id];
+    const tv2 = tv[id];
+    return {
+      id, label: id.toUpperCase(), namePrefix: def.namePrefix,
+      tier, actionCost,
+      symbolCount: tv.symbols,
+      optionCount: tv2.options,
+      similarOptions: tv2.similar || false,
+      swap: tv2.swap || false,
+      memorizeMs: tv2.memorizeMs,
+    };
+  });
+}
 
 /** Variante speciale: target finale. */
 export const FINALE_VARIANT = {

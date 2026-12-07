@@ -24,6 +24,13 @@ export function startHack(state, jobIndex) {
     return;
   }
 
+  // Day Job — reward immediato, no pattern, no combo, no detection
+  if (job.isDayJob) {
+    if (state.actionsLeft < (job.variant.actionCost || 1)) return;
+    executeDayJob(state, job);
+    return;
+  }
+
   if (job.status !== 'available' && job.status !== 'skipped') return;
   const actionCost = (job.variant && job.variant.actionCost) || 1;
   if (state.actionsLeft < actionCost) return;
@@ -44,6 +51,17 @@ export function startHack(state, jobIndex) {
     markedWrong,
     hiddenOptions,
   };
+}
+
+/** Esegue il Day Job: reward immediato, no combo, no detection. */
+function executeDayJob(state, job) {
+  const demoMult = state.demoMode ? getConfig().demo.rewardMultiplier : 1;
+  const reward = Math.round(job.reward * demoMult);
+  state.money += reward;
+  state.actionsLeft -= job.variant.actionCost || 1;
+  state.flash = { color: 'green', time: TIMING.flashDuration };
+  addFlyingText(state, `+$${reward}`, 'grayLight');
+  if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
 }
 
 /** Seleziona un'opzione pattern. */

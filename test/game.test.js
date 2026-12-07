@@ -31,7 +31,7 @@ describe('createState', () => {
     assert.equal(s.actionsLeft, 3);
     assert.equal(s.combo, 0);
     assert.equal(s.hack, null);
-    assert.equal(s.jobs.length, 4);
+    assert.equal(s.jobs.length, 5);
     assert.equal(s.showDayEnd, false);
   });
 });
@@ -169,7 +169,7 @@ describe('finishFeedback — risposta corretta', () => {
     assert.equal(s.money, Math.round(reward * 2.0));
   });
 
-  it('mostra day end se azioni esaurite', () => {
+  it('non mostra day end automatico dopo hack riuscito con 0 azioni', () => {
     const s = stateWithHack();
     s.actionsLeft = 1;
     s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
@@ -177,7 +177,7 @@ describe('finishFeedback — risposta corretta', () => {
     finishFeedback(s);
 
     assert.equal(s.actionsLeft, 0);
-    assert.equal(s.showDayEnd, true);
+    assert.equal(s.showDayEnd, false, 'day-end è solo manuale');
   });
 });
 
@@ -205,14 +205,14 @@ describe('finishFeedback — risposta sbagliata', () => {
     assert.equal(job.status, 'failed');
   });
 
-  it('con azioni esaurite → day end', () => {
+  it('con azioni esaurite non triggera day end automatico', () => {
     const s = stateWithHack();
     s.actionsLeft = 1;
     s.hack.feedback = { type: 'wrong', index: 0 };
 
     finishFeedback(s);
 
-    assert.equal(s.showDayEnd, true);
+    assert.equal(s.showDayEnd, false, 'day-end è solo manuale');
   });
 });
 
@@ -244,11 +244,11 @@ describe('skipHack', () => {
     assert.equal(s.actionsLeft, actionsBefore); // Invariato
   });
 
-  it('mostra day end se azioni esaurite', () => {
+  it('non mostra day end automatico con 0 azioni (manuale)', () => {
     const s = stateWithHack();
     s.actionsLeft = 1;
     skipHack(s);
-    assert.equal(s.showDayEnd, true);
+    assert.equal(s.showDayEnd, false, 'day-end è solo manuale');
   });
 });
 
@@ -267,7 +267,7 @@ describe('nextDay', () => {
     assert.equal(s.combo, 0);
     assert.equal(s.showDayEnd, false);
     assert.equal(s.hack, null);
-    assert.equal(s.jobs.length, 4);
+    assert.equal(s.jobs.length, 5);
   });
 
   it('genera nuovi job', () => {
