@@ -332,4 +332,5 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 - Sfondo scuro (#0a0a0a → #1a1a1a)
 - Colori neon: verde hacker (#00ff41), ciano (#00e5ff), magenta errori (#ff0040)
 - Font monospace
-- Versione visibile in basso a destra nel canvas (da `src/version.js`, aggiornata automaticamente)
+- Versione visibile in basso a destra nel canvas (da `src/version.js`, formato `v0.AAMMGG.HHMM`, aggiornata automaticamente dal pre-commit hook)
+- **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto.
