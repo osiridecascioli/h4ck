@@ -75,3 +75,4 @@ Non automatizzabile — il dev farà screenshot manualmente. Ma suggerire i mome
 - **Max 150 righe per file**.
 - **Test**: far girare `node --test 'test/*.test.js'` a fine lavoro. Non cancellare test.
 - **Commit e push** a fine lavoro.
+- **Cancella questo file** (`docs/prompt-itch-setup.md`) dopo aver completato tutto e committato. Il prompt eseguito non resta nel repo.

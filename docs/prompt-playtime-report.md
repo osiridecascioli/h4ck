@@ -38,3 +38,4 @@ Se il gioco ha una pausa o se il tab è in background, il tempo non dovrebbe con
 - **Max 150 righe per file**.
 - **Test**: far girare `node --test 'test/*.test.js'` a fine lavoro. Non cancellare test.
 - **Commit e push** a fine lavoro.
+- **Cancella questo file** (`docs/prompt-playtime-report.md`) dopo aver completato tutto e committato. Il prompt eseguito non resta nel repo.
