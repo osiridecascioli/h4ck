@@ -10,20 +10,37 @@ describe('ticker news pool', () => {
     assert.ok(STATIC_NEWS.length >= 30, `pool ha solo ${STATIC_NEWS.length} notizie`);
   });
 
-  it('dynamic templates coprono mail, web, dns', () => {
+  it('dynamic templates coprono mail, web, dns per success', () => {
     assert.ok(DYNAMIC_TEMPLATES.mail.length >= 4);
     assert.ok(DYNAMIC_TEMPLATES.web.length >= 4);
     assert.ok(DYNAMIC_TEMPLATES.dns.length >= 4);
   });
 
-  it('makeDynamicNews sostituisce {target}', () => {
-    const news = makeDynamicNews('mail', 'mail_server_04');
+  it('makeDynamicNews sostituisce {target} (success)', () => {
+    const news = makeDynamicNews('mail', 'mail_server_04', 'success');
     assert.ok(news.includes('MAIL_SERVER_04'));
     assert.ok(!news.includes('{target}'));
   });
 
+  it('makeDynamicNews genera news per fail', () => {
+    const news = makeDynamicNews('web', 'web_server_12', 'fail');
+    assert.ok(news);
+    assert.ok(news.includes('WEB_SERVER_12'));
+  });
+
+  it('makeDynamicNews genera news per skip', () => {
+    const news = makeDynamicNews('dns', 'dns_node_03', 'skip');
+    assert.ok(news);
+    assert.ok(news.includes('DNS_NODE_03'));
+  });
+
   it('makeDynamicNews ritorna null per variante sconosciuta', () => {
     assert.equal(makeDynamicNews('unknown', 'test'), null);
+  });
+
+  it('makeDynamicNews default = success', () => {
+    const news = makeDynamicNews('mail', 'test');
+    assert.ok(news); // non null
   });
 });
 
@@ -43,21 +60,30 @@ describe('ticker state', () => {
   });
 
   it('updateTicker è no-op con null', () => {
-    updateTicker(null, 100); // non deve crashare
+    updateTicker(null, 100);
   });
 });
 
-describe('pushTickerNews', () => {
-  it('aggiunge notizia alla coda', () => {
+describe('pushTickerNews — breaking news', () => {
+  it('breaking news va in testa alla coda', () => {
     const state = createState();
     state.phase = 'gameplay';
-    pushTickerNews(state, 'TEST NEWS');
-    assert.equal(state.ticker.queue.length, 1);
-    assert.equal(state.ticker.queue[0], 'TEST NEWS');
+    pushTickerNews(state, 'NORMAL', false);
+    pushTickerNews(state, 'BREAKING', true);
+    assert.equal(state.ticker.queue[0].text, 'BREAKING');
+    assert.equal(state.ticker.queue[0].breaking, true);
+    assert.equal(state.ticker.queue[1].text, 'NORMAL');
+  });
+
+  it('default è breaking=true', () => {
+    const state = createState();
+    state.phase = 'gameplay';
+    pushTickerNews(state, 'TEST');
+    assert.equal(state.ticker.queue[0].breaking, true);
   });
 
   it('è no-op senza ticker', () => {
-    pushTickerNews({}, 'TEST'); // non deve crashare
+    pushTickerNews({}, 'TEST');
   });
 });
 

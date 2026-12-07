@@ -12,10 +12,10 @@ import { getOptionsCap } from './day-config.js';
 import { pushTickerNews } from '../ui/render-ticker.js';
 import { makeDynamicNews } from '../ui/ticker-news.js';
 
-/** Inietta una notizia dinamica nel ticker dopo un hack riuscito. */
-function injectNews(state, job) {
+/** Inietta una notizia dinamica nel ticker (success/fail/skip). */
+function injectNews(state, job, result = 'success') {
   const vid = job.variant && job.variant.id;
-  if (vid) { const n = makeDynamicNews(vid, job.name); if (n) pushTickerNews(state, n); }
+  if (vid) { const n = makeDynamicNews(vid, job.name, result); if (n) pushTickerNews(state, n); }
 }
 /** Logga un hack nel hackLog. */
 function logHack(s, job, result) {
@@ -55,10 +55,9 @@ export function startHack(state, jobIndex) {
   };
 }
 
-/** Esegue il Day Job: reward immediato, no combo, no detection. */
+/** Day Job: reward immediato, no combo, no detection. */
 function executeDayJob(state, job) {
-  const demoMult = state.demoMode ? getConfig().demo.rewardMultiplier : 1;
-  const reward = Math.round(job.reward * demoMult);
+  const reward = Math.round(job.reward * (state.demoMode ? getConfig().demo.rewardMultiplier : 1));
   state.money += reward;
   state.actionsLeft -= job.variant.actionCost || 1;
   state.flash = { color: 'green', time: TIMING.flashDuration };
@@ -79,11 +78,9 @@ export function selectOption(state, index) {
   }
 
   if (h.hiddenOptions && h.hiddenOptions.has(index)) return;
-  const correct = index === h.round.correctIndex;
-  h.feedback = { type: correct ? 'correct' : 'wrong', index };
+  h.feedback = { type: index === h.round.correctIndex ? 'correct' : 'wrong', index };
   setTimeout(() => finishFeedback(state), TIMING.newPatternDelay);
 }
-
 /** Skip: abbandona l'hack. */
 export function skipHack(state) {
   const h = state.hack;
@@ -95,6 +92,7 @@ export function skipHack(state) {
   h.job.status = 'skipped';
   if (state.stats) state.stats.skipped += 1;
   logHack(state, h.job, 'skip');
+  injectNews(state, h.job, 'skip');
   addFlyingText(state, t('feedback.skip'), 'grayLight');
   state.hack = null;
   checkDayEnd(state);
@@ -142,6 +140,7 @@ export function finishFeedback(state) {
     h.job.status = 'failed';
     if (state.stats) state.stats.failed += 1;
     logHack(state, h.job, 'fail');
+    injectNews(state, h.job, 'fail');
     state.hack = null;
 
     if (checkGameOver(state)) return;

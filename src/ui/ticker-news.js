@@ -46,39 +46,84 @@ export const STATIC_NEWS = [
   'PENTESTER LOCKED OUT OF OWN LAPTOP DURING LIVE DEMO — AUDIENCE APPLAUDS',
 ];
 
-/** Dynamic news templates per variant — {target} replaced with job name. */
-export const DYNAMIC_TEMPLATES = {
-  mail: [
-    'BREAKING: {target} BREACH — THOUSANDS OF PRIVATE EMAILS LEAKED ON FORUM',
-    'EMPLOYEES REPORT RECEIVING EMAILS "FROM THE CEO" ASKING FOR WIRE TRANSFERS',
-    'COMPANY CONFIRMS {target} COMPROMISED — "WE ARE INVESTIGATING THE EXTENT"',
-    'LEAKED EMAILS FROM {target} REVEAL EXECUTIVE SALARY DATA — UNION RESPONDS',
-    '{target} USERS URGED TO CHANGE PASSWORDS IMMEDIATELY',
-  ],
-  web: [
-    'BREAKING: {target} DEFACED — VISITORS GREETED BY SKULL AND CROSSBONES',
-    'E-COMMERCE SITE DOWN AFTER {target} BREACH — 500K CARDS POTENTIALLY EXPOSED',
-    '{target} HOMEPAGE REPLACED WITH "YOU\'VE BEEN HACKED" MESSAGE',
-    'CUSTOMERS REPORT FRAUDULENT CHARGES AFTER {target} DATA THEFT',
-    'SECURITY FIRM: "{target} BREACH WAS TRIVIALLY EASY — BASIC PROTECTIONS MISSING"',
-  ],
-  dns: [
-    'MILLIONS UNABLE TO ACCESS WEBSITES AFTER {target} POISONED',
-    'USERS REDIRECTED TO FAKE BANKING SITES — {target} HIJACK SUSPECTED',
-    'ISP BLAMES {target} OUTAGE ON "ROUTINE MAINTENANCE" — EXPERTS DISAGREE',
-    'BREAKING: {target} COMPROMISED — TRAFFIC REROUTED FOR 47 MINUTES',
-    'PHISHING SPIKE REPORTED AFTER {target} MANIPULATION — "DON\'T CLICK ANYTHING"',
-  ],
+/** Dynamic news templates — keyed by result then variant. */
+const TEMPLATES = {
+  success: {
+    mail: [
+      '{target} BREACH — THOUSANDS OF PRIVATE EMAILS LEAKED ON FORUM',
+      'EMPLOYEES REPORT RECEIVING EMAILS "FROM THE CEO" ASKING FOR WIRE TRANSFERS',
+      'COMPANY CONFIRMS {target} COMPROMISED — "WE ARE INVESTIGATING THE EXTENT"',
+      'LEAKED EMAILS FROM {target} REVEAL EXECUTIVE SALARY DATA — UNION RESPONDS',
+      '{target} USERS URGED TO CHANGE PASSWORDS IMMEDIATELY',
+    ],
+    web: [
+      '{target} DEFACED — VISITORS GREETED BY SKULL AND CROSSBONES',
+      'E-COMMERCE SITE DOWN AFTER {target} BREACH — 500K CARDS POTENTIALLY EXPOSED',
+      '{target} HOMEPAGE REPLACED WITH "YOU\'VE BEEN HACKED" MESSAGE',
+      'CUSTOMERS REPORT FRAUDULENT CHARGES AFTER {target} DATA THEFT',
+      'SECURITY FIRM: "{target} BREACH WAS TRIVIALLY EASY"',
+    ],
+    dns: [
+      'MILLIONS UNABLE TO ACCESS WEBSITES AFTER {target} POISONED',
+      'USERS REDIRECTED TO FAKE BANKING SITES — {target} HIJACK SUSPECTED',
+      'ISP BLAMES {target} OUTAGE ON "ROUTINE MAINTENANCE" — EXPERTS DISAGREE',
+      '{target} COMPROMISED — TRAFFIC REROUTED FOR 47 MINUTES',
+      'PHISHING SPIKE REPORTED AFTER {target} MANIPULATION',
+    ],
+  },
+  fail: {
+    mail: [
+      'SUSPICIOUS ACCESS ATTEMPT ON {target} — SECURITY TEAM ALERTED',
+      '{target} INTRUSION ATTEMPT BLOCKED — CREDENTIALS ROTATED',
+      'UNAUTHORIZED LOGIN DETECTED ON {target} — IP LOGGED AND REPORTED',
+      '{target} ADMIN: "SOMEONE TRIED TO GET IN — WE CAUGHT IT"',
+    ],
+    web: [
+      'INTRUSION DETECTED ON {target} — FIREWALL RULES UPDATED',
+      '{target} SECURITY SCAN TRIGGERED — AUTOMATED LOCKDOWN ENGAGED',
+      'FAILED BREACH ATTEMPT ON {target} — WAF LOGS SHOW PATTERN',
+      '{target} INCIDENT RESPONSE TEAM ACTIVATED AFTER PROBE DETECTED',
+    ],
+    dns: [
+      '{target} LOGGED UNAUTHORIZED QUERY — INCIDENT REPORT FILED',
+      'ANOMALOUS DNS REQUEST ON {target} — SOURCE IP BLACKLISTED',
+      '{target} ADMIN DETECTS TAMPERING ATTEMPT — DNSSEC VERIFIED',
+      'SUSPICIOUS ACTIVITY ON {target} — MONITORING ESCALATED',
+    ],
+  },
+  skip: {
+    mail: [
+      'ANOMALOUS TRAFFIC NEAR {target} — MONITORING INCREASED',
+      '{target} LOGS SHOW BRIEF UNAUTHORIZED PROBE — "PROBABLY A SCAN"',
+      'UNUSUAL CONNECTION PATTERN ON {target} — NO ACTION TAKEN YET',
+    ],
+    web: [
+      '{target} ADMIN REPORTS BRIEF IRREGULARITY — "PROBABLY NOTHING"',
+      'AUTOMATED SCAN DETECTED NEAR {target} — LOGGED BUT NOT ESCALATED',
+      '{target} TRAFFIC ANOMALY LASTED 12 SECONDS — CAUSE UNKNOWN',
+    ],
+    dns: [
+      'UNUSUAL LATENCY SPIKE ON {target} — CAUSE UNKNOWN',
+      '{target} RESOLVER LOGGED ODD QUERY PATTERN — FLAGGED FOR REVIEW',
+      'BRIEF DISRUPTION ON {target} — "COULD BE NORMAL JITTER"',
+    ],
+  },
 };
 
+// Keep old export name for backwards compat
+export const DYNAMIC_TEMPLATES = TEMPLATES.success;
+
 /**
- * Pick a random news from the dynamic pool for the given variant.
+ * Pick a random news from the dynamic pool.
  * @param {string} variantId - 'mail' | 'web' | 'dns'
  * @param {string} targetName - Target name to inject
+ * @param {'success'|'fail'|'skip'} [result='success']
  * @returns {string|null}
  */
-export function makeDynamicNews(variantId, targetName) {
-  const pool = DYNAMIC_TEMPLATES[variantId];
+export function makeDynamicNews(variantId, targetName, result = 'success') {
+  const byVariant = TEMPLATES[result];
+  if (!byVariant) return null;
+  const pool = byVariant[variantId];
   if (!pool || pool.length === 0) return null;
   const tmpl = pool[Math.floor(Math.random() * pool.length)];
   return tmpl.replace(/\{target\}/g, targetName.toUpperCase());
