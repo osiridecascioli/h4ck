@@ -10,6 +10,8 @@ import { TIMING } from './utils/constants.js';
 export { startHack, selectOption, skipHack, skipMemorize, finishFeedback } from './systems/hack.js';
 export { nextDay, endDayEarly, toggleRig } from './systems/day.js';
 
+import { getActionsForDay, getJobsForDay } from './systems/day-config.js';
+
 /**
  * Crea lo stato iniziale.
  */
@@ -17,11 +19,11 @@ export function createState() {
   return {
     money: 0,
     day: 1,
-    actionsLeft: getConfig().days.actionsPerDay.default,
-    actionsPerDay: getConfig().days.actionsPerDay.default,
+    actionsLeft: getActionsForDay(1),
+    actionsPerDay: getActionsForDay(1),
     combo: 0,
     detection: 0,
-    jobs: generateJobs(),
+    jobs: generateJobs(1, getJobsForDay(1)),
 
     // Upgrade comprati
     upgrades: new Set(),
@@ -55,6 +57,10 @@ export function createState() {
     // Stats per report card
     stats: { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 },
 
+    // Log per report dettagliato
+    upgradeLog: [],  // { id, day, cost }
+    hackLog: [],     // { day, job, tier, variant, result }
+
     // Finale completato
     finaleComplete: false,
 
@@ -68,17 +74,18 @@ export function createState() {
 
 /** Resetta lo stato per ricominciare una nuova partita. */
 export function resetGame(state) {
-  const c = getConfig().days;
   state.money = 0; state.day = 1;
-  state.actionsLeft = c.actionsPerDay.default;
-  state.actionsPerDay = c.actionsPerDay.default;
+  state.actionsLeft = getActionsForDay(1);
+  state.actionsPerDay = getActionsForDay(1);
   state.combo = 0; state.detection = 0;
   state.upgrades.clear();
-  state.jobs = generateJobs(1, c.jobsPerDay.default);
+  state.jobs = generateJobs(1, getJobsForDay(1));
   state.showDayEnd = false; state.showRig = false;
   state.gameOver = false; state.finaleComplete = false;
   state.hack = null; state.effects = [];
   state.stats = { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 };
+  state.upgradeLog = [];
+  state.hackLog = [];
   state.jobScroll = 0;
 }
 

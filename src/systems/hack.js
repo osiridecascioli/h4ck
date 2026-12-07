@@ -1,6 +1,4 @@
-/**
- * Hack logic: start, select option, skip, feedback.
- */
+/** Hack logic: start, select option, skip, feedback. */
 import { getConfig } from '../config/config.js';
 import { t } from '../config/i18n/i18n.js';
 import { generateRound } from './pattern.js';
@@ -10,6 +8,13 @@ import { checkDayEnd, checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 import { startFinale, selectFinaleOption } from './finale.js';
+
+/** Logga un hack nel hackLog. */
+function logHack(s, job, result) {
+  if (!s.hackLog) return;
+  const v = job.variant || {};
+  s.hackLog.push({ day: s.day, job: job.name, tier: v.tier || 0, variant: v.id || 'dayjob', result });
+}
 
 /** Inizia un hack su un job. */
 export function startHack(state, jobIndex) {
@@ -34,22 +39,13 @@ export function startHack(state, jobIndex) {
   if (job.status !== 'available' && job.status !== 'skipped') return;
   const actionCost = (job.variant && job.variant.actionCost) || 1;
   if (state.actionsLeft < actionCost) return;
-
-  const v = job.variant;
-  const round = generateRound(v);
-
+  const round = generateRound(job.variant);
   const markedWrong = computeMarkedWrong(state, round);
   const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
-
   state.hack = {
-    jobIndex,
-    job,
-    round,
-    feedback: null,
-    phase: 'memorize',
-    memorizeTimer: getMemorizeTime(state, v),
-    markedWrong,
-    hiddenOptions,
+    jobIndex, job, round, feedback: null, phase: 'memorize',
+    memorizeTimer: getMemorizeTime(state, job.variant),
+    markedWrong, hiddenOptions,
   };
 }
 
@@ -62,6 +58,7 @@ function executeDayJob(state, job) {
   state.flash = { color: 'green', time: TIMING.flashDuration };
   addFlyingText(state, `+$${reward}`, 'grayLight');
   if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
+  logHack(state, job, 'success');
 }
 
 /** Seleziona un'opzione pattern. */
@@ -93,6 +90,7 @@ export function skipHack(state) {
   state.combo = 0;
   h.job.status = 'skipped';
   if (state.stats) state.stats.skipped += 1;
+  logHack(state, h.job, 'skip');
   addFlyingText(state, t('feedback.skip'), 'grayLight');
   state.hack = null;
   checkDayEnd(state);
@@ -113,9 +111,7 @@ export function finishFeedback(state) {
 
   const wasCorrect = h.feedback && h.feedback.type === 'correct';
   h.feedback = null;
-
   const actionCost = (h.job.variant && h.job.variant.actionCost) || 1;
-
   if (wasCorrect) {
     state.combo += 1;
     const mult = getComboMultiplier(state.combo, state.upgrades);
@@ -125,11 +121,10 @@ export function finishFeedback(state) {
     state.actionsLeft -= actionCost;
     state.flash = { color: 'green', time: TIMING.flashDuration };
     addFlyingText(state, `+$${reward}`, 'green');
-    if (mult > 1) {
-      addFlyingText(state, `x${mult} COMBO`, 'yellow', 40);
-    }
+    if (mult > 1) addFlyingText(state, `x${mult} COMBO`, 'yellow', 40);
     h.job.status = 'hacked';
     if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
+    logHack(state, h.job, 'success');
     state.hack = null;
     checkDayEnd(state);
   } else {
@@ -141,6 +136,7 @@ export function finishFeedback(state) {
     addFlyingText(state, t('feedback.failed'), 'magenta');
     h.job.status = 'failed';
     if (state.stats) state.stats.failed += 1;
+    logHack(state, h.job, 'fail');
     state.hack = null;
 
     if (checkGameOver(state)) return;

@@ -1,4 +1,26 @@
-# Prompt: Report clipboard migliorato
+# Prompt: Bugfix tutorial + Report clipboard migliorato
+
+## 0. BUG: tutorial progressivo non funziona
+
+Il config ha valori per giorno per azioni e job:
+```json
+"actionsPerDay": { "1": 1, "2": 2, "default": 3 },
+"targetsPerDay": { "1": 2, "2": 3, "default": 4 }
+```
+
+Ma il codice usa sempre `default`. Fix: ovunque si legge `actionsPerDay` o `targetsPerDay`, fare lookup per giorno:
+
+```js
+const actionsPerDay = config.days.actionsPerDay;
+const actions = actionsPerDay[String(state.day)] ?? actionsPerDay.default;
+```
+
+File da controllare:
+- `src/game.js` — `createState()` (righe 20-21) e `resetDay` o simili (righe 73-74)
+- `src/systems/day.js` — `nextDay`, dove si resettano le azioni e si generano i job
+- Ovunque si chiama `generateJobs` — il poolSize deve venire da `targetsPerDay[day]`
+
+Verificare che giorno 1 abbia 1 azione e 2 job, giorno 2 abbia 2 azioni e 3 job, giorno 3+ abbia 3 azioni e 4 job.
 
 ## Obiettivo
 

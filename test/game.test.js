@@ -28,10 +28,10 @@ describe('createState', () => {
     const s = createState();
     assert.equal(s.money, 0);
     assert.equal(s.day, 1);
-    assert.equal(s.actionsLeft, 3);
+    assert.equal(s.actionsLeft, 1); // Day 1: 1 azione
     assert.equal(s.combo, 0);
     assert.equal(s.hack, null);
-    assert.equal(s.jobs.length, 5);
+    assert.equal(s.jobs.length, 3); // Day 1: 2 job + Day Job
     assert.equal(s.showDayEnd, false);
   });
 });

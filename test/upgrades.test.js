@@ -162,11 +162,13 @@ describe('integrazione upgrade + gameplay', () => {
   it('RAM v2 persiste al cambio giorno', () => {
     const state = createState();
     state.money = 5000;
+    state.day = 3; // base 3 azioni
+    state.actionsPerDay = 3;
     buyUpgrade(state, 'ram_v2');
-    const expected = 3 + 1; // base actionsPerDay + RAM v2
+    const expected = 3 + 1; // base day 3 + RAM v2
     assert.equal(state.actionsPerDay, expected);
 
-    nextDay(state);
+    nextDay(state); // → day 4: base 3 + RAM 1 = 4
     assert.equal(state.actionsLeft, expected);
   });
 });

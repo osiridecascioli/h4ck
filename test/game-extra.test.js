@@ -139,22 +139,27 @@ describe('exploit kit — integrazione con startHack', () => {
   it('exploit v2: hiddenOptions contiene 1 indice', () => {
     const s = createState();
     s.money = 20000;
+    s.day = 3; s.actionsPerDay = 3; s.actionsLeft = 3;
     buyUpgrade(s, 'exploit_v1');
     buyUpgrade(s, 'exploit_v2');
-    startHack(s, 0);
-
+    // Trova un job con almeno 3 opzioni (non web T1 che ha solo 2)
+    const idx = s.jobs.findIndex((j) => !j.isDayJob && j.variant.optionCount >= 3);
+    assert.ok(idx >= 0, 'serve un job con 3+ opzioni per questo test');
+    startHack(s, idx);
+    assert.ok(s.hack, 'hack deve essere attivo');
     assert.ok(s.hack.hiddenOptions instanceof Set);
     assert.equal(s.hack.hiddenOptions.size, 1);
-    // L'indice nascosto non è il corretto né il marcato
-    for (const idx of s.hack.hiddenOptions) {
-      assert.notEqual(idx, s.hack.round.correctIndex);
-      assert.ok(!s.hack.markedWrong.has(idx));
+    for (const i of s.hack.hiddenOptions) {
+      assert.notEqual(i, s.hack.round.correctIndex);
+      assert.ok(!s.hack.markedWrong.has(i));
     }
   });
 
   it('senza exploit: markedWrong e hiddenOptions vuoti', () => {
     const s = createState();
-    startHack(s, 0);
+    const idx = s.jobs.findIndex((j) => !j.isDayJob);
+    startHack(s, idx);
+    assert.ok(s.hack, 'hack deve essere attivo');
     assert.equal(s.hack.markedWrong.size, 0);
     assert.equal(s.hack.hiddenOptions.size, 0);
   });

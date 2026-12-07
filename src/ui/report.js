@@ -7,6 +7,49 @@ const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe64WCqslGXRysj9S_RMD
 let reportBtn = null;
 let formLink = null;
 
+/** Mappa id upgrade → nome leggibile. */
+function getUpgradeNameMap() {
+  const map = {};
+  for (const u of UPGRADE_DEFS()) map[u.id] = u.name;
+  return map;
+}
+
+/** Raggruppa array per chiave. */
+function groupBy(arr, key) {
+  const map = {};
+  for (const item of arr) {
+    const k = item[key];
+    if (!map[k]) map[k] = [];
+    map[k].push(item);
+  }
+  return map;
+}
+
+/** Formatta sezione Build dal upgradeLog. */
+function formatBuild(upgradeLog) {
+  if (!upgradeLog || upgradeLog.length === 0) return '  (nessuno)';
+  const names = getUpgradeNameMap();
+  const byDay = groupBy(upgradeLog, 'day');
+  return Object.keys(byDay).sort((a, b) => a - b).map((day) => {
+    const items = byDay[day].map((u) => `${names[u.id] || u.id} ($${u.cost})`);
+    return `  Day ${day}: ${items.join(', ')}`;
+  }).join('\n');
+}
+
+/** Formatta sezione Hack log dal hackLog. */
+function formatHackLog(hackLog) {
+  if (!hackLog || hackLog.length === 0) return '  (nessuno)';
+  const byDay = groupBy(hackLog, 'day');
+  const symbols = { success: '✓', fail: '✗', skip: '↷' };
+  return Object.keys(byDay).sort((a, b) => a - b).map((day) => {
+    const items = byDay[day].map((h) => {
+      const tier = h.tier ? ` T${h.tier}` : '';
+      return `${h.job}${tier} ${symbols[h.result] || '?'}`;
+    });
+    return `  Day ${day}: ${items.join(', ')}`;
+  }).join('\n');
+}
+
 /**
  * Genera il testo report dalla partita.
  * @param {object} state - Game state
@@ -15,23 +58,25 @@ let formLink = null;
 export function buildReport(state) {
   const s = state.stats || {};
   const detMax = getDetectionMax(state.upgrades);
-  const defs = UPGRADE_DEFS();
-  const build = defs
-    .filter((u) => state.upgrades.has(u.id))
-    .map((u) => u.name)
-    .join(', ') || 'nessuno';
 
   let esito = 'INCOMPLETO';
-  if (state.finaleComplete) esito = 'COMPLETATO';
+  if (state.finaleComplete) esito = 'MEGACORP BREACHED';
   else if (state.gameOver) esito = 'GAME OVER';
 
-  return [
+  const lines = [
     'HACK_RIG v0.1',
     `Giorni: ${state.day} | Soldi: $${s.earned || 0} | Spesi: $${s.spent || 0}`,
     `Hack: ${s.hacked || 0}✓ ${s.failed || 0}✗ ${s.skipped || 0}↷ | Detection: ${state.detection}/${detMax}`,
-    `Build: ${build}`,
     `Esito: ${esito}`,
-  ].join('\n');
+    '',
+    'Build:',
+    formatBuild(state.upgradeLog),
+    '',
+    'Hack log:',
+    formatHackLog(state.hackLog),
+  ];
+
+  return lines.join('\n');
 }
 
 /** Mostra il bottone "Copia report" + link Google Form. */

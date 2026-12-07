@@ -78,14 +78,19 @@ export function getExploitReduceCount(owned) {
 }
 
 /** Pool job giornaliero (base da config, +1 per Scanner). */
+/** Bonus extra target da Scanner (senza base). */
+export function getScannerBonus(owned) {
+  const u = getConfig().upgrades;
+  let bonus = 0;
+  if (owned.has('scanner_v1')) bonus += u.scanner_v1.extraTargets;
+  if (owned.has('scanner_v2')) bonus += u.scanner_v2.extraTargets;
+  if (owned.has('scanner_v3')) bonus += u.scanner_v3.extraTargets;
+  return bonus;
+}
+
+/** Pool size totale (base da default + scanner bonus). Legacy compat. */
 export function getJobPoolSize(owned) {
-  const cfg = getConfig();
-  let size = cfg.days.jobsPerDay.default;
-  const u = cfg.upgrades;
-  if (owned.has('scanner_v1')) size += u.scanner_v1.extraTargets;
-  if (owned.has('scanner_v2')) size += u.scanner_v2.extraTargets;
-  if (owned.has('scanner_v3')) size += u.scanner_v3.extraTargets;
-  return size;
+  return getConfig().days.jobsPerDay.default + getScannerBonus(owned);
 }
 
 /** Categorie sbloccate per giorno. Demo: tutte dal giorno allCategoriesDay. */
@@ -111,6 +116,7 @@ export function buyUpgrade(state, upgradeId) {
   state.money -= def.cost;
   if (state.stats) state.stats.spent += def.cost;
   state.upgrades.add(def.id);
+  if (state.upgradeLog) state.upgradeLog.push({ id: def.id, day: state.day, cost: def.cost });
 
   // RAM incrementa azioni
   if (def.category === 'ram') {

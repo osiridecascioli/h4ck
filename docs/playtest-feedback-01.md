@@ -85,3 +85,7 @@
 ### 19. Al terzo giorno si può già comprare l'ultimo livello di qualcosa — 3 livelli sono troppi o qualcosa non va
 - Stato: ✅ DIPENDENZA punto 15 — si risolve col ribilanciamento prezzi
 - Note: sintomo dello stesso problema: economia troppo generosa. Annotato al giorno 3, confermato a fine run.
+
+### 20. BUG: tutorial progressivo non funziona
+- Stato: 🐛 BUG — da fixare
+- Note: `game-config.json` ha `actionsPerDay: {"1": 1, "2": 2, "default": 3}` e `targetsPerDay: {"1": 2, "2": 3, "default": 4}` ma il codice usa sempre `default`. Giorno 1 mostra 3 azioni e 4 job invece di 1 azione e 2 job. Il bug è in `game.js` (righe 20-21, 73-74) e probabilmente in `day.js` riga 70. Il codice deve fare lookup per giorno: `actionsPerDay[state.day] ?? actionsPerDay.default`.

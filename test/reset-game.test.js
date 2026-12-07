@@ -25,8 +25,8 @@ describe('resetGame', () => {
 
     resetGame(s);
 
-    assert.equal(s.actionsPerDay, 3);
-    assert.equal(s.actionsLeft, 3);
+    assert.equal(s.actionsPerDay, 1); // Day 1: 1 azione
+    assert.equal(s.actionsLeft, 1);
   });
 
   it('resetta combo', () => {
@@ -90,7 +90,7 @@ describe('resetGame', () => {
     resetGame(s);
 
     assert.notEqual(s.jobs, oldTargets);
-    assert.equal(s.jobs.length, 5);
+    assert.equal(s.jobs.length, 3); // Day 1: 2 job + Day Job
   });
 
   it('effetti visivi resettati', () => {

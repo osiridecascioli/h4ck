@@ -3,11 +3,13 @@
  */
 import { getConfig } from '../config/config.js';
 import { generateJobs } from './jobs.js';
+import { getActionsForDay, getJobsForDay } from './day-config.js';
 import {
   getDetectionMax,
   getDailyDetectionDelta,
   getAutoHackInfo,
-  getJobPoolSize,
+  getScannerBonus,
+  getExtraActions,
   getUnlockedCategories,
 } from './upgrades.js';
 import { TIMING } from '../utils/constants.js';
@@ -64,9 +66,13 @@ export function nextDay(state) {
   if (checkGameOver(state)) return;
 
   state.day += 1;
-  state.actionsLeft = state.actionsPerDay;
+  const baseActions = getActionsForDay(state.day);
+  const totalActions = baseActions + getExtraActions(state.upgrades);
+  state.actionsPerDay = totalActions;
+  state.actionsLeft = totalActions;
   state.combo = 0;
-  const poolSize = getJobPoolSize(state.upgrades);
+  const basePool = getJobsForDay(state.day);
+  const poolSize = basePool + getScannerBonus(state.upgrades);
   state.jobs = generateJobs(state.day, poolSize, state.demoMode);
 
   // Auto-hack da Scripts
