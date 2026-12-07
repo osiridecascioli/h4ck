@@ -271,6 +271,11 @@ BUILDS = {
         "overclock_v1", "proxy_v1", "vpn_v3", "proxy_v2",
         "exploit_v2", "overclock_v2", "scanner_v3", "decoder_v3", "decoder_v4",
     ],
+    "Tester4 (actual)": [
+        "ram_v2", "scanner_v1", "vpn_v1", "script_v2",
+        "ram_v3", "script_v3", "exploit_v2", "vpn_v3",
+        "decoder_v4", "script_v1", "decoder_v2",
+    ],
 }
 
 if __name__ == "__main__":

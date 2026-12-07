@@ -79,3 +79,30 @@ Hack log:
   Day 9: dns_server_92 T3 ✓, mail_server_72 T2 ✓, dns_server_31 T1 ✓, mail_server_40 T1 ✓
   Day 10: mail_server_67 T3 ✓, mail_server_02 T2 ✓, web_server_04 T1 ✓, dns_server_27 T1 ✓
   Day 11: mail_server_65 T3 ✓, web_server_72 T2 ✓, web_server_78 T1 ✓, web_server_48 T1 ✓"
+"2026/12/07 3:01:54 pm CET","Giochi dove ti rilassi e vedi i numeri salire","tra i giorni 5 - 10","Il gioco sembrava troppo facile, ho avuto voglia di abbandonarlo","Indifferenza (non ci facevo caso)","Mai, compravo sempre qualcosa","Il duello finale che è stato leggermente meno facile","HACK_RIG v0.261207.1448
+Giorni: 12 | Soldi: $122025 | Spesi: $75400
+Hack: 24✓ 0✗ 0↷ | Detection: 7/14
+Esito: MEGACORP BREACHED
+
+Build:
+  Day 4: RAM 16GB ($1400), Scanner v1 ($1700)
+  Day 5: VPN v1 ($1400)
+  Day 6: Script v2 ($7000)
+  Day 7: RAM 32GB ($5000)
+  Day 8: Script v3 ($17000)
+  Day 9: Exploit v2 ($12000)
+  Day 10: VPN v3 ($15000)
+  Day 11: Decoder v4 ($12000), Script v1 ($1800), Decoder v2 ($1100)
+
+Hack log:
+  Day 1: web_server_33 T1 ✓
+  Day 2: web_server_54 T1 ✓
+  Day 3: web_server_67 T1 ✓
+  Day 4: dns_server_52 T1 ✓, mail_server_62 T1 ✓, mail_server_90 T1 ✓
+  Day 5: web_server_30 T2 ✓, dns_server_44 T1 ✓, web_server_99 T1 ✓
+  Day 6: mail_server_76 T2 ✓, dns_server_47 T1 ✓, mail_server_03 T1 ✓
+  Day 7: dns_server_38 T2 ✓, mail_server_18 T1 ✓, mail_server_64 T1 ✓
+  Day 8: web_server_05 T3 ✓, dns_server_70 T2 ✓
+  Day 9: web_server_28 T3 ✓, web_server_08 T2 ✓
+  Day 10: web_server_68 T3 ✓, mail_server_15 T2 ✓
+  Day 11: dns_server_75 T3 ✓, web_server_02 T2 ✓"

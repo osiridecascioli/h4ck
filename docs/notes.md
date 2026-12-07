@@ -129,13 +129,22 @@ Il budget giocatore (~$150-170k) è quasi il doppio del costo totale upgrade ($8
 
 ---
 
-## Feedback playtest (2026-12-07) — 3 tester
+## Feedback playtest (2026-12-07) — 4 tester
 
-### Pattern confermati (3/3)
+### Pattern confermati (4/4)
 
-- **Completismo**: 3/3 comprano 100% upgrade. Nessuno ha mai sentito di non poter comprare qualcosa (tranne Federico, 1-2 giorni di attesa). → ribilanciamento v1.75 applicato.
-- **Detection invisibile**: 3/3 rispondono "indifferenza" alla domanda sulla detection. LanT non sa nemmeno come funziona ("sale col tempo? con gli errori?"). La detection non comunica abbastanza — non è percepita come minaccia. Federico arriva a 4/17, LanT a 10/17, nessuno si è mai sentito in pericolo.
-- **Memory troppo facile**: Lorenzo 46✓ 0✗, Federico 32✓ 0✗, LanT 34✓ 3✗. Quasi nessun errore. Combinato con Exploit v1+v2 il puzzle diventa banale.
+- **Detection invisibile**: 4/4 rispondono "indifferenza" alla domanda sulla detection. Nessuno la percepisce come minaccia. Questo è il dato più solido.
+- **Memory troppo facile**: Lorenzo 46✓ 0✗, Federico 32✓ 0✗, LanT 34✓ 3✗, Tester4 24✓ 0✗. Quasi nessun errore. Il memory non genera sfida.
+- **Completismo** (primi 3, versione v1 prezzi): 3/3 comprano 100% upgrade. Tester4 (v1.75 prezzi) compra solo 45% — ma non per budget, per disinteresse ($122k di avanzo).
+- **"Troppo facile"**: 3/4 lo dicono esplicitamente. Tester4 ha voluto abbandonare per noia ("troppo facile, ho avuto voglia di abbandonarlo"). L'unico momento positivo: il finale, "leggermente meno facile".
+
+### L'hard spot: né incremental né gioco
+
+Il gioco è bloccato tra due identità:
+- **Non è un buon incremental**: mancano cose che si muovono da sole, scaling visivo, il senso di crescita esponenziale. Scripts arriva tardi. I numeri salgono ma non c'è il "rush" di un incremental vero.
+- **Non è un buon gioco sfida**: 0 errori, detection ignorata, nessuna scelta tattica percepita. Il memory è troppo facile e ripetitivo per essere il core di un gioco.
+
+Alzare i prezzi risolve il completismo ma non la noia. Il Tester4 lo dimostra: ha $122k di avanzo, ha comprato solo il 45%, e voleva mollare. Il problema non è economico — è che il gioco non è abbastanza interessante da voler continuare.
 
 ### Feedback Lorenzo
 
