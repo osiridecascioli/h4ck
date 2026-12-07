@@ -5,7 +5,8 @@
 import { COLORS, FONT } from '../../utils/constants.js';
 import { KEY_MAP } from '../state.js';
 import {
-  WINS, drawTerminalFrame, drawExploitWindow, drawEarningsWindow, TITLE_BAR_H,
+  WINS, drawTerminalFrame, drawExploitWindow, drawEarningsWindow,
+  drawWalletWindow, TITLE_BAR_H,
 } from './terminal-win.js';
 
 const BTN_W = 100;
@@ -18,13 +19,12 @@ const BTN_GAP = 24;
  * @param {CanvasRenderingContext2D} ctx
  */
 export function drawHackScreen(state, ctx) {
-  // Window 3 (back-left): exploit runner (technobabble)
+  // Draw order (back to front): exploit → earnings → wallet → hack_session
   drawExploitWindow(state, ctx);
-
-  // Window 2 (back-right): activity log (earnings)
   drawEarningsWindow(state, ctx);
+  drawWalletWindow(state, ctx);
 
-  // Window 1 (front): main hack session
+  // hack_session (front, always on top)
   const w = { ...WINS.main, title: `hack_session — ${state.job.name}` };
   drawTerminalFrame(ctx, w, COLORS.greenDim);
 

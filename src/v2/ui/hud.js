@@ -1,21 +1,19 @@
 /**
- * Desktop widgets: timer bar, calendar widget, wallet window.
- * Everything is a "desktop app" — no floating text.
+ * Desktop widgets: timer bar, calendar widget, pause overlay.
+ * Wallet is now drawn by hack-screen.js for correct z-order.
  */
 import { COLORS, FONT } from '../../utils/constants.js';
 import { LAPTOP } from './laptop.js';
 import { DAY_DURATION_MS } from '../state.js';
-import { drawTerminalFrame } from './terminal-win.js';
 
 /**
- * Draw all desktop widgets.
+ * Draw all desktop widgets (on top of windows).
  * @param {object} state
  * @param {CanvasRenderingContext2D} ctx
  */
 export function drawHud(state, ctx) {
   drawTimerBar(state, ctx);
   drawCalendarWidget(state, ctx);
-  drawWalletWindow(state, ctx);
 
   if (state.paused) {
     drawPauseOverlay(ctx);
@@ -42,7 +40,7 @@ function drawTimerBar(state, ctx) {
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * pct, barH);
 
-  // Time text — LEFT side (away from calendar widget)
+  // Time text — LEFT side, prominent
   const secs = Math.ceil(state.dayTimer / 1000);
   ctx.textAlign = 'left';
   ctx.font = FONT.bold(14);
@@ -80,19 +78,6 @@ function drawCalendarWidget(state, ctx) {
   ctx.font = FONT.bold(18);
   ctx.fillStyle = COLORS.text;
   ctx.fillText(`DAY ${state.day}`, wx + ww / 2, wy + 36);
-}
-
-/** Wallet window — small terminal window, below desktop icons. */
-function drawWalletWindow(state, ctx) {
-  const L = LAPTOP;
-  const win = { x: L.screenX + 12, y: L.screenY + 310, w: 130, h: 56, title: 'wallet' };
-  drawTerminalFrame(ctx, win, '#1a3a1a');
-
-  // Money amount
-  ctx.textAlign = 'center';
-  ctx.font = FONT.bold(20);
-  ctx.fillStyle = COLORS.green;
-  ctx.fillText(`$${state.money}`, win.x + win.w / 2, win.y + 44);
 }
 
 /** Pause overlay. */
