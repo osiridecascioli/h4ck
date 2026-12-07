@@ -2,7 +2,7 @@
  * Day management: timer countdown, day transitions.
  */
 import { DAY_DURATION_MS } from './state.js';
-import { spawnSymbol } from './rhythm.js';
+import { spawnSymbol, seedLog } from './rhythm.js';
 import { playDayChange } from '../audio.js';
 
 /**
@@ -14,8 +14,11 @@ export function startDay(state) {
   state.dayMoney = 0;
   state.dayHits = 0;
   state.activityLog = [];
+  state.logQueue = [];
+  state.logTimer = 0;
   state.hackOp = null;
   state.job = { name: 'MAIL_SERVER_01' };
+  seedLog(state);
   spawnSymbol(state);
   state.phase = 'gameplay';
 }

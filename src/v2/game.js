@@ -4,6 +4,9 @@
 import { updateSplash, drawSplash } from '../ui/render-splash.js';
 import { updateTicker, drawTicker } from '../ui/render-ticker.js';
 import { updateDay } from './day.js';
+import { flushLogLine } from './rhythm.js';
+
+const LOG_INTERVAL = 250; // ms between log lines
 import { drawLaptop, drawDesktopIcons } from './ui/laptop.js';
 import { drawHud } from './ui/hud.js';
 import { drawHackScreen } from './ui/hack-screen.js';
@@ -35,6 +38,15 @@ export function updateV2(state, dt) {
     if (state.flash) {
       state.flash.timer -= dt;
       if (state.flash.timer <= 0) state.flash = null;
+    }
+
+    // Trickle log lines from queue
+    if (state.logQueue.length > 0) {
+      state.logTimer -= dt;
+      if (state.logTimer <= 0) {
+        flushLogLine(state);
+        state.logTimer = LOG_INTERVAL;
+      }
     }
   }
 }

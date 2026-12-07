@@ -269,3 +269,73 @@ Motivazioni:
 - Scaling visivo (rig che cresce, numeri che volano, feedback costante)
 - Detection come flavour, non come minaccia
 - Memory facile/veloce, si automatizza presto
+
+---
+
+## Meccanica core: da memory a rhythm-hack (2026-12-08)
+
+> 🔧 Decisioni prese, implementazione da iniziare.
+
+### Il problema col memory
+
+Il memory non ha senso per un incremental: 0 errori dai tester, nessuna sfida percepita, ripetitivo. Non è click puro (non piace), non è sfida (troppo facile), è frizione e basta.
+
+### Proposta: rhythm-hack
+
+Meccanica tipo rhythm game semplificata. 4 simboli fissi: ★ ■ ● ▲, mappati su 4 tasti (WASD o frecce) o 4 bottoni cliccabili.
+
+Compare un simbolo sopra → premi il tasto corrispondente → prossimo simbolo. Veloce, reattivo, micro-skill (reazione, non memorizzazione).
+
+**Progressione:**
+- Giorno 1: 1 simbolo per hack. Facilissimo, impari i tasti.
+- Giorno 2: 2 simboli in sequenza.
+- Giorno 3: 3 simboli, un po' più veloce.
+- Giorno 4+: automazione entra, il giocatore non deve più farlo a mano (o lo fa in parallelo).
+
+### Struttura giorno mantenuta
+
+I giorni restano — servono per:
+- Pacing (respiro tra le azioni)
+- Report fine giorno (soddisfazione)
+- Spazio per la trama futura (messaggi tra un giorno e l'altro)
+
+### Job: target con progressione di difficoltà (DECISO)
+
+I job restano come target con nomi e ricompense. Il tipo di job determina la difficoltà del rhythm-hack:
+
+- **Mail server**: sequenze corte e lente. Server vecchi, sicurezza scarsa. Pochi soldi. Sbloccato dal giorno 1.
+- **Web server**: sequenze medie, ritmo regolare. Più soldi. Sbloccato dal giorno 3-4.
+- **DNS server**: sequenze lunghe e veloci. Infrastruttura critica, meglio protetta. Tanti soldi. Sbloccato dal giorno 5+.
+
+Lo sblocco progressivo dà scoperta (tipo Universal Paperclips). L'automazione automatizza prima i mail (facili), poi i web. Il giocatore fa a mano solo i dns per massimizzare i guadagni.
+
+### Scaling visivo: laptop → server room (DECISO)
+
+4 step di crescita visiva, ognuno un salto netto:
+
+1. **Laptop** (giorno 1-3): tu da solo nella cameretta. Rhythm-hack manuale.
+2. **PC** (giorno 4-6): ti sei comprato un computer serio. Primi script automatici.
+3. **PC multipli** (giorno 7-9): una scrivania piena di macchine. Automazione forte.
+4. **Server room** (giorno 10-13): luci, ventole, cavi. Tutto gira da solo. Finale.
+
+Scaling narrativo: da ragazzino col laptop a operazione seria. La server room è il tetto per la run da 5 minuti. Data center e oltre restano per run future più lunghe.
+
+### Ticker/newsfeed
+
+Già implementato, reagisce ai job. Resta com'è — funziona sia col memory che col rhythm-hack. I template per tipo (mail/web/dns) sono già lì.
+
+### Tempo: giorno a durata reale (DECISO)
+
+Niente più azioni come risorsa. Il giorno dura **10 secondi reali** (base). Il giocatore fa quanti hack riesce in quel tempo. Nessun timer sull'hack singolo — premi quando vuoi, ma il giorno finisce.
+
+- Niente ansia sul singolo simbolo, niente fallimento
+- La pressione viene dal voler fare più hack possibile prima di fine giorno
+- Upgrade "tempo" (ex-CPU) allunga la durata del giorno
+- 13 giorni × 10 secondi = ~130 secondi di gameplay puro + report/transizioni = ~5 minuti totale
+
+### Da ragionare prima di implementare
+
+- Detection: ha ancora senso? O diventa solo flavour nel ticker?
+- Upgrade system: le 7 categorie attuali vanno ripensate per il rhythm-hack + giorno a tempo
+- Come si visualizzano i 4 step di rig? Canvas puro o serve qualcosa di nuovo?
+- Quanto cambia del codice attuale? (Probabilmente tanto — il pattern system è il cuore)

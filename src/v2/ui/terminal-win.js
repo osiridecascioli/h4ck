@@ -1,6 +1,6 @@
 /**
  * Terminal window drawing utility.
- * Two windows: activity_log (left, behind) + hack_session (center, front).
+ * Two windows: activity_log (left-center, behind) + hack_session (center, front).
  */
 import { COLORS, FONT } from '../../utils/constants.js';
 
@@ -9,11 +9,12 @@ const TITLE_H = 22;
 
 /**
  * Window positions.
- * Log: left side, partially behind main. Main: center, largest.
+ * Log: starts lower than main, extends below it, shifted right of icons.
+ * Main: center, largest, in front.
  */
 export const WINS = {
-  log:  { x: 220, y: 150, w: 370, h: 340, title: 'activity_log' },
-  main: { x: 400, y: 100, w: 500, h: 390, title: '' }, // title set dynamically
+  log:  { x: 270, y: 200, w: 350, h: 350, title: 'activity_log' },
+  main: { x: 400, y: 100, w: 500, h: 390, title: '' },
 };
 
 /**
@@ -43,7 +44,7 @@ export function drawTerminalFrame(ctx, win, borderColor = '#1a3a1a') {
     ctx.fillText(win.title, win.x + 8, win.y + 15);
   }
 
-  // Window buttons (decorative circles)
+  // Window buttons (decorative)
   const btnY = win.y + 7;
   const btnX = win.x + win.w - 36;
   for (let i = 0; i < 3; i++) {
@@ -54,17 +55,16 @@ export function drawTerminalFrame(ctx, win, borderColor = '#1a3a1a') {
   }
 }
 
-/** Draw the activity_log window (left, behind main). */
+/** Draw the activity_log window (left-center, behind main). */
 export function drawLogWindow(state, ctx) {
   const w = WINS.log;
   drawTerminalFrame(ctx, w, '#1a3020');
 
-  const lines = state.activityLog.slice(-18);
+  const lines = state.activityLog.slice(-20);
   ctx.font = FONT.size(9);
   ctx.textAlign = 'left';
   const startY = w.y + TITLE_H + 12;
 
-  // Uniform opacity — readable at a glance
   ctx.fillStyle = 'rgba(0,190,55,0.55)';
   lines.forEach((entry, i) => {
     ctx.fillText(entry.text, w.x + 6, startY + i * LINE_H);

@@ -71,8 +71,10 @@ export function createStateV2() {
     // Job (was "target")
     job: { name: 'MAIL_SERVER_01' },
 
-    // Activity log (single window, combines hack + techno-babble)
-    activityLog: [],     // { text } — activity_log window
+    // Activity log (trickle feed — lines appear one at a time)
+    activityLog: [],     // { text } — visible lines
+    logQueue: [],        // { text } — waiting to appear
+    logTimer: 0,         // ms until next line from queue
 
     // Admin
     paused: false,

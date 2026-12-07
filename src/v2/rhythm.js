@@ -81,10 +81,29 @@ function addActivityLines(state, reward) {
   pushLog(state, `[${time}] ${job} — ${verb}... $${reward}`);
 }
 
-/** Push a line to the activity log, trim to max. */
+/** Queue a line for trickle-feed display. */
 function pushLog(state, text) {
-  state.activityLog.push({ text });
+  state.logQueue.push({ text });
+}
+
+/**
+ * Flush one queued line to the visible log. Called from update().
+ * @param {object} state
+ */
+export function flushLogLine(state) {
+  if (state.logQueue.length === 0) return;
+  state.activityLog.push(state.logQueue.shift());
   if (state.activityLog.length > MAX_LOG) state.activityLog.shift();
+}
+
+/** Seed initial log lines (so the window is never empty). */
+export function seedLog(state) {
+  const seeds = [
+    '[00:00:01] initializing exploit framework...',
+    '[00:00:01] loading payload modules... OK',
+    '[00:00:02] scanning target range...',
+  ];
+  seeds.forEach((text) => state.activityLog.push({ text }));
 }
 
 /** Techno-babble lines (flavour). */

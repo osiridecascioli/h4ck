@@ -30,9 +30,11 @@ describe('createStateV2', () => {
     assert.equal(s.target, undefined);
   });
 
-  it('ha activityLog vuoto e admin disabilitato', () => {
+  it('ha activityLog vuoto, logQueue vuoto, admin disabilitato', () => {
     const s = createStateV2();
     assert.deepEqual(s.activityLog, []);
+    assert.deepEqual(s.logQueue, []);
+    assert.equal(s.logTimer, 0);
     assert.equal(s.paused, false);
     assert.equal(s.hintActive, false);
   });

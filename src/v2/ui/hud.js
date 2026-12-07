@@ -1,10 +1,11 @@
 /**
- * Desktop widgets: timer bar, calendar widget, money display.
- * Everything is "part of the desktop", not floating HUD.
+ * Desktop widgets: timer bar, calendar widget, wallet window.
+ * Everything is a "desktop app" — no floating text.
  */
 import { COLORS, FONT } from '../../utils/constants.js';
 import { LAPTOP } from './laptop.js';
 import { DAY_DURATION_MS } from '../state.js';
+import { drawTerminalFrame } from './terminal-win.js';
 
 /**
  * Draw all desktop widgets.
@@ -14,14 +15,14 @@ import { DAY_DURATION_MS } from '../state.js';
 export function drawHud(state, ctx) {
   drawTimerBar(state, ctx);
   drawCalendarWidget(state, ctx);
-  drawMoney(state, ctx);
+  drawWalletWindow(state, ctx);
 
   if (state.paused) {
-    drawPauseOverlay(state, ctx);
+    drawPauseOverlay(ctx);
   }
 }
 
-/** Timer bar — top of desktop, full width, below bezel. */
+/** Timer bar — top of desktop, full width. Seconds on the LEFT. */
 function drawTimerBar(state, ctx) {
   const L = LAPTOP;
   const x = L.screenX + 8;
@@ -34,54 +35,68 @@ function drawTimerBar(state, ctx) {
   ctx.fillStyle = 'rgba(255,255,255,0.06)';
   ctx.fillRect(x, y, w, barH);
 
-  // Fill — green → yellow → red
+  // Fill
   const color = pct > 0.5 ? COLORS.green
     : pct > 0.2 ? COLORS.yellow
     : COLORS.magenta;
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w * pct, barH);
 
-  // Time text (right of bar)
+  // Time text — LEFT side (away from calendar widget)
   const secs = Math.ceil(state.dayTimer / 1000);
-  ctx.textAlign = 'right';
+  ctx.textAlign = 'left';
   ctx.font = FONT.size(11);
   ctx.fillStyle = COLORS.textDim;
-  ctx.fillText(`${secs}s`, x + w, y + barH + 13);
+  ctx.fillText(`${secs}s`, x, y + barH + 14);
 }
 
-/** Calendar widget — small box, top-right of desktop. */
+/** Calendar widget — top-right, looks like a desktop app. */
 function drawCalendarWidget(state, ctx) {
   const L = LAPTOP;
-  const ww = 80;
-  const wh = 36;
+  const ww = 90;
+  const wh = 44;
   const wx = L.screenX + L.screenW - ww - 12;
-  const wy = L.screenY + 24;
+  const wy = L.screenY + 22;
 
   // Widget background
-  ctx.fillStyle = 'rgba(10, 15, 10, 0.85)';
+  ctx.fillStyle = 'rgba(8, 12, 8, 0.9)';
   ctx.fillRect(wx, wy, ww, wh);
-  ctx.strokeStyle = '#2a3a2a';
+  ctx.strokeStyle = '#2a4a2a';
   ctx.lineWidth = 1;
   ctx.strokeRect(wx, wy, ww, wh);
 
-  // Day number
+  // Top accent bar (like a mini title bar)
+  ctx.fillStyle = '#1a2a1a';
+  ctx.fillRect(wx, wy, ww, 14);
+
+  // Calendar icon + "cal" label
+  ctx.font = FONT.size(9);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.greenDim;
+  ctx.fillText('📅 cal', wx + 4, wy + 11);
+
+  // Day number (centered, prominent)
   ctx.textAlign = 'center';
-  ctx.font = FONT.bold(16);
+  ctx.font = FONT.bold(18);
   ctx.fillStyle = COLORS.text;
-  ctx.fillText(`DAY ${state.day}`, wx + ww / 2, wy + 24);
+  ctx.fillText(`DAY ${state.day}`, wx + ww / 2, wy + 36);
 }
 
-/** Money — top-left of desktop, below icons area. */
-function drawMoney(state, ctx) {
+/** Wallet window — small terminal window, below desktop icons. */
+function drawWalletWindow(state, ctx) {
   const L = LAPTOP;
-  ctx.textAlign = 'left';
-  ctx.font = FONT.bold(18);
+  const win = { x: L.screenX + 12, y: L.screenY + 310, w: 130, h: 56, title: 'wallet' };
+  drawTerminalFrame(ctx, win, '#1a3a1a');
+
+  // Money amount
+  ctx.textAlign = 'center';
+  ctx.font = FONT.bold(20);
   ctx.fillStyle = COLORS.green;
-  ctx.fillText(`$${state.money}`, L.screenX + 14, L.screenY + 36);
+  ctx.fillText(`$${state.money}`, win.x + win.w / 2, win.y + 44);
 }
 
 /** Pause overlay. */
-function drawPauseOverlay(state, ctx) {
+function drawPauseOverlay(ctx) {
   const L = LAPTOP;
   ctx.textAlign = 'center';
   ctx.font = FONT.bold(24);

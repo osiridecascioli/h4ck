@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSymbol, checkKey, checkButton } from '../src/v2/rhythm.js';
+import { spawnSymbol, checkKey, checkButton, flushLogLine, seedLog } from '../src/v2/rhythm.js';
 import {
   createStateV2, RHYTHM_SYMBOLS, KEY_MAP,
   REWARD_MIN, REWARD_MAX,
@@ -42,22 +42,23 @@ describe('checkKey', () => {
     assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
   });
 
-  it('tasto corretto genera hackOp e 3-4 activity log entries', () => {
+  it('tasto corretto genera hackOp e 3-4 queued log entries', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
     checkKey(s, 'ArrowLeft');
     assert.ok(s.hackOp);
-    assert.ok(s.activityLog.length >= 3 && s.activityLog.length <= 4,
-      `expected 3-4 log entries, got ${s.activityLog.length}`);
+    // Lines go to logQueue (trickle feed), not directly to activityLog
+    assert.ok(s.logQueue.length >= 3 && s.logQueue.length <= 4,
+      `expected 3-4 queued entries, got ${s.logQueue.length}`);
   });
 
-  it('log entries contengono il job name', () => {
+  it('queued log entries contengono il job name', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
     checkKey(s, 'ArrowLeft');
-    const lastEntry = s.activityLog[s.activityLog.length - 1];
+    const lastEntry = s.logQueue[s.logQueue.length - 1];
     assert.ok(lastEntry.text.includes('MAIL_SERVER_01'));
   });
 
@@ -112,15 +113,41 @@ describe('checkButton', () => {
   });
 });
 
-describe('activityLog', () => {
-  it('accumula entries fino a max 24', () => {
+describe('activityLog trickle feed', () => {
+  it('flushLogLine muove una riga da logQueue a activityLog', () => {
+    const s = createStateV2();
+    s.logQueue.push({ text: 'line 1' }, { text: 'line 2' });
+    flushLogLine(s);
+    assert.equal(s.activityLog.length, 1);
+    assert.equal(s.activityLog[0].text, 'line 1');
+    assert.equal(s.logQueue.length, 1);
+  });
+
+  it('activityLog non supera max 24 dopo flush ripetuti', () => {
+    const s = createStateV2();
+    // Queue 30 lines
+    for (let i = 0; i < 30; i++) {
+      s.logQueue.push({ text: `line ${i}` });
+    }
+    // Flush all
+    while (s.logQueue.length > 0) flushLogLine(s);
+    assert.ok(s.activityLog.length <= 24, `log: ${s.activityLog.length}`);
+  });
+
+  it('seedLog aggiunge 3 righe iniziali a activityLog', () => {
+    const s = createStateV2();
+    seedLog(s);
+    assert.equal(s.activityLog.length, 3);
+    assert.ok(s.activityLog[0].text.includes('initializing'));
+  });
+
+  it('checkKey manda le righe alla queue, non al log diretto', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    for (let i = 0; i < 20; i++) {
-      s.currentSymbol = KEY_MAP[0].symbol;
-      checkKey(s, KEY_MAP[0].key);
-    }
-    assert.ok(s.activityLog.length <= 24, `log: ${s.activityLog.length}`);
-    assert.equal(s.dayHits, 20);
+    s.currentSymbol = KEY_MAP[0].symbol;
+    checkKey(s, KEY_MAP[0].key);
+    // activityLog untouched, lines are in queue
+    assert.equal(s.activityLog.length, 0);
+    assert.ok(s.logQueue.length >= 3);
   });
 });
