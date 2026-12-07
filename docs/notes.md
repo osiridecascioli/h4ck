@@ -121,7 +121,9 @@ Tutti e 3 comprano TUTTO. Questo viola il principio "build, non completismo" —
 
 Il budget giocatore (~$150-170k) è quasi il doppio del costo totale upgrade ($89.6k). I prezzi vanno alzati per arrivare a un target di ~60-70% upgrade comprabili per run.
 
-**Ribilanciamento applicato (v1.75)**: totale upgrade da $89.6k a $167.6k. I v1 restano accessibili (+20-33%), i v2 costano 1-2 giorni mid-game (+75-100%), i v3+ sono aspirazionali (+100-150%). Simulatore: Federico 70% (target), Lorenzo 47% (build greedy, muore giorno 12). La differenza tra i due è già build diversity. Da verificare col prossimo playtest.
+**Ribilanciamento v1.75 (primo tentativo)**: totale da $89.6k a $167.6k. Con error rate del simulatore vecchio (5-25%) sembrava funzionare. Ma i dati reali mostrano error rate ~2-4% (quasi zero errori) → i giocatori guadagnano molto più di quanto il simulatore prevedeva → v1.75 non basta, tutti comprano ancora il 100%.
+
+**Ribilanciamento v2.8 (applicato)**: totale $280k (3.1x v1). Error rate simulatore corretto a valori realistici (T1=4%, T2=3%, T3=2%). Simulatore: Lorenzo 62%, LanT 62%, Federico 76%. Centro del target 60-70%. Da verificare col prossimo playtest.
 
 ---
 
