@@ -75,6 +75,14 @@ Decisione: generici per il prototipo. I nomi realistici diventano progressione n
 
 ---
 
+## Pattern: le opzioni sbagliate devono differire in posizioni casuali
+
+Dal playtest (Lorenzo + osservazione propria): basta memorizzare i primi 3 simboli per dedurre il 4°. Se le opzioni sbagliate differiscono sempre negli ultimi simboli, il giocatore impara a ignorare il resto del pattern. Le differenze devono essere in posizioni **casuali e distribuite** — a volte il primo simbolo è diverso, a volte il terzo, a volte due simboli swappati al centro. Così il giocatore è costretto a memorizzare tutto.
+
+Con Exploit v2 (rimuovi opzione sbagliata) il problema si amplifica: meno opzioni + posizione prevedibile = quasi impossibile sbagliare.
+
+---
+
 ## Pool target: perché non spariscono
 
 I target restano visibili tutto il giorno e cambiano stato (verde/grigio/rosso). Non spariscono per dare feedback visivo: il giocatore vede la sua giornata (quanti verdi, quanti rossi). Dà soddisfazione chiudere tutti verdi.
@@ -98,3 +106,48 @@ Il prossimo upgrade deve costare ~1-2 giorni di guadagno. Questo mantiene la cad
 Con tier 1 avg $350 e combo, un giorno ideale (3 hack perfetti) = ~$2,250. Un giorno realistico = ~$1,200-1,500.
 
 I costi nel design doc sono indicativi. Il bilanciamento reale verrà fatto con playtest e con il simulatore (tools/simulate.py).
+
+---
+
+## Simulazione post-playtest (2026-12-07): prezzi troppo bassi
+
+Dati dal simulatore con le build reali dei 2 tester:
+
+- **Lorenzo**: guadagna $145k, spende $89.6k → compra 21/21 upgrade (100%), $55k inutilizzati
+- **Tester2**: guadagna $158k, spende $89.6k → compra 21/21 upgrade (100%), $68k inutilizzati
+
+Entrambi comprano TUTTO. Questo viola il principio "build, non completismo" — se compri tutto non c'è scelta, non c'è build, non c'è motivo di rigiocare.
+
+Il budget giocatore (~$150k) è quasi il doppio del costo totale upgrade ($89.6k). I prezzi vanno alzati del 40-60% per arrivare a un target di ~60-70% upgrade comprabili per run.
+
+**Ribilanciamento applicato (v1.75)**: totale upgrade da $89.6k a $167.6k. I v1 restano accessibili (+20-33%), i v2 costano 1-2 giorni mid-game (+75-100%), i v3+ sono aspirazionali (+100-150%). Simulatore: Tester2 70% (target), Lorenzo 47% (build greedy, muore giorno 12). La differenza tra i due è già build diversity. Da verificare col prossimo playtest.
+
+---
+
+## Feedback playtest Lorenzo (2026-12-07)
+
+> ⚠️ Singolo feedback — segnali da verificare con più tester prima di agire.
+
+### "Per 12 turni ho fatto la stessa cosa"
+
+Percepisce il loop come ripetitivo: clicca job → memorizza → scegli → prossimo, sempre uguale. Si chiede a posteriori se avrebbe dovuto fare i job al contrario per il combo — segno che il sistema combo non ha comunicato la sua strategia durante il gioco.
+
+**Da verificare**: altri tester sentono la stessa ripetitività? O è specifico di chi compra tutto e rimuove la sfida?
+
+### "La scelta dei lavori ha una sola discriminante: i soldi"
+
+Dentro lo stesso tier, i job sono interscambiabili. Le varianti (mail/web/dns) hanno meccaniche diverse ma Lorenzo non ha percepito una ragione per sceglierne una piuttosto che un'altra.
+
+**Da verificare**: è un problema di comunicazione (le differenze ci sono ma non si vedono) o di design (le differenze sono troppo piccole)?
+
+### "Avevo tutti gli upgrade e una sola scelta corretta"
+
+Con Exploit v1+v2 + poche opzioni, il puzzle scompare. Il ribilanciamento prezzi (v1.75) rende improbabile comprare tutto, ma il problema di design resta se un giocatore investe in Exploit.
+
+**Da verificare col playtest v1.75**: col budget più stretto, i tester investono ancora in entrambi gli Exploit? Se sì, serve un cap minimo (Exploit non riduce mai sotto 2 scelte).
+
+### "Questa è la demo della Fase 1"
+
+Lorenzo suggerisce che il gioco dovrebbe avere una Fase 2 "che cambia le carte in tavola". Collegamento all'analisi Inscryption nelle sezioni sopra.
+
+**Da verificare**: questo è desiderio di profondità (il gioco piace e ne vuole di più) o noia (il gioco non regge e serve salvataggio)? Risposta diversa → azione diversa.
