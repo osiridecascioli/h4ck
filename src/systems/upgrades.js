@@ -38,11 +38,15 @@ export function getDetectionMax(owned) {
 }
 
 /** Variazione detection giornaliera. Base +1, Proxy v1: 0, Proxy v2: -1. */
-export function getDailyDetectionDelta(owned) {
+/** Delta detection giornaliero (base + proxy modifier). */
+export function getDailyDetectionDelta(owned, baseGrowth) {
+  const base = baseGrowth ?? 1;
   const u = getConfig().upgrades;
-  if (owned.has('proxy_v2')) return u.proxy_v2.detDailyMod;
-  if (owned.has('proxy_v1')) return u.proxy_v1.detDailyMod;
-  return 1;
+  // Proxy v1: blocca completamente (delta = 0)
+  // Proxy v2: riduce di 1 dal base (può andare negativo)
+  if (owned.has('proxy_v2')) return base + u.proxy_v2.detDailyMod; // -1
+  if (owned.has('proxy_v1')) return 0; // blocca
+  return base;
 }
 
 /** Auto-hack giornalieri (Scripts). */

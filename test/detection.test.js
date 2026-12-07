@@ -134,26 +134,34 @@ describe('getDetectionMax', () => {
 });
 
 describe('getDailyDetectionDelta', () => {
-  it('base = +1', () => {
+  it('base = +1 (default)', () => {
     assert.equal(getDailyDetectionDelta(new Set()), 1);
   });
 
-  it('Proxy v1 = 0', () => {
-    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1'])), 0);
+  it('base = +2 passato esplicitamente', () => {
+    assert.equal(getDailyDetectionDelta(new Set(), 2), 2);
   });
 
-  it('Proxy v2 = -1', () => {
-    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1', 'proxy_v2'])), -1);
+  it('Proxy v1 = 0 (blocca)', () => {
+    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1']), 2), 0);
   });
 
-  it('Proxy v2 con detection > 0 riduce', () => {
+  it('Proxy v2 con base 1 = 0', () => {
+    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1', 'proxy_v2'])), 0);
+  });
+
+  it('Proxy v2 con base 2 = 1', () => {
+    assert.equal(getDailyDetectionDelta(new Set(['proxy_v1', 'proxy_v2']), 2), 1);
+  });
+
+  it('Proxy v2 con growth 1: delta 0, detection invariata', () => {
     const s = createState();
-    s.day = 5; // past grace period
+    s.day = 5; // growth = 1, proxy_v2: 1-1 = 0
     s.detection = 3;
     s.upgrades.add('proxy_v1');
     s.upgrades.add('proxy_v2');
     nextDay(s);
-    assert.equal(s.detection, 2);
+    assert.equal(s.detection, 3); // invariata
   });
 
   it('detection non scende sotto 0', () => {

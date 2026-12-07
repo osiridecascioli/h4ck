@@ -40,11 +40,11 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   }
   // Mostra se detection salirà a inizio prossimo giorno
   const cfg = getConfig();
-  const isGrowth = state.demoMode
-    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd)
-    : cfg.detection.growthDays.includes(state.day);
-  if (isGrowth) {
-    const delta = getDailyDetectionDelta(state.upgrades);
+  const baseGrowth = state.demoMode
+    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd ? 1 : 0)
+    : (cfg.detection.growth[String(state.day)] || 0);
+  if (baseGrowth > 0) {
+    const delta = getDailyDetectionDelta(state.upgrades, baseGrowth);
     const lethal = det + delta >= detMax;
     if (lethal) {
       ctx.fillStyle = COLORS.magenta;

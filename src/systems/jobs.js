@@ -61,7 +61,8 @@ export function getUnlockedTiers(day, demo) {
  */
 export function generateJobs(day, poolSize, demo) {
   const d = day || 1;
-  const size = poolSize || getConfig().days.jobsPerDay.default;
+  const jpd = getConfig().days.jobsPerDay;
+  const size = poolSize || (jpd[String(d)] ?? jpd.default);
   const tiers = getUnlockedTiers(d, demo);
   const targets = [];
 
@@ -85,7 +86,8 @@ export function generateJobs(day, poolSize, demo) {
     });
   }
 
-  const shuffled = targets.sort(() => Math.random() - 0.5);
+  // Ordina per reward decrescente (finale e day job aggiunti dopo)
+  const shuffled = targets.sort((a, b) => b.reward - a.reward);
 
   // Finale — in cima, non conta come slot
   const cfg = getConfig();
@@ -97,12 +99,14 @@ export function generateJobs(day, poolSize, demo) {
     });
   }
 
-  // Day Job — sempre in fondo, non conta come slot
-  shuffled.push({
-    name: 'Day Job', reward: cfg.dayJob.reward,
-    variant: { tier: 0, actionCost: cfg.dayJob.actionCost },
-    status: 'available', isDayJob: true,
-  });
+  // Day Job — in fondo dal giorno 3+, non conta come slot
+  if (d >= 3) {
+    shuffled.push({
+      name: 'Day Job', reward: cfg.dayJob.reward,
+      variant: { tier: 0, actionCost: cfg.dayJob.actionCost },
+      status: 'available', isDayJob: true,
+    });
+  }
 
   return shuffled;
 }

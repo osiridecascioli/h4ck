@@ -129,7 +129,7 @@ describe('generateJobs con tier multipli', () => {
   });
 
   it('poolSize cambia il numero di target generati', () => {
-    const targets = generateJobs(1, 6);
+    const targets = generateJobs(3, 6); // day 3: 6 job + day job = 7
     assert.equal(targets.length, 7);
   });
 

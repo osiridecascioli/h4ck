@@ -22,11 +22,11 @@ TIERS = {
 }
 TIER_UNLOCK_DAY = {int(k): int(v) for k, v in CFG["tierUnlockDay"].items()}
 COMBO_MULTS = CFG["combo"]["multipliers"]
-GROWTH_DAYS = set(CFG["detection"]["growthDays"])
+GROWTH = {int(k): v for k, v in CFG["detection"]["growth"].items()}
 BASE_DET_MAX = CFG["detection"]["maxBase"]
 MAX_DAYS = CFG["days"]["maxDays"]
 ACTIONS_MAP = CFG["days"]["actionsPerDay"]
-TARGETS_MAP = CFG["days"]["targetsPerDay"]
+TARGETS_MAP = CFG["days"]["jobsPerDay"]
 
 CAT_UNLOCK = {int(v): k.upper() for k, v in CFG["categoryUnlockDay"].items()}
 
@@ -59,8 +59,8 @@ def avg_reward(tier):
     t = TIERS[tier]
     return (t["reward_min"] + t["reward_max"]) / 2
 
-def detection_grows(day):
-    return day in GROWTH_DAYS
+def detection_growth(day):
+    return GROWTH.get(day, 0)
 
 def unlocked_cats(day):
     return {cat for d, cat in CAT_UNLOCK.items() if day >= d}
@@ -101,8 +101,6 @@ class Sim:
         if u.get("auto_pct", 0) > 0:
             self.auto_pct = u["auto_pct"]
         self.combo_bonus += u.get("combo_bonus", 0)
-        if "combo_cap" in u:
-            self.combo_cap = u["combo_cap"]
 
     def try_buy(self, day):
         cats = unlocked_cats(day)
@@ -160,8 +158,7 @@ class Sim:
                     break
             else:
                 idx = min(combo, len(COMBO_MULTS) - 1)
-                mult = min(COMBO_MULTS[idx] + self.combo_bonus,
-                           self.combo_cap)
+                mult = COMBO_MULTS[idx] + self.combo_bonus
                 rew = avg_reward(tier) * mult
                 self.money += rew
                 self.earned += rew
@@ -169,9 +166,16 @@ class Sim:
                 combo += 1
                 used += cost
 
-        if not self.dead and detection_grows(day):
-            self.det += self.det_mod
-            self.det = max(0, self.det)
+        base_g = detection_growth(day)
+        if not self.dead and base_g > 0:
+            # proxy_v1: det_mod=0 → blocks, proxy_v2: det_mod=-1 → base-1
+            if self.det_mod == 0:
+                delta = 0
+            elif self.det_mod < 0:
+                delta = base_g + self.det_mod
+            else:
+                delta = base_g
+            self.det = max(0, self.det + delta)
             if self.det >= self.det_max:
                 self.dead = True
                 self.dead_day = day
@@ -214,32 +218,32 @@ class Sim:
 
 BUILDS = {
     "Balanced": [
-        "cpu_v2", "ram_v2", "script_v1", "scanner_v1", "vpn_v1",
+        "decoder_v2", "ram_v2", "script_v1", "scanner_v1", "vpn_v1",
         "exploit_v1", "overclock_v1", "proxy_v1",
         "ram_v3", "vpn_v2", "script_v2", "scanner_v2",
     ],
     "Rush RAM + Scanner": [
-        "cpu_v2", "ram_v2", "scanner_v1", "ram_v3",
+        "decoder_v2", "ram_v2", "scanner_v1", "ram_v3",
         "scanner_v2", "vpn_v1", "ram_v4", "scanner_v3",
         "overclock_v1", "vpn_v2", "overclock_v2",
     ],
     "Rush Scripts (Auto)": [
-        "cpu_v2", "ram_v2", "script_v1", "script_v2",
+        "decoder_v2", "ram_v2", "script_v1", "script_v2",
         "vpn_v1", "script_v3", "scanner_v1", "ram_v3",
         "vpn_v2", "proxy_v1",
     ],
     "Rush VPN + Proxy (Safety)": [
-        "cpu_v2", "ram_v2", "script_v1", "scanner_v1",
+        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
         "vpn_v1", "vpn_v2", "proxy_v1", "vpn_v3",
         "proxy_v2", "ram_v3",
     ],
     "Rush Exploit + Overclock (DPS)": [
-        "cpu_v2", "ram_v2", "script_v1", "scanner_v1",
+        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
         "vpn_v1", "exploit_v1", "overclock_v1",
         "exploit_v2", "overclock_v2", "vpn_v2",
     ],
     "No VPN (YOLO)": [
-        "cpu_v2", "ram_v2", "script_v1", "scanner_v1",
+        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
         "exploit_v1", "overclock_v1", "ram_v3",
         "overclock_v2", "ram_v4", "scanner_v2", "exploit_v2",
     ],
@@ -247,7 +251,7 @@ BUILDS = {
 
 if __name__ == "__main__":
     print("HACK_RIG Build Simulator v3 (reads game-config.json)")
-    print(f"Detection: +1 on days {sorted(GROWTH_DAYS)}")
+    print(f"Detection growth: {dict(sorted(GROWTH.items()))}")
     print(f"Categories: 1 new per day (day 2-9)")
     print(f"Max days: {MAX_DAYS}, Base det max: {BASE_DET_MAX},"
           f" Total upgrade cost: ${TOTAL_COST:,}")

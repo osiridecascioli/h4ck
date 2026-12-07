@@ -45,19 +45,21 @@ describe('endDayEarly — manuale con 0 azioni', () => {
 });
 
 describe('tutorial progressivo — azioni e job per giorno', () => {
-  it('giorno 1: 1 azione, 2 job + day job', () => {
+  it('giorno 1: 1 azione, 2 job, no day job', () => {
     const s = createState();
     assert.equal(s.actionsLeft, 1);
     assert.equal(s.actionsPerDay, 1);
-    assert.equal(s.jobs.length, 3); // 2 job + day job
+    assert.equal(s.jobs.length, 2); // no day job
+    assert.ok(!s.jobs.some((j) => j.isDayJob));
   });
 
-  it('giorno 2: 2 azioni, 3 job + day job', () => {
+  it('giorno 2: 2 azioni, 3 job, no day job', () => {
     const s = createState();
     nextDay(s); // → day 2
     assert.equal(s.actionsLeft, 2);
     assert.equal(s.actionsPerDay, 2);
-    assert.equal(s.jobs.filter((j) => !j.isDayJob).length, 3);
+    assert.equal(s.jobs.length, 3); // no day job
+    assert.ok(!s.jobs.some((j) => j.isDayJob));
   });
 
   it('giorno 3+: 3 azioni, 4 job + day job', () => {
@@ -192,11 +194,12 @@ describe('nextDay — game over da detection giornaliera', () => {
 });
 
 describe('nextDay — scanner pool size', () => {
-  it('scanner v1: day 2 base 3 + 1 scanner + day job = 5', () => {
+  it('scanner v1: day 3 base 4 + 1 scanner + day job = 6', () => {
     const s = createState();
     s.money = 10000;
+    s.day = 2;
     buyUpgrade(s, 'scanner_v1');
-    nextDay(s); // → day 2: base 3 + scanner 1 = 4 + day job = 5
-    assert.equal(s.jobs.length, 5);
+    nextDay(s); // → day 3: base 4 + scanner 1 = 5 + day job = 6
+    assert.equal(s.jobs.length, 6);
   });
 });

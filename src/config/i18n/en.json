@@ -80,7 +80,7 @@
     "exploit_v1": { "desc": "1 wrong option highlighted in red" },
     "exploit_v2": { "desc": "1 wrong option removed from choices" },
     "overclock_v1": { "desc": "Combo multiplier +0.5 per tier" },
-    "overclock_v2": { "desc": "Combo 5+ reaches x4.0 (instead of x3.0)" },
+    "overclock_v2": { "desc": "Combo multiplier +0.5 per tier (stacks with OC v1)" },
     "scanner_v1": { "desc": "5 jobs in daily pool (base 4)" },
     "scanner_v2": { "desc": "6 jobs in daily pool" },
     "scanner_v3": { "desc": "7 jobs in daily pool" }

@@ -31,7 +31,7 @@ describe('createState', () => {
     assert.equal(s.actionsLeft, 1); // Day 1: 1 azione
     assert.equal(s.combo, 0);
     assert.equal(s.hack, null);
-    assert.equal(s.jobs.length, 3); // Day 1: 2 job + Day Job
+    assert.equal(s.jobs.length, 2); // Day 1: 2 job, no Day Job
     assert.equal(s.showDayEnd, false);
   });
 });

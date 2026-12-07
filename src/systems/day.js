@@ -51,14 +51,13 @@ export function checkGameOver(state) {
 
 /** Avanza al giorno successivo. */
 export function nextDay(state) {
-  // Detection sale nei giorni definiti dal config
+  // Detection sale nei giorni definiti da config.detection.growth
   const cfg = getConfig();
-  const detDays = cfg.detection.growthDays;
-  const detDay = state.demoMode
-    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd)
-    : detDays.includes(state.day);
-  if (detDay) {
-    const delta = getDailyDetectionDelta(state.upgrades);
+  const baseGrowth = state.demoMode
+    ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd ? 1 : 0)
+    : (cfg.detection.growth[String(state.day)] || 0);
+  if (baseGrowth > 0) {
+    const delta = getDailyDetectionDelta(state.upgrades, baseGrowth);
     state.detection = Math.max(0, state.detection + delta);
   }
 

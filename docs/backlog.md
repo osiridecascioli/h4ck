@@ -48,8 +48,11 @@
 - **Sequence Memory** (Simon Says): nuovo tipo di minigame, sbloccabile via upgrade. Mostra sequenza, nasconde, riproduci. Scalabilità: lunghezza 3→7, simboli 4→6.
 - **Naming realistico per tier avanzati**: i nomi generici (mail_server) evolvono in nomi di servizi reali (dovecot, nginx, bind) come progressione narrativa. All'inizio hackeri "mail_server", da esperto hackeri "dovecot".
 - **Trama**: sessione futura dedicata. Framework pronto (target con nomi narrativi, messaggi tra un giorno e l'altro).
-- **Detection scaling**: la detection giornaliera potrebbe accelerare nei giorni avanzati (+2/giorno dal giorno 8?)
-- **Bilanciamento difficoltà varianti**: 5 simboli (dns) percepiti come molto più difficili di 4. Compensare con più tempo, meno opzioni, o reward più alto.
+- ~~**Detection scaling**~~: IMPLEMENTATO — progressione accelerata (vedi playtest-feedback-02 punto 14)
+- ~~**Bilanciamento difficoltà varianti**~~: IMPLEMENTATO — redesign varianti per tier (vedi playtest-feedback-01 punto 18)
+- **Megacorp: soglia minima azioni**: "tutte le azioni" ma 1 o 7 è uguale. Serve soglia minima di entrata, oppure bonus per azioni extra. Da ragionare.
+- **Megacorp: costo detection**: il finale dovrebbe dare una botta di detection, non solo costare azioni. Crea tensione e rende VPN/Proxy più importanti per il finale.
+- **Più categorie upgrade**: con il ribilanciamento prezzi il giocatore compra ancora troppo. Servono forse più categorie per forzare scelte di build.
 
 ---
 

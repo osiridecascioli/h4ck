@@ -90,7 +90,7 @@ describe('resetGame', () => {
     resetGame(s);
 
     assert.notEqual(s.jobs, oldTargets);
-    assert.equal(s.jobs.length, 3); // Day 1: 2 job + Day Job
+    assert.equal(s.jobs.length, 2); // Day 1: 2 job, no Day Job
   });
 
   it('effetti visivi resettati', () => {

@@ -1,7 +1,7 @@
 {
   "detection": {
     "maxBase": 7,
-    "growthDays": [3, 5, 7, 9, 11, 13, 15],
+    "growth": { "3": 1, "5": 1, "7": 1, "9": 2, "11": 2, "13": 3, "15": 4 },
     "gracePeriod": 2
   },
 
@@ -48,7 +48,7 @@
     "exploit_v1":  { "cat": "exploit",  "cost": 2100,  "revealWrong": 1 },
     "exploit_v2":  { "cat": "exploit",  "cost": 6000,  "reduceOptions": 1 },
     "overclock_v1":{ "cat": "overclock","cost": 2400,  "comboBonus": 0.5 },
-    "overclock_v2":{ "cat": "overclock","cost": 7200,  "comboCap": 4.0 },
+    "overclock_v2":{ "cat": "overclock","cost": 7200,  "comboBonus": 0.5 },
     "scanner_v1":  { "cat": "scanner",  "cost": 1500,  "extraTargets": 1 },
     "scanner_v2":  { "cat": "scanner",  "cost": 4200,  "extraTargets": 1 },
     "scanner_v3":  { "cat": "scanner",  "cost": 9600,  "extraTargets": 1 }
@@ -60,10 +60,7 @@
   },
 
   "combo": {
-    "multipliers": [1.0, 1.5, 2.0, 2.5, 3.0],
-    "overclockV1Bonus": 0.5,
-    "overclockV2Threshold": 5,
-    "overclockV2Cap": 4.0
+    "multipliers": [1.0, 1.5, 2.0, 2.5, 3.0]
   },
 
   "pattern": {

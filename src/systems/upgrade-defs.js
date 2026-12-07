@@ -23,7 +23,7 @@ const DEFS_STATIC = [
   { id: 'exploit_v1', category: 'exploit', name: 'Exploit v1', short: '1 marked ✗' },
   { id: 'exploit_v2', category: 'exploit', name: 'Exploit v2', short: '-1 option' },
   { id: 'overclock_v1', category: 'overclock', name: 'OC v1', short: '+0.5 combo' },
-  { id: 'overclock_v2', category: 'overclock', name: 'OC v2', short: 'x4.0 max' },
+  { id: 'overclock_v2', category: 'overclock', name: 'OC v2', short: '+0.5 combo' },
   { id: 'scanner_v1', category: 'scanner', name: 'Scanner v1', short: '5 targets' },
   { id: 'scanner_v2', category: 'scanner', name: 'Scanner v2', short: '6 targets' },
   { id: 'scanner_v3', category: 'scanner', name: 'Scanner v3', short: '7 targets' },

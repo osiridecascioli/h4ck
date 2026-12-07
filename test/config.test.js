@@ -18,10 +18,11 @@ describe('config loader', () => {
     }
   });
 
-  it('detection ha maxBase e growthDays', () => {
+  it('detection ha maxBase e growth (oggetto giorno → importo)', () => {
     const d = getConfig().detection;
     assert.equal(typeof d.maxBase, 'number');
-    assert.ok(Array.isArray(d.growthDays));
+    assert.equal(typeof d.growth, 'object');
+    assert.ok(d.growth['3'] >= 1, 'giorno 3 deve avere growth');
   });
 
   it('upgrades contiene tutti gli id attesi', () => {

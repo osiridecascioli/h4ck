@@ -25,9 +25,9 @@ describe('randomReward', () => {
 });
 
 describe('generateJobs', () => {
-  it('restituisce il numero corretto di target', () => {
+  it('restituisce il numero corretto di target (day 1: 2)', () => {
     const targets = generateJobs();
-    assert.equal(targets.length, 5);
+    assert.equal(targets.length, 2); // day 1: 2 job, no day job
   });
 
   it('ogni target ha name e reward', () => {
