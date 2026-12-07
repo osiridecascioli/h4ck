@@ -18,7 +18,7 @@ if (loader) loader.style.display = 'none';
 const root = document.getElementById('v2-root');
 root.style.display = 'block';
 
-// Responsive scaling — scale #v2-root to fit window (like canvas did)
+// Responsive scaling — scale #v2-root to fit window, centered
 function resizeRoot() {
   const baseW = 1280;
   const baseH = 720;
@@ -26,12 +26,10 @@ function resizeRoot() {
     window.innerWidth / baseW,
     window.innerHeight / baseH,
   );
-  root.style.transform = `scale(${scale})`;
+  const offsetX = (window.innerWidth - baseW * scale) / 2;
+  const offsetY = (window.innerHeight - baseH * scale) / 2;
+  root.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
   root.style.transformOrigin = 'top left';
-  // Center horizontally
-  const scaledW = baseW * scale;
-  const offsetX = Math.max(0, (window.innerWidth - scaledW) / 2);
-  root.style.marginLeft = `${offsetX}px`;
 }
 resizeRoot();
 window.addEventListener('resize', resizeRoot);

@@ -135,8 +135,8 @@
 
 /* exploit_runner — back left */
 #exploit-runner {
-  left: 28px; top: 28px;
-  width: 360px; height: 440px;
+  left: 46px; top: 146px;
+  width: 260px; height: 330px;
   border-color: #1a3020;
   z-index: 1;
 }
@@ -150,8 +150,8 @@
 
 /* activity_log — back right */
 #activity-log {
-  left: 570px; top: 22px;
-  width: 300px; height: 450px;
+  left: 700px; top: 100px;
+  width: 170px; height: 350px;
   border-color: #1a3020;
   z-index: 2;
 }
@@ -179,8 +179,8 @@
 
 /* hack_session — center, largest, front */
 #hack-session {
-  left: 110px; top: 35px;
-  width: 640px; height: 420px;
+  left: 125px; top: 45px;
+  width: 630px; height: 395px;
   border-color: #00cc33;
   z-index: 4;
 }
@@ -288,16 +288,16 @@
   color: #ffdd00;
 }
 
-/* === Day-end overlay === */
+/* === Day-end overlay (inside #hack-session) === */
 #day-end-overlay {
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.85);
+  top: 22px; left: 0; right: 0; bottom: 0;
+  background: rgba(2,8,4,0.98);
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  z-index: 50;
+  z-index: 10;
 }
 #day-end-overlay.visible { display: flex; }
 #day-end-overlay .de-title {
