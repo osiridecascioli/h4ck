@@ -4,6 +4,7 @@ import { buyUpgrade } from './systems/upgrades.js';
 import { hitTest } from './ui/render-utils.js';
 import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
 import { switchLanguage, getCurrentLang } from './config/i18n/i18n.js';
+import { initAudio } from './audio.js';
 export { updateCursor } from './input-cursor.js';
 
 /** Salta la splash e passa al gameplay. */
@@ -15,6 +16,7 @@ function skipSplash(state) {
 
 /** Gestisce click sul canvas. */
 export function handleClick(state, mx, my) {
+  initAudio();
   if (state.phase === 'splash') { skipSplash(state); return; }
 
   // Lingua — sempre cliccabile
@@ -85,6 +87,7 @@ function handleRigNav(state, e) {
 
 /** Gestisce keydown. */
 export function handleKeydown(state, e) {
+  initAudio();
   if (state.phase === 'splash') {
     if (['Alt', 'Control', 'Meta', 'Shift', 'Tab'].includes(e.key)) return;
     skipSplash(state); return;

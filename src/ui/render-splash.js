@@ -5,6 +5,7 @@
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { VERSION } from '../version.js';
+import { playBoot } from '../audio.js';
 
 const W = CANVAS.width;
 const H = CANVAS.height;
@@ -27,7 +28,9 @@ const BAR_CHARS = 30;
 export function updateSplash(splash, dt) {
   splash.elapsed += dt;
   splash.progress = Math.min(1, splash.elapsed / TOTAL_MS);
-  splash.visibleLines = Math.min(LINES.length, Math.floor(splash.elapsed / STEP_MS) + 1);
+  const newVisible = Math.min(LINES.length, Math.floor(splash.elapsed / STEP_MS) + 1);
+  if (newVisible > splash.visibleLines) playBoot(newVisible - 1);
+  splash.visibleLines = newVisible;
   splash.showPrompt = splash.elapsed >= TOTAL_MS + DONE_PAUSE;
 }
 

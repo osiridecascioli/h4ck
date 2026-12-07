@@ -13,6 +13,7 @@ import {
   getUnlockedCategories,
 } from './upgrades.js';
 import { TIMING } from '../utils/constants.js';
+import { playDayChange, playGameOverBad } from '../audio.js';
 
 /** Aggiunge un testo volante. */
 function addFlyingText(state, text, color, offsetY) {
@@ -44,6 +45,7 @@ export function checkGameOver(state) {
   const max = getDetectionMax(state.upgrades);
   if (state.detection >= max) {
     state.gameOver = true;
+    playGameOverBad();
     return true;
   }
   return false;
@@ -65,6 +67,7 @@ export function nextDay(state) {
   if (checkGameOver(state)) return;
 
   state.day += 1;
+  playDayChange();
   const baseActions = getActionsForDay(state.day);
   const totalActions = baseActions + getExtraActions(state.upgrades);
   state.actionsPerDay = totalActions;

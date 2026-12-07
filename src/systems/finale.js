@@ -8,6 +8,7 @@ import { generateRound } from './pattern.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
 import { checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
+import { playGameOverGood } from '../audio.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 
 /** Round definitions dal config (con similarOptions: true default). */
@@ -81,6 +82,7 @@ export function finishFinaleFeedback(state) {
       h.job.status = 'hacked';
       state.hack = null;
       state.finaleComplete = true;
+      playGameOverGood();
       return;
     }
 

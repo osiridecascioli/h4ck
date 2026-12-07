@@ -3,6 +3,7 @@
  * Definitions live in upgrade-defs.js. Values from game-config.json.
  */
 import { getConfig } from '../config/config.js';
+import { playUpgradeBuy } from '../audio.js';
 import { getUpgradeDefs, UPGRADE_CATEGORIES } from './upgrade-defs.js';
 
 export { UPGRADE_CATEGORIES, getUpgradeDefs as UPGRADE_DEFS };
@@ -121,6 +122,7 @@ export function buyUpgrade(state, upgradeId) {
   if (state.stats) state.stats.spent += def.cost;
   state.upgrades.add(def.id);
   if (state.upgradeLog) state.upgradeLog.push({ id: def.id, day: state.day, cost: def.cost });
+  playUpgradeBuy();
 
   // RAM incrementa azioni
   if (def.category === 'ram') {
