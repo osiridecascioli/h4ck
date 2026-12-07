@@ -219,9 +219,9 @@ La durata attuale è ~5 minuti per run. L'obiettivo originale era 10-20 minuti m
 
 ---
 
-## DECISIONE APERTA: direzione del gioco (2026-12-07)
+## DECISIONE PRESA: direzione incremental/casual (2026-12-08)
 
-> ⛔ Da affrontare nella prossima sessione design. Non procedere con feature nuove prima di questa decisione.
+> ✅ Decisione presa. Il gioco va nella direzione **incremental/casual (Opzione A)**.
 
 ### L'evidenza
 
@@ -242,9 +242,30 @@ Il piacere è nel rischio, nella scelta tattica, nel "ce l'ho fatta per un pelo"
 **Opzione C — Ibrido a fasi (proposta Lorenzo)**
 Fase 1 casual (impari, cresci, facile), Fase 2 cambia le regole (nuove meccaniche, più sfida), Fase 3 finale con bivio. Richiede più contenuto ma potrebbe soddisfare entrambi i profili.
 
+### Decisione e ragionamento
+
+**Scelta: Opzione A — Incremental vero (casual-first).**
+
+Motivazioni:
+- Il prototipo è già più vicino al casual (memory troppo facile = perfetto per un incremental)
+- Il lavoro di polish fatto (ticker, splash, audio, icone) è esattamente il "juice" che serve a un incremental
+- Il mercato itch ha molti incrementali meccanicamente brutti — uno fatto bene si distingue
+- L'ibrido (C) è scartato: rischia gli stessi problemi attuali (né carne né pesce)
+- Il gioco sfida (B) resta un obiettivo futuro, forkabile dal tag `v1.0-pre-casual` quando ci sarà energia e una base solida
+
+**Opzione B non è cancellata** — il codice attuale è taggato `v1.0-pre-casual` come punto di fork. Quando si vorrà fare il gioco sfida, si parte da lì.
+
 ### Cosa è certo indipendentemente dalla scelta
 
 - Il memory da solo non basta. Va cambiato, affiancato o reso opzionale.
 - La detection va o comunicata molto meglio o ripensata come meccanica.
 - I primi 3-4 giorni sono piatti per tutti — l'onboarding è troppo lento.
 - Il finale funziona — è l'unica parte che genera engagement positivo.
+
+### Prossimi passi (direzione casual)
+
+- Più automazione prima (Scripts arriva troppo tardi)
+- Più cose che si muovono da sole — il "rush" degli incremental
+- Scaling visivo (rig che cresce, numeri che volano, feedback costante)
+- Detection come flavour, non come minaccia
+- Memory facile/veloce, si automatizza presto
