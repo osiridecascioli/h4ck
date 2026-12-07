@@ -26,18 +26,18 @@ export const FONT = {
   bold: (px) => `bold ${px}px "Courier New", Courier, monospace`,
 };
 
-/** Dimensioni canvas di riferimento */
+/** Dimensioni canvas logiche di riferimento (16:9) */
 export const CANVAS = {
-  width: 900,
-  height: 600,
+  width: 1280,
+  height: 720,
 };
 
 /** Layout split */
 export const LAYOUT = {
-  leftW: 300,
-  dividerX: 310,
-  rightX: 320,
-  rightW: 570,
+  leftW: 420,
+  dividerX: 432,
+  rightX: 444,
+  rightW: 836,
 };
 
 /** Durate animazioni (ms) */

@@ -64,9 +64,9 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
 
   // Number key hint + Name
   ctx.fillStyle = isActive ? COLORS.cyan : selectable ? COLORS.gray : COLORS.grayDark;
-  ctx.font = FONT.bold(11);
+  ctx.font = FONT.bold(12);
   ctx.textAlign = 'left';
-  ctx.fillText(`${i + 1}`, x0 + 8, y + 16);
+  ctx.fillText(`${i + 1}`, x0 + 10, y + 20);
 
   const nameColor = t.isDayJob ? COLORS.grayLight
     : (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
@@ -74,11 +74,11 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     : st === 'skipped' ? COLORS.gray
     : (canClick || isActive) ? COLORS.white : COLORS.gray;
   ctx.fillStyle = nameColor;
-  ctx.font = FONT.bold(12);
-  ctx.fillText(t.name, x0 + 24, y + 16);
+  ctx.font = FONT.bold(14);
+  ctx.fillText(t.name, x0 + 28, y + 20);
 
   // Variant + tier + cost + status (seconda riga)
-  ctx.font = FONT.size(9);
+  ctx.font = FONT.size(10);
   let line2;
   let detRisk = '';
   const tier = t.variant ? t.variant.tier : 1;
@@ -100,11 +100,11 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     else if (st === 'skipped') line2 += '  SKIPPED';
     else if (tier >= 2) detRisk = ` ⚠+${tier} DET`;
   }
-  ctx.fillText(line2, x0 + 24, y + 32);
+  ctx.fillText(line2, x0 + 28, y + 38);
   if (detRisk) {
-    const riskX = x0 + 24 + ctx.measureText(line2).width;
+    const riskX = x0 + 28 + ctx.measureText(line2).width;
     ctx.fillStyle = tier >= 3 ? COLORS.magenta : COLORS.yellow;
-    ctx.fillText(detRisk, riskX, y + 32);
+    ctx.fillText(detRisk, riskX, y + 38);
   }
 
   // Reward
@@ -112,7 +112,7 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     : (st === 'hacked' || st === 'auto-hacked') ? COLORS.greenDim
     : st === 'failed' ? COLORS.grayDark
     : COLORS.green;
-  ctx.font = FONT.bold(14);
+  ctx.font = FONT.bold(16);
   ctx.textAlign = 'right';
-  ctx.fillText(`$${t.reward}`, x0 + cardW - 8, y + 26);
+  ctx.fillText(`$${t.reward}`, x0 + cardW - 10, y + 32);
 }

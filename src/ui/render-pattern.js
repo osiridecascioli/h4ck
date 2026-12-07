@@ -35,13 +35,13 @@ function drawIdle(state, ctx, cx, H) {
   const cursor = blink ? '█' : ' ';
 
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(14);
+  ctx.font = FONT.size(16);
   ctx.textAlign = 'center';
   ctx.fillText(`> ${msgs[msgIdx]}${cursor}`, cx, H / 2 - 10);
 
   ctx.fillStyle = COLORS.gray;
-  ctx.font = FONT.size(11);
-  ctx.fillText(t('hack.selectHint', { n: state.jobs.length }), cx, H / 2 + 20);
+  ctx.font = FONT.size(13);
+  ctx.fillText(t('hack.selectHint', { n: state.jobs.length }), cx, H / 2 + 24);
 
   state.optionBoxes = [];
   state.upgradeBoxes = [];
@@ -50,26 +50,26 @@ function drawIdle(state, ctx, cx, H) {
 /** Header comune durante hack: target name + reward + separator. */
 function drawHackHeader(ctx, h, cx) {
   ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.text;
-  ctx.font = FONT.size(13);
+  ctx.font = FONT.size(15);
   ctx.textAlign = 'center';
-  ctx.fillText(`${t('hack.hacking')} ${h.job.name}`, cx, 35);
+  ctx.fillText(`${t('hack.hacking')} ${h.job.name}`, cx, 42);
 
   if (h.isFinale) {
     ctx.fillStyle = COLORS.yellow;
-    ctx.font = FONT.bold(12);
+    ctx.font = FONT.bold(14);
     ctx.textAlign = 'left';
-    ctx.fillText(`${t('hack.round')} ${h.finaleRound + 1}/${h.totalRounds}`, L.rightX + 15, 35);
+    ctx.fillText(`${t('hack.round')} ${h.finaleRound + 1}/${h.totalRounds}`, L.rightX + 20, 42);
   } else {
     ctx.fillStyle = COLORS.green;
-    ctx.font = FONT.size(13);
+    ctx.font = FONT.size(15);
     ctx.textAlign = 'left';
-    ctx.fillText(`$${h.job.reward}`, L.rightX + 15, 35);
+    ctx.fillText(`$${h.job.reward}`, L.rightX + 20, 42);
   }
 
   ctx.strokeStyle = COLORS.grayDark;
   ctx.beginPath();
-  ctx.moveTo(L.rightX + 15, 50);
-  ctx.lineTo(L.rightX + L.rightW - 15, 50);
+  ctx.moveTo(L.rightX + 20, 60);
+  ctx.lineTo(L.rightX + L.rightW - 20, 60);
   ctx.stroke();
 }
 
@@ -78,22 +78,22 @@ function drawMemorize(state, ctx, h, cx) {
   const { round } = h;
 
   ctx.fillStyle = COLORS.cyan;
-  ctx.font = FONT.bold(14);
+  ctx.font = FONT.bold(16);
   ctx.textAlign = 'center';
-  ctx.fillText(t('hack.memorize'), cx, 85);
+  ctx.fillText(t('hack.memorize'), cx, 100);
 
   const symCount = round.key.length;
-  const fontSize = symCount >= 6 ? 26 : 34;
-  const spacing = symCount >= 6 ? ' ' : '  ';
+  const fontSize = symCount >= 6 ? 32 : 42;
+  const spacing = symCount >= 6 ? '  ' : '   ';
   ctx.fillStyle = COLORS.white;
   ctx.font = FONT.bold(fontSize);
-  ctx.fillText(round.key.join(spacing), cx, 140);
+  ctx.fillText(round.key.join(spacing), cx, 170);
 
   // Timer bar
-  const barW = 200;
-  const barH = 4;
+  const barW = 260;
+  const barH = 5;
   const barX = cx - barW / 2;
-  const barY = 170;
+  const barY = 200;
   const totalTime = getMemorizeTime(state);
   const pct = Math.max(0, h.memorizeTimer / totalTime);
   ctx.fillStyle = COLORS.grayDark;
@@ -106,8 +106,8 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.fillText(`${Math.ceil(h.memorizeTimer / 1000)}s`, cx, barY + 20);
 
   // Clickable skip button
-  const skipW = 140;
-  const skipH = 28;
+  const skipW = 160;
+  const skipH = 32;
   const skipX = cx - skipW / 2;
   const skipY = barY + 26;
   const skipBox = { x: skipX, y: skipY, w: skipW, h: skipH };
@@ -118,7 +118,7 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.roundRect(skipX, skipY, skipW, skipH, 4);
   ctx.stroke();
   ctx.fillStyle = COLORS.gray;
-  ctx.font = FONT.size(10);
+  ctx.font = FONT.size(11);
   ctx.fillText(t('hack.skipTimer'), cx, skipY + skipH / 2 + 4);
 
   state.optionBoxes = [];

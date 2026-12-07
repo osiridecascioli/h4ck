@@ -107,8 +107,8 @@ export function addFlyingText(state, text, color, offsetY) {
   state.effects.push({
     text,
     color,
-    x: 610,
-    y: 150 + (offsetY || 0),
+    x: 862,
+    y: 180 + (offsetY || 0),
     vy: -1.5,
     alpha: 1.0,
     time: TIMING.flyDuration,

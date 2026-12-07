@@ -24,14 +24,14 @@ export function drawEnding(state, ctx, W, H) {
   for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
 
   const cx = W / 2;
-  let y = 100;
+  let y = 120;
 
   // Header
   ctx.fillStyle = COLORS.green;
-  ctx.font = FONT.bold(36);
+  ctx.font = FONT.bold(42);
   ctx.textAlign = 'center';
   ctx.fillText(t('ending.title'), cx, y);
-  y += 60;
+  y += 70;
 
   // Stats
   const stats = state.stats || {};
@@ -46,9 +46,9 @@ export function drawEnding(state, ctx, W, H) {
     [t('ending.detection'), `${state.detection}/${detMax}`],
   ];
 
-  ctx.font = FONT.size(18);
-  const labelX = cx - 140;
-  const valueX = cx + 60;
+  ctx.font = FONT.size(20);
+  const labelX = cx - 160;
+  const valueX = cx + 80;
 
   for (const [label, value] of lines) {
     ctx.fillStyle = COLORS.textDim;
@@ -57,13 +57,13 @@ export function drawEnding(state, ctx, W, H) {
     ctx.fillStyle = COLORS.green;
     ctx.textAlign = 'left';
     ctx.fillText(value, valueX, y);
-    y += 32;
+    y += 36;
   }
 
   // Footer
-  y += 20;
+  y += 24;
   ctx.fillStyle = COLORS.cyan;
-  ctx.font = FONT.bold(14);
+  ctx.font = FONT.bold(16);
   ctx.textAlign = 'center';
   ctx.fillText('> SYSTEM COMPROMISED_', cx, y);
 

@@ -29,33 +29,33 @@ export function renderRig(state, ctx) {
 
   // Header
   ctx.fillStyle = COLORS.cyan;
-  ctx.font = FONT.bold(20);
+  ctx.font = FONT.bold(24);
   ctx.textAlign = 'center';
   const title = shopMode ? t('rig.header') : t('rig.headerIdle');
-  ctx.fillText(title, W / 2, 35);
+  ctx.fillText(title, W / 2, 42);
   if (shopMode) {
     ctx.fillStyle = COLORS.green;
-    ctx.font = FONT.bold(16);
-    ctx.fillText(`$${state.money}`, W / 2, 58);
+    ctx.font = FONT.bold(20);
+    ctx.fillText(`$${state.money}`, W / 2, 68);
   }
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(11);
-  ctx.fillText(t('rig.close'), W / 2, shopMode ? 76 : 58);
+  ctx.font = FONT.size(12);
+  ctx.fillText(t('rig.close'), W / 2, shopMode ? 88 : 68);
 
   const unlockedIds = getUnlockedCategories(state.day, state.demoMode);
   const visibleCats = UPGRADE_CATEGORIES.filter((c) => unlockedIds.includes(c.id));
 
   // Grid layout
   const maxCols = 4;
-  const colW = 110;
-  const colGap = 6;
-  const nodeH = 48;
-  const nodeGap = 5;
+  const colW = 150;
+  const colGap = 10;
+  const nodeH = 56;
+  const nodeGap = 6;
   const maxNodes = 3;
-  const catHeaderH = 20;
+  const catHeaderH = 24;
   const catBlockH = catHeaderH + maxNodes * (nodeH + nodeGap);
-  const rowGap = 14;
-  const headerY = shopMode ? 86 : 68;
+  const rowGap = 18;
+  const headerY = shopMode ? 100 : 80;
 
   let hoveredUpgrade = null;
   let hoveredBox = null;
@@ -78,9 +78,9 @@ export function renderRig(state, ctx) {
     const rowY = headerY + row * (catBlockH + rowGap);
 
     ctx.fillStyle = cat.color;
-    ctx.font = FONT.bold(12);
+    ctx.font = FONT.bold(14);
     ctx.textAlign = 'center';
-    ctx.fillText(cat.label, cx + colW / 2, rowY + 14);
+    ctx.fillText(cat.label, cx + colW / 2, rowY + 17);
 
     const nodeStartY = rowY + catHeaderH;
     const catNodes = [];

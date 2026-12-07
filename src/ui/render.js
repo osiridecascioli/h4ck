@@ -48,7 +48,7 @@ export function render(state, ctx) {
   // Left panel
   drawHud(state, ctx);
   drawJobs(state, ctx, H);
-  drawRig(state, ctx, 15, L.leftW - 30);
+  drawRig(state, ctx, 20, L.leftW - 40);
 
   // Right panel
   drawPattern(state, ctx, H);
@@ -99,7 +99,7 @@ function drawEffects(state, ctx) {
   for (const e of state.effects) {
     ctx.globalAlpha = e.alpha;
     ctx.fillStyle = COLORS[e.color] || e.color;
-    ctx.font = FONT.bold(22);
+    ctx.font = FONT.bold(26);
     ctx.textAlign = 'center';
     ctx.fillText(e.text, e.x, e.y);
   }

@@ -5,7 +5,7 @@ import { loadConfig } from './config/config.js';
 import { loadI18n } from './config/i18n/i18n.js';
 import { createState, update } from './game.js';
 import { render } from './ui/render.js';
-import { CANVAS } from './utils/constants.js';
+import { CANVAS, LAYOUT } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
 import { updateCursor, handleClick, handleKeydown } from './input.js';
 
@@ -20,6 +20,17 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 canvas.width = CANVAS.width;
 canvas.height = CANVAS.height;
+
+/** Scala il canvas CSS per riempire la finestra mantenendo 16:9. */
+function resizeCanvas() {
+  const winW = window.innerWidth;
+  const winH = window.innerHeight;
+  const scale = Math.min(winW / CANVAS.width, winH / CANVAS.height);
+  canvas.style.width = `${Math.floor(CANVAS.width * scale)}px`;
+  canvas.style.height = `${Math.floor(CANVAS.height * scale)}px`;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
 
 const state = createState();
 
@@ -45,7 +56,7 @@ canvas.addEventListener('mouseleave', () => {
 // --- Mouse wheel (job list scroll) ---
 canvas.addEventListener('wheel', (e) => {
   if (state.showRig || state.showDayEnd || state.gameOver) return;
-  if (!state.mouse || state.mouse.x > 280) return;
+  if (!state.mouse || state.mouse.x > LAYOUT.leftW - 20) return;
   e.preventDefault();
   state.jobScroll += e.deltaY > 0 ? 40 : -40;
   state.jobScroll = Math.max(0, state.jobScroll);

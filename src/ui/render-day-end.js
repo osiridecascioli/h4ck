@@ -17,13 +17,13 @@ export function drawDayEndOverlay(state, ctx, W, H) {
 
   const cx = W / 2;
   ctx.fillStyle = COLORS.cyan;
-  ctx.font = FONT.bold(24);
+  ctx.font = FONT.bold(28);
   ctx.textAlign = 'center';
-  ctx.fillText(t('dayEnd.title', { day: state.day }), cx, H / 2 - 60);
+  ctx.fillText(t('dayEnd.title', { day: state.day }), cx, H / 2 - 70);
 
   ctx.fillStyle = COLORS.green;
-  ctx.font = FONT.bold(20);
-  ctx.fillText(`$${state.money}`, cx, H / 2 - 25);
+  ctx.font = FONT.bold(24);
+  ctx.fillText(`$${state.money}`, cx, H / 2 - 30);
   const detMax = getDetectionMax(state.upgrades);
   const det = state.detection;
   let extraY = 0;
@@ -113,16 +113,16 @@ export function drawGameOver(state, ctx, W, H) {
 
   const cx = W / 2;
   ctx.fillStyle = COLORS.magenta;
-  ctx.font = FONT.bold(32);
+  ctx.font = FONT.bold(38);
   ctx.textAlign = 'center';
-  ctx.fillText(t('dayEnd.detected'), cx, H / 2 - 30);
+  ctx.fillText(t('dayEnd.detected'), cx, H / 2 - 40);
 
   ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(14);
+  ctx.font = FONT.size(16);
   ctx.fillText(t('dayEnd.gameOver'), cx, H / 2 + 10);
 
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(12);
+  ctx.font = FONT.size(14);
   ctx.fillText(t('dayEnd.daySummary', { day: state.day, money: state.money }), cx, H / 2 + 40);
 
   // Restart button

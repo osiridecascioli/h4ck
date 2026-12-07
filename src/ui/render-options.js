@@ -8,7 +8,7 @@ function isHovered(state, box) { return state.mouse && hitTest(state.mouse.x, st
 /** Dimensioni opzioni in base al numero. */
 function optLayout(count) {
   const many = count > 4;
-  return { optW: 240, optH: many ? 48 : 60, gap: many ? 8 : 14, startY: 205 };
+  return { optW: 320, optH: many ? 56 : 70, gap: many ? 10 : 16, startY: 250 };
 }
 
 /** Fase scelta: pattern nascosto + opzioni + skip. */
@@ -17,25 +17,25 @@ export function drawChoose(state, ctx, h, cx) {
 
   // Pattern nascosto
   ctx.fillStyle = COLORS.grayDark;
-  ctx.font = FONT.size(14);
+  ctx.font = FONT.size(16);
   ctx.textAlign = 'center';
-  ctx.fillText(t('hack.keyHidden'), cx, 85);
+  ctx.fillText(t('hack.keyHidden'), cx, 100);
 
   const keyLen = round.key.length;
-  const hiddenSize = keyLen >= 6 ? 26 : 34;
-  const hiddenSpace = keyLen >= 6 ? ' ' : '  ';
+  const hiddenSize = keyLen >= 6 ? 32 : 42;
+  const hiddenSpace = keyLen >= 6 ? '  ' : '   ';
   ctx.font = FONT.bold(hiddenSize);
-  ctx.fillText(round.key.map(() => '?').join(hiddenSpace), cx, 140);
+  ctx.fillText(round.key.map(() => '?').join(hiddenSpace), cx, 170);
 
   ctx.strokeStyle = COLORS.grayDark;
   ctx.beginPath();
-  ctx.moveTo(cx - 120, 165);
-  ctx.lineTo(cx + 120, 165);
+  ctx.moveTo(cx - 150, 198);
+  ctx.lineTo(cx + 150, 198);
   ctx.stroke();
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(11);
+  ctx.font = FONT.size(13);
   const visCount = round.options.length - (h.hiddenOptions ? h.hiddenOptions.size : 0);
-  ctx.fillText(t('hack.matchPattern', { n: visCount }), cx, 185);
+  ctx.fillText(t('hack.matchPattern', { n: visCount }), cx, 225);
   drawOptions(state, ctx, h, cx);
   drawSkipButton(state, ctx, h, cx);
 }
@@ -75,21 +75,21 @@ function drawOptions(state, ctx, h, cx) {
     // Marked badge
     if (isMarked && !feedback) {
       ctx.fillStyle = COLORS.magenta;
-      ctx.font = FONT.bold(9);
+      ctx.font = FONT.bold(10);
       ctx.textAlign = 'right';
-      ctx.fillText(t('hack.markedWrong'), x + optW - 10, y + 14);
+      ctx.fillText(t('hack.markedWrong'), x + optW - 12, y + 16);
     }
 
     // Key hint
     ctx.fillStyle = COLORS.gray;
-    ctx.font = FONT.bold(12);
+    ctx.font = FONT.bold(14);
     ctx.textAlign = 'left';
-    ctx.fillText(`${i + 1}`, x + 12, y + optH / 2 + 4);
+    ctx.fillText(`${i + 1}`, x + 14, y + optH / 2 + 5);
 
     // Pattern — scala font se troppi simboli
     const symCount = round.options[i].length;
-    const fontSize = symCount >= 6 ? 20 : 26;
-    const spacing = symCount >= 6 ? ' ' : '  ';
+    const fontSize = symCount >= 6 ? 24 : 32;
+    const spacing = symCount >= 6 ? '  ' : '   ';
     ctx.fillStyle = colors.txt;
     ctx.font = FONT.bold(fontSize);
     ctx.textAlign = 'center';
@@ -124,8 +124,8 @@ function drawSkipButton(state, ctx, h, cx) {
   if (h.feedback) { state.buttons.skip = null; return; }
 
   const { optH, gap, startY } = optLayout(h.round.options.length);
-  const skipW = 120;
-  const skipH = 32;
+  const skipW = 150;
+  const skipH = 36;
   const skipX = cx - skipW / 2;
   const skipY = startY + h.round.options.length * (optH + gap) + 10;
   const skipBox = { x: skipX, y: skipY, w: skipW, h: skipH };
@@ -140,9 +140,9 @@ function drawSkipButton(state, ctx, h, cx) {
   ctx.stroke();
 
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(12);
+  ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
-  ctx.fillText(t('hack.skipHack'), cx, skipY + skipH / 2 + 4);
+  ctx.fillText(t('hack.skipHack'), cx, skipY + skipH / 2 + 5);
 
   state.buttons.skip = skipBox;
 }

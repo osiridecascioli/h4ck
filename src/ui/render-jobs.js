@@ -15,21 +15,21 @@ function isHovered(state, box) {
 
 /** Disegna la lista job nel pannello sinistro. */
 export function drawJobs(state, ctx, H) {
-  const x0 = 15;
-  const w = L.leftW - 30;
+  const x0 = 20;
+  const w = L.leftW - 40;
 
   // Label — JOBS [1-N] dinamico
   const jobCount = state.jobs.filter((j) => !j.isDayJob && !j.isFinale).length;
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(11);
+  ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
-  ctx.fillText(`JOBS [1-${jobCount}]`, L.leftW / 2, 125);
+  ctx.fillText(`JOBS [1-${jobCount}]`, L.leftW / 2, 150);
 
   // Target cards (scrollable)
-  const cardH = 50;
-  const gap = 6;
-  const startY = 138;
-  const clipBottom = 455;
+  const cardH = 60;
+  const gap = 7;
+  const startY = 165;
+  const clipBottom = 550;
   const scrollBarW = 6;
   const cardW = w - scrollBarW - 4;
   const totalContentH = state.jobs.length * (cardH + gap) - gap;
@@ -87,28 +87,28 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   if (state.hack) return;
 
   const noActions = state.actionsLeft <= 0;
-  const btnY = H - 80;
-  const btn = { x: x0, y: btnY, w, h: 35 };
+  const btnY = H - 90;
+  const btn = { x: x0, y: btnY, w, h: 40 };
   const hovered = isHovered(state, btn);
 
   // Messaggio "nessuna azione" sopra il bottone
   if (noActions) {
     ctx.fillStyle = COLORS.yellow;
-    ctx.font = FONT.size(10);
+    ctx.font = FONT.size(11);
     ctx.textAlign = 'center';
-    ctx.fillText(t('jobs.noActions'), L.leftW / 2, btnY - 8);
+    ctx.fillText(t('jobs.noActions'), L.leftW / 2, btnY - 10);
   }
 
   ctx.fillStyle = hovered ? 'rgba(0,229,255,0.08)' : COLORS.bgLight;
-  roundRect(ctx, x0, btnY, w, 35, 4);
+  roundRect(ctx, x0, btnY, w, 40, 4);
   ctx.fill();
   ctx.strokeStyle = hovered ? COLORS.cyan : COLORS.grayDark;
   ctx.lineWidth = hovered ? 2 : 1;
-  roundRect(ctx, x0, btnY, w, 35, 4);
+  roundRect(ctx, x0, btnY, w, 40, 4);
   ctx.stroke();
   ctx.fillStyle = hovered ? COLORS.cyan : COLORS.grayLight;
-  ctx.font = FONT.size(12);
+  ctx.font = FONT.size(14);
   ctx.textAlign = 'center';
-  ctx.fillText(t('jobs.endDay'), L.leftW / 2, btnY + 22);
+  ctx.fillText(t('jobs.endDay'), L.leftW / 2, btnY + 25);
   state.buttons.endDay = btn;
 }

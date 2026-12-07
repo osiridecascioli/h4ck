@@ -27,34 +27,34 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
 
   // Name
   ctx.fillStyle = owned ? COLORS.greenDim : canBuy ? COLORS.white : COLORS.gray;
-  ctx.font = FONT.bold(11);
+  ctx.font = FONT.bold(12);
   ctx.textAlign = 'left';
-  ctx.fillText(u.name, nx + 6, ny + 15);
+  ctx.fillText(u.name, nx + 8, ny + 18);
 
   // Short desc
   ctx.fillStyle = owned ? COLORS.greenDim : COLORS.textDim;
-  ctx.font = FONT.size(9);
-  ctx.fillText(u.short, nx + 6, ny + 28);
+  ctx.font = FONT.size(10);
+  ctx.fillText(u.short, nx + 8, ny + 32);
 
   // Key hint badge
   if (keyHint) {
     ctx.fillStyle = COLORS.cyan;
     ctx.font = FONT.bold(10);
     ctx.textAlign = 'right';
-    ctx.fillText(`[${keyHint}]`, nx + nw - 4, ny + 14);
+    ctx.fillText(`[${keyHint}]`, nx + nw - 6, ny + 16);
   }
 
   // Cost / status
   if (owned) {
     ctx.fillStyle = COLORS.greenDim;
-    ctx.font = FONT.bold(10);
-    ctx.textAlign = 'right';
-    ctx.fillText(t('rig.owned'), nx + nw - 6, ny + 42);
-  } else {
-    ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
     ctx.font = FONT.bold(11);
     ctx.textAlign = 'right';
-    ctx.fillText(`$${u.cost}`, nx + nw - 6, ny + 42);
+    ctx.fillText(t('rig.owned'), nx + nw - 8, ny + 48);
+  } else {
+    ctx.fillStyle = canBuy ? COLORS.green : COLORS.magenta;
+    ctx.font = FONT.bold(12);
+    ctx.textAlign = 'right';
+    ctx.fillText(`$${u.cost}`, nx + nw - 8, ny + 48);
   }
 }
 
@@ -65,12 +65,12 @@ export function drawTooltip(ctx, u, box) {
   const sub = u.name + (u.cost ? ` — $${u.cost}` : '');
 
   // Misura larghezza testo per adattare il tooltip
-  ctx.font = FONT.size(10);
+  ctx.font = FONT.size(11);
   const descW = ctx.measureText(desc).width;
-  ctx.font = FONT.size(9);
+  ctx.font = FONT.size(10);
   const subW = ctx.measureText(sub).width;
   const tipW = Math.max(descW, subW) + pad * 2;
-  const tipH = 36;
+  const tipH = 40;
   let tipX = box.x + box.w / 2 - tipW / 2;
   let tipY = box.y + box.h + 6;
 
@@ -88,11 +88,11 @@ export function drawTooltip(ctx, u, box) {
   ctx.stroke();
 
   ctx.fillStyle = COLORS.white;
-  ctx.font = FONT.size(10);
+  ctx.font = FONT.size(11);
   ctx.textAlign = 'left';
-  ctx.fillText(desc, tipX + pad, tipY + 14);
+  ctx.fillText(desc, tipX + pad, tipY + 16);
 
   ctx.fillStyle = COLORS.textDim;
-  ctx.font = FONT.size(9);
-  ctx.fillText(sub, tipX + pad, tipY + 28);
+  ctx.font = FONT.size(10);
+  ctx.fillText(sub, tipX + pad, tipY + 32);
 }

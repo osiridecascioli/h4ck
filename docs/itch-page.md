@@ -40,7 +40,7 @@ build smart and cash out at the top, or you get caught.
 |---------------------|--------------------|
 | Kind of project     | HTML               |
 | Pricing             | Free / Name your price |
-| Viewport dimensions | 900 × 600          |
+| Viewport dimensions | 1280 × 720         |
 | Fullscreen button   | Yes                |
 | SharedArrayBuffer   | No                 |
 | Mobile friendly     | No                 |
