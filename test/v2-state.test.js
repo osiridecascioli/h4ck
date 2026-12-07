@@ -24,15 +24,15 @@ describe('createStateV2', () => {
     assert.equal(s.splash.elapsed, 0);
   });
 
-  it('ha un target iniziale', () => {
+  it('ha un job iniziale (non target)', () => {
     const s = createStateV2();
-    assert.equal(s.target.name, 'MAIL_SERVER_01');
+    assert.equal(s.job.name, 'MAIL_SERVER_01');
+    assert.equal(s.target, undefined);
   });
 
-  it('ha log vuoti e admin disabilitato', () => {
+  it('ha activityLog vuoto e admin disabilitato', () => {
     const s = createStateV2();
-    assert.deepEqual(s.hackLog, []);
-    assert.deepEqual(s.exploitLog, []);
+    assert.deepEqual(s.activityLog, []);
     assert.equal(s.paused, false);
     assert.equal(s.hintActive, false);
   });
@@ -42,7 +42,6 @@ describe('RHYTHM_SYMBOLS', () => {
   it('contiene 4 simboli unici a tema terminale', () => {
     assert.equal(RHYTHM_SYMBOLS.length, 4);
     assert.equal(new Set(RHYTHM_SYMBOLS).size, 4);
-    // Hacker/terminal symbols
     for (const s of RHYTHM_SYMBOLS) {
       assert.ok(['#', '@', '$', '%'].includes(s));
     }
@@ -83,7 +82,7 @@ describe('randomReward', () => {
   it('genera valori diversi (non sempre uguale)', () => {
     const seen = new Set();
     for (let i = 0; i < 100; i++) seen.add(randomReward());
-    assert.ok(seen.size > 1, 'dovrebbe generare più di un valore');
+    assert.ok(seen.size > 1);
   });
 });
 

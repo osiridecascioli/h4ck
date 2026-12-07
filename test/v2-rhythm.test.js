@@ -22,7 +22,7 @@ describe('spawnSymbol', () => {
       spawnSymbol(s);
       if (s.currentSymbol !== prev) seen.add(true);
     }
-    assert.ok(seen.has(true), 'dovrebbe cambiare simbolo almeno una volta');
+    assert.ok(seen.has(true));
   });
 });
 
@@ -42,15 +42,23 @@ describe('checkKey', () => {
     assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
   });
 
-  it('tasto corretto genera hackOp, hackLog e exploitLog', () => {
+  it('tasto corretto genera hackOp e 3-4 activity log entries', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
     checkKey(s, 'ArrowLeft');
-    assert.ok(s.hackOp, 'hackOp dovrebbe essere impostato');
-    assert.equal(s.hackLog.length, 1);
-    assert.ok(s.hackLog[0].text.includes('$'));
-    assert.ok(s.exploitLog.length >= 1, 'exploit log dovrebbe avere entries');
+    assert.ok(s.hackOp);
+    assert.ok(s.activityLog.length >= 3 && s.activityLog.length <= 4,
+      `expected 3-4 log entries, got ${s.activityLog.length}`);
+  });
+
+  it('log entries contengono il job name', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.currentSymbol = '#';
+    checkKey(s, 'ArrowLeft');
+    const lastEntry = s.activityLog[s.activityLog.length - 1];
+    assert.ok(lastEntry.text.includes('MAIL_SERVER_01'));
   });
 
   it('tasto sbagliato → niente (no penalità)', () => {
@@ -104,16 +112,15 @@ describe('checkButton', () => {
   });
 });
 
-describe('hackLog', () => {
-  it('accumula entries fino a max 12', () => {
+describe('activityLog', () => {
+  it('accumula entries fino a max 24', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     for (let i = 0; i < 20; i++) {
       s.currentSymbol = KEY_MAP[0].symbol;
       checkKey(s, KEY_MAP[0].key);
     }
-    assert.ok(s.hackLog.length <= 12, 'hackLog non deve superare 12 entries');
-    assert.ok(s.exploitLog.length <= 20, 'exploitLog non deve superare 20');
+    assert.ok(s.activityLog.length <= 24, `log: ${s.activityLog.length}`);
     assert.equal(s.dayHits, 20);
   });
 });

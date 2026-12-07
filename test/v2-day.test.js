@@ -14,15 +14,19 @@ describe('startDay', () => {
     assert.equal(s.dayHits, 0);
   });
 
-  it('resetta hackLog, exploitLog e hackOp', () => {
+  it('resetta activityLog e hackOp', () => {
     const s = createStateV2();
-    s.hackLog = [{ text: 'old' }];
-    s.exploitLog = [{ text: 'old' }];
+    s.activityLog = [{ text: 'old' }];
     s.hackOp = 'OLD OP';
     startDay(s);
-    assert.deepEqual(s.hackLog, []);
-    assert.deepEqual(s.exploitLog, []);
+    assert.deepEqual(s.activityLog, []);
     assert.equal(s.hackOp, null);
+  });
+
+  it('imposta job (non target)', () => {
+    const s = createStateV2();
+    startDay(s);
+    assert.equal(s.job.name, 'MAIL_SERVER_01');
   });
 });
 
@@ -62,7 +66,7 @@ describe('nextDay', () => {
     assert.equal(s.day, 2);
     assert.equal(s.phase, 'gameplay');
     assert.equal(s.dayTimer, DAY_DURATION_MS);
-    assert.equal(s.money, 500); // soldi conservati
+    assert.equal(s.money, 500);
     assert.equal(s.dayMoney, 0);
   });
 });

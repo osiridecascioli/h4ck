@@ -1,6 +1,6 @@
 /**
  * Day-end report screen.
- * Green = money/success. White = everything else. Gray = decorative only.
+ * Green = money/success. White = text. [ENTER] to continue.
  */
 import { COLORS, FONT, CANVAS } from '../../utils/constants.js';
 
@@ -44,16 +44,16 @@ export function drawDayEnd(state, ctx) {
   ctx.fillStyle = COLORS.text;
   ctx.fillText(`${state.dayHits} hacks completed`, cx, startY + 105);
 
-  // Total (white, smaller)
-  ctx.font = FONT.size(13);
-  ctx.fillStyle = COLORS.textDim;
+  // Total — GREEN (money color)
+  ctx.font = FONT.size(14);
+  ctx.fillStyle = COLORS.green;
   ctx.fillText(`TOTAL  $${state.money}`, cx, startY + 138);
 
-  // Continue prompt (white, blinking, clearly visible)
+  // Continue prompt (white, blinking — Enter only)
   const blink = Math.floor(Date.now() / 500) % 2 === 0;
   if (blink) {
     ctx.font = FONT.size(14);
     ctx.fillStyle = COLORS.text;
-    ctx.fillText('[ PRESS ANY KEY ]', cx, startY + 195);
+    ctx.fillText('[ ENTER ]', cx, startY + 195);
   }
 }

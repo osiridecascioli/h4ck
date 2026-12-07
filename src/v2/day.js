@@ -13,10 +13,9 @@ export function startDay(state) {
   state.dayTimer = DAY_DURATION_MS;
   state.dayMoney = 0;
   state.dayHits = 0;
-  state.hackLog = [];
-  state.exploitLog = [];
+  state.activityLog = [];
   state.hackOp = null;
-  state.target = { name: 'MAIL_SERVER_01' };
+  state.job = { name: 'MAIL_SERVER_01' };
   spawnSymbol(state);
   state.phase = 'gameplay';
 }

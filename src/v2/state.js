@@ -68,12 +68,11 @@ export function createStateV2() {
     flash: null,         // { type: 'correct', timer: 0, reward: 0 }
     hackOp: null,        // current operation phrase
 
-    // Target
-    target: { name: 'MAIL_SERVER_01' },
+    // Job (was "target")
+    job: { name: 'MAIL_SERVER_01' },
 
-    // Log windows
-    hackLog: [],         // { text } — activity_log window
-    exploitLog: [],      // { text } — exploit_runner window (flavour)
+    // Activity log (single window, combines hack + techno-babble)
+    activityLog: [],     // { text } — activity_log window
 
     // Admin
     paused: false,

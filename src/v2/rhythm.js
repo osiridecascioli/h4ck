@@ -1,10 +1,9 @@
 /**
- * Rhythm-hack logic: spawn symbols, check answers, log entries.
+ * Rhythm-hack logic: spawn symbols, check answers, activity log.
  */
 import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, randomReward } from './state.js';
 
-const MAX_HACK_LOG = 12;
-const MAX_EXPLOIT_LOG = 20;
+const MAX_LOG = 24;
 
 /** Pick a random symbol (avoids repeating the current one). */
 export function spawnSymbol(state) {
@@ -20,7 +19,7 @@ export function spawnSymbol(state) {
  * Check if a key press matches the current symbol.
  * @param {object} state
  * @param {string} key - e.key from KeyboardEvent
- * @returns {boolean} Whether it was correct
+ * @returns {boolean}
  */
 export function checkKey(state, key) {
   if (!state.currentSymbol) return false;
@@ -44,7 +43,7 @@ export function checkButton(state, btnIndex) {
   return true;
 }
 
-/** Apply a correct hit: variable reward + flash + logs + next symbol. */
+/** Apply a correct hit: variable reward + flash + log + next symbol. */
 function applyHit(state) {
   const reward = randomReward();
   state.money += reward;
@@ -53,8 +52,7 @@ function applyHit(state) {
   state.flash = { type: 'correct', timer: 300, reward };
 
   pickHackOp(state);
-  addLogEntry(state, reward);
-  addExploitLines(state);
+  addActivityLines(state, reward);
   spawnSymbol(state);
 }
 
@@ -68,47 +66,49 @@ function pickHackOp(state) {
   state.hackOp = next;
 }
 
-/** Add a log line to activity_log window. */
-function addLogEntry(state, reward) {
-  const target = state.target?.name || 'TARGET';
-  const verbs = [
-    'EXTRACTING DATA', 'CRACKING HASH', 'SPOOFING AUTH',
-    'DUMPING RECORDS', 'TUNNELING PACKETS', 'INJECTING PAYLOAD',
-  ];
-  const verb = verbs[Math.floor(Math.random() * verbs.length)];
+/** Add 3-4 activity log lines per hack (techno-babble + result). */
+function addActivityLines(state, reward) {
+  const job = state.job?.name || 'UNKNOWN';
   const time = fakeTimestamp(state.dayHits);
-  state.hackLog.push({ text: `[${time}] ${target} — ${verb}... $${reward}` });
-  if (state.hackLog.length > MAX_HACK_LOG) state.hackLog.shift();
-}
+  const count = 3 + Math.floor(Math.random() * 2); // 3-4 lines
 
-/** Add techno-babble lines to exploit_runner window. */
-function addExploitLines(state) {
-  const lines = EXPLOIT_POOL;
-  const count = 1 + Math.floor(Math.random() * 3); // 1-3 lines per hit
-  for (let i = 0; i < count; i++) {
-    const text = lines[Math.floor(Math.random() * lines.length)];
-    state.exploitLog.push({ text });
-    if (state.exploitLog.length > MAX_EXPLOIT_LOG) state.exploitLog.shift();
+  for (let i = 0; i < count - 1; i++) {
+    const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];
+    pushLog(state, `[${time}] ${line}`);
   }
+  // Final line: result with reward
+  const verb = RESULT_VERBS[Math.floor(Math.random() * RESULT_VERBS.length)];
+  pushLog(state, `[${time}] ${job} — ${verb}... $${reward}`);
 }
 
-/** Pool of techno-babble for exploit_runner. */
-const EXPLOIT_POOL = [
-  '0x4A2F >> INJECT 0xDEADBEEF...',
-  'PORT 443 OPEN — TLS 1.2 HANDSHAKE',
-  'BRUTE md5:a1b2c3... MATCH AT 0x7F',
-  'TUNNEL ESTABLISHED 10.0.0.1:8080',
-  'nmap -sV -p 1-65535 192.168.1.1',
+/** Push a line to the activity log, trim to max. */
+function pushLog(state, text) {
+  state.activityLog.push({ text });
+  if (state.activityLog.length > MAX_LOG) state.activityLog.shift();
+}
+
+/** Techno-babble lines (flavour). */
+const TECHNO_LINES = [
+  'nmap -sV 192.168.1.44 → 3 ports open',
+  'ssh root@192.168.1.44 → ACCESS DENIED',
+  'brute-force md5:a1b2c3 → CRACKED',
+  'inject payload 0xDEADBEEF → SUCCESS',
+  'exfil data chunk 3/7... OK',
+  'tunneling via proxy 10.0.0.1:8080',
   'CVE-2024-1337 — PAYLOAD READY',
-  'ssh -D 9050 proxy@darknet.onion',
-  'DUMP /etc/shadow... 47 entries',
-  'ARP SPOOF 192.168.1.1 -> FF:FF:FF',
-  'KEYLOG BUFFER FLUSH — 2048 bytes',
-  'CRACK WPA2: 847291/s... 23% done',
   'MITM ACTIVE — INTERCEPTING TLS',
-  'sqlmap --dbs --batch target.com',
+  'ARP SPOOF 192.168.1.1 -> FF:FF:FF',
   'REVERSE SHELL CONNECTED :4444',
-  'chmod 777 /tmp/.exploit && exec',
+  'CRACK WPA2: 847291/s... done',
+  'DUMP /etc/shadow... 47 entries',
+  'sqlmap --dbs --batch → 3 databases',
+  'PORT 443 OPEN — TLS 1.2 HANDSHAKE',
+];
+
+/** Result verbs (the final line of each hack). */
+const RESULT_VERBS = [
+  'EXTRACTING DATA', 'CRACKING HASH', 'SPOOFING AUTH',
+  'DUMPING RECORDS', 'INJECTING PAYLOAD', 'EXFIL COMPLETE',
 ];
 
 /** Generate a fake timestamp. */

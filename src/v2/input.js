@@ -1,6 +1,7 @@
 /**
  * V2 input handling: keyboard arrows + mouse clicks on buttons.
  * Admin panel: F2 toggle, click handling.
+ * Splash/dayEnd: Enter or click only (not any key).
  */
 import { initAudio, playBootSequence } from '../audio.js';
 import { checkKey, checkButton } from './rhythm.js';
@@ -21,7 +22,7 @@ export function handleKeydownV2(state, e) {
   }
 
   if (state.phase === 'splash') {
-    if (isModifier(e.key)) return;
+    if (e.key !== 'Enter') return;
     if (!state.splash.showPrompt) return;
     initAudio();
     playBootSequence();
@@ -30,8 +31,7 @@ export function handleKeydownV2(state, e) {
   }
 
   if (state.phase === 'gameplay') {
-    if (state.paused) return; // block input when paused
-    // Arrow keys for rhythm input
+    if (state.paused) return;
     if (['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].includes(e.key)) {
       e.preventDefault();
       checkKey(state, e.key);
@@ -40,7 +40,7 @@ export function handleKeydownV2(state, e) {
   }
 
   if (state.phase === 'dayEnd') {
-    if (isModifier(e.key)) return;
+    if (e.key !== 'Enter') return;
     nextDay(state);
     return;
   }
@@ -53,7 +53,6 @@ export function handleKeydownV2(state, e) {
  * @param {number} y - canvas y
  */
 export function handleClickV2(state, x, y) {
-  // Admin clicks have priority
   if (handleAdminClickV2(state, x, y)) return;
 
   if (state.phase === 'splash') {
@@ -80,9 +79,4 @@ export function handleClickV2(state, x, y) {
     nextDay(state);
     return;
   }
-}
-
-/** Check if key is a modifier (should not trigger actions). */
-function isModifier(key) {
-  return key === 'Alt' || key === 'Tab' || key === 'Meta' || key === 'Control';
 }
