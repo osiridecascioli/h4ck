@@ -67,7 +67,7 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 - Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
 - Proxy v1 ferma la crescita automatica, Proxy v2 la inverte (-1 nei giorni dispari)
 - **Game over** se detection raggiunge il max
-- Detection corrente e massima sempre visibili nell'HUD, font grande
+- **HUD progressivo**: la barra DET è nascosta fino a `detection > 0` oppure `day >= 3`. Poi resta visibile per sempre.
 
 ---
 
@@ -75,20 +75,20 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 
 ### Progressione iniziale (tutorial implicito)
 
-| Giorno | Azioni | Simboli | Opzioni | Target |
-|--------|--------|---------|---------|--------|
-| 1 | 1 | 3, pieni | 2 | 2 |
-| 2 | 2 | 3, pieni | 3 | 3 |
-| 3+ | 3 | 4 | 3 | 4 |
-| 4+ | scala con RAM | scala con tier | scala con tier | scala con Scanner |
+| Giorno | Azioni | Job nel pool | Varianti attive |
+|--------|--------|-------------|-----------------|
+| 1 | 1 | 2 + Day Job | mail/web/dns T1 (4 simboli) |
+| 2 | 2 | 3 + Day Job | mail/web/dns T1 |
+| 3+ | 3 | 4 + Day Job | scala con tier e Scanner |
 
 ### Fine giorno
+- Il day-end **non scatta mai automaticamente**. Il giocatore resta in IDLE con 0 azioni e preme **E** quando è pronto.
+- Con 0 azioni: messaggio "Nessuna azione rimasta" sopra il bottone End Day. Il giocatore può ancora aprire il RIG per comprare upgrade.
 - Tieni tutti i soldi guadagnati
-- Azioni si resettano
+- Azioni si resettano (base per giorno + bonus RAM)
 - Combo si resetta
-- Detection +1 (modificato da Proxy)
-- Nuovi target generati
-- Interazione fine giorno: Tab O click
+- Detection +1 nei giorni dispari (modificato da Proxy)
+- Nuovi job generati
 
 ---
 
@@ -112,23 +112,23 @@ Il combo si applica al reward dell'hack che lo triggera, non retroattivamente.
 
 1 nome = 1 funzione. Si possono saltare livelli intermedi (paghi solo il livello che compri). Non è possibile comprare tutto in una run (~60-70% acquistabile).
 
-### CPU -- Tempo memorizzazione
+### Decoder -- Tempo memorizzazione
 
 Più tempo per guardare il pattern. Bottone "skip timer" (Spazio) per non aspettare.
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| CPU v2 | +1.5s memorizzazione | $900 |
-| CPU v3 | +1.5s memorizzazione | $2,400 |
-| CPU v4 | +2s memorizzazione | $4,800 |
+| Decoder v2 | +1.5s memorizzazione | $900 |
+| Decoder v3 | +1.5s memorizzazione | $2,400 |
+| Decoder v4 | +2s memorizzazione | $4,800 |
 
 ### RAM -- Azioni per giorno
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| RAM v2 | +1 azione/giorno | $1,200 |
-| RAM v3 | +1 azione/giorno | $3,000 |
-| RAM v4 | +2 azioni/giorno | $7,200 |
+| RAM 16GB | +1 azione/giorno | $1,200 |
+| RAM 32GB | +1 azione/giorno | $3,000 |
+| RAM 64GB | +2 azioni/giorno | $7,200 |
 
 ### Scripts -- Automazione
 
@@ -181,44 +181,67 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 | Giorno | Nuova categoria |
 |--------|----------------|
-| 2 | CPU |
-| 3 | RAM |
-| 4 | Scripts |
-| 5 | Scanner |
-| 6 | VPN |
+| 2 | Decoder |
+| 3 | Scanner |
+| 4 | RAM |
+| 5 | VPN |
+| 6 | Scripts |
 | 7 | Exploit Kit |
 | 8 | Overclock |
 | 9 | Proxy |
 
-### UI Skill Tree
-- Accessibile con Tab dalla schermata target
+### UI RIG (upgrade screen)
+- Accessibile con Tab dalla schermata IDLE (dal giorno 3+)
 - Font leggibile, testi dentro i rettangoli (tronca/wrappa se necessario)
 - Per ogni nodo: nome, effetto, costo, stato (acquistabile verde / troppo caro grigio / comprato ciano)
 
 ---
 
-## 9. Target e Progressione
+## 9. Job e Progressione
 
-### Tier 1 -- Costo 1 azione, $300-700
+### Identità varianti (costante attraverso i tier)
 
-| Variante | Nome visibile | Simboli | Opzioni | Tempo memo | Note |
-|----------|---------------|---------|---------|------------|------|
-| A | mail_server | 4 | 3 | 3s | Opzioni distinte |
-| B | web_server | 4 | 3 | 3s | Opzioni molto simili (1 simbolo diverso) |
-| C | dns_server | 5 | 3 | 2.5s | Più simboli, meno tempo |
+Ogni variante ha una leva dominante che la distingue:
+- **mail**: più opzioni, ben distinte ("tante porte, le distingui")
+- **web**: meno opzioni, swap di posizione ("poche porte, quale era?")
+- **dns**: meno tempo ("corri")
 
-### Tier 2+ -- Sblocco automatico per giorno
+### Tabella varianti per tier
 
-| Tier | Costo azione | Simboli | Opzioni | Tempo | Reward | Giorno sblocco |
-|------|-------------|---------|---------|-------|--------|----------------|
-| 2 | 2 | 5 | 4 simili | 3s | $2,000-4,000 | 5 |
-| 3 | 3 | 5 | 4 molto simili | 2.5s | $7,000-12,000 | 8 |
-| 4 (finale) | tutte | 6 | 5 molto simili | 3s, multi-round (3-5 pattern) | $50,000 | 12 |
+| | Simboli | mail (opz, tipo) | web (opz, tipo) | dns (opz, tipo, tempo) |
+|--|---------|-------------------|------------------|-------------------------|
+| T1 | 4 | 3, distinte, 3s | 2, swap, 3s | 3, distinte, 2.5s |
+| T2 | 5 | 4, distinte, 3s | 3, swap, 3s | 3, distinte, 2s |
+| T3 | 5 | 4, simili, 2.5s | 4, swap, 2.5s | 4, distinte, 1.5s |
+
+- **swap**: le opzioni sbagliate hanno gli stessi simboli in ordine diverso (scambio di posizione)
+- **simili**: le opzioni sbagliate differiscono di 1 solo simbolo
+- **distinte**: le opzioni sbagliate differiscono di 2+ simboli
+
+### Reward e costi per tier
+
+| Tier | Costo azione | Reward | Giorno sblocco |
+|------|-------------|--------|----------------|
+| 1 | 1 | $300-700 | 1 |
+| 2 | 2 | $2,000-4,000 | 5 |
+| 3 | 3 | $7,000-12,000 | 8 |
+| Finale | tutte | $50,000 | 12 |
+
+### Day Job
+
+Job sempre disponibile, in fondo alla lista, non conta come slot Scanner.
+- Costa 1 azione, reward fisso $75
+- NO combo (non incrementa né resetta), NO detection, NO pattern
+- Click → reward immediato. Ripetibile nello stesso giorno.
+- Non può essere auto-hackato da Scripts.
+- UI: colore grigio/spento, "1 ACT • no combo"
 
 ### Composizione pool
-- Base: 4 target (espandibile con Scanner)
-- Almeno 1 target di ogni tier sbloccato
+- Base: dipende dal giorno (2/3/4), espandibile con Scanner
+- Almeno 1 job di ogni tier sbloccato
 - Resto riempito dai tier più bassi
+- Day Job sempre in fondo (non conta come slot)
+- Finale in cima dal giorno 12+ (non conta come slot)
 - Naming generico: "mail_server_04", "web_server_12", "dns_server_03"
 
 ### Stato target durante il giorno
@@ -250,7 +273,7 @@ Ogni target mostra: nome, tipo, reward esatto, costo azione. Tutti restano visib
 Completare il target finale mostra la schermata ending:
 
 ```
-HACK COMPLETE
+MEGACORP BREACHED
 
 Giorni:            13
 Soldi guadagnati:  $47,350
@@ -263,6 +286,13 @@ Detection finale:  8/10
 
 Estetica: sfondo scuro, testo verde grande, stile terminale. Nessun rating per ora (lo aggiungiamo dopo i playtest).
 
+### Report clipboard
+
+Il bottone "📋 Copia report" genera un report testuale dettagliato:
+- Header con versione, giorni, soldi, stats hack, detection, esito
+- **Build**: upgrade raggruppati per giorno di acquisto con nome e costo
+- **Hack log**: ogni hack raggruppato per giorno con nome job, tier ed esito (✓/✗/↷)
+
 ---
 
 ## 10. Schermate
@@ -272,7 +302,7 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 | Schermata | Cosa vedi | Stato nel codice |
 |-----------|-----------|-----------------|
 | **SPLASH** | Boot sequence all'avvio | _(non ancora implementata)_ |
-| **IDLE** | Target a sinistra, terminale in attesa a destra | `hack === null` |
+| **IDLE** | Job a sinistra, terminale in attesa a destra. Con 0 azioni: messaggio + bottone End Day | `hack === null` |
 | **MEMORIZE** | Pattern visibile, timer che scorre | `hack.phase === 'memorize'` |
 | **CHOOSE** | Opzioni visibili, pattern nascosto | `hack.phase === 'choose'` |
 | **FEEDBACK** | Flash breach/wrong/skip | Effetto temporaneo post-choose |
@@ -295,8 +325,9 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 
 ---
 
-## 11. Estetica
+## 12. Estetica
 
 - Sfondo scuro (#0a0a0a → #1a1a1a)
 - Colori neon: verde hacker (#00ff41), ciano (#00e5ff), magenta errori (#ff0040)
 - Font monospace
+- Versione visibile in basso a destra nel canvas (v0.1)
