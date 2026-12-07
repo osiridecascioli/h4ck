@@ -13,7 +13,7 @@ Finisci con un muro di schermi e un hack epico contro una mega-corporation.
 
 **Genere**: Incremental / clicker ibrido con minigame attivo
 **Piattaforma**: Browser (Canvas 2D + vanilla JS), solo desktop
-**Durata**: 10-20 minuti, una sola run, niente prestigio/NG+
+**Durata**: ~5 minuti, una sola run, niente prestigio/NG+
 
 ---
 

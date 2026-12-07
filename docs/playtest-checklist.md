@@ -103,7 +103,7 @@
 - [v] Detection crea tensione ma non frustrazione?
 - [v] Skip è una scelta tattica, non la cosa da fare sempre?
 - [v] Il finale è difficile ma fattibile con una build ragionevole?
-- [-] La partita dura 10-20 minuti? --> meno, ma dovrei provare a non barare
+- [v] La partita dura ~5 minuti? --> sì, durata attuale confermata. Run più lunga (15-20 min) è obiettivo futuro.
 - [v] C'è un momento "wow, ora sono potente" (giorni 8-10)?
 - [x] Non riesco a comprare tutto — devo scegliere una build --> no, servono forse più upgrade, inteso come più categorie, ma possiamo vederlo dopo.
 

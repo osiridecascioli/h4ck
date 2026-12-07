@@ -6,7 +6,7 @@ HACK_RIG
 
 ## Tagline
 
-Build your rig. Hack the planet. 10 minutes.
+Build your rig. Hack the planet. 5 minutes.
 
 ## Description
 
@@ -22,7 +22,7 @@ Spend the cash on your rig: faster CPU, more RAM, scripts that do the boring
 work for you, a VPN so the feds take longer to notice. Every upgrade changes
 how you play. Every day the targets get harder and the heat goes up.
 
-One run. 10–20 minutes. No idle timers, no waiting, no pay-to-win. You either
+One run. ~5 minutes. No idle timers, no waiting, no pay-to-win. You either
 build smart and cash out at the top, or you get caught.
 
 ---

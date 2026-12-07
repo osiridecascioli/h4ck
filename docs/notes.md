@@ -191,3 +191,9 @@ Profilo sfida ("giochi dove devi pensare e puoi perdere").
 - **Momento peggiore: giorni 2-4**: "non mi sembrava incrementasse". Stessa finestra di LanT — i primi giorni sono piatti per tutti.
 - **Detection: "indifferenza"**. Un giocatore che preferisce la sfida e non sente pressione dalla detection = la detection non funziona.
 - **Momento best: "quando ho comprato tutti gli upgrade"**. Il completismo è il momento più soddisfacente — questo è un problema perché è l'opposto del principio "build, non completismo". Se il momento best è comprare tutto, togliere quella possibilità potrebbe ridurre la soddisfazione. Va gestito: servono momenti soddisfacenti alternativi (combo esplosivo? breach T3? finale?).
+
+---
+
+## Durata run: ~5 minuti (da allungare in futuro)
+
+La durata attuale è ~5 minuti per run. L'obiettivo originale era 10-20 minuti ma il contenuto non lo giustifica — 12-15 giorni di gioco con una sola meccanica (memory) si esauriscono in 5 minuti. Allungare la run richiede più contenuto: fasi diverse (vedi proposta Lorenzo), meccaniche nuove per T2/T3, più varietà di minigame. Per ora ~5 min è la durata reale e la comunichiamo così. Il target 15-20 min resta obiettivo futuro, collegato alla decisione casual vs sfida e alla struttura a fasi.

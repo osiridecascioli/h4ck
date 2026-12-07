@@ -136,7 +136,7 @@ function getComboMultiplier(comboCount) {
 
 ## Costanti di design (da `/docs/design.md`)
 
-- Durata partita: 10-20 minuti, ~13 giorni di gioco
+- Durata partita: ~5 minuti, ~13 giorni di gioco
 - 7 categorie upgrade: CPU (tempo), RAM (azioni), Scripts (automazione), VPN (detection max), Proxy (riduzione detection), Exploit Kit (vantaggio pattern), Overclock (combo)
 - 1 nome = 1 funzione, ogni upgrade fa una sola cosa
 - Tier 1 con 3 varianti (mail/web/dns), tier 2+ da definire

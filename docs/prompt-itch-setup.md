@@ -10,7 +10,7 @@ Leggi `docs/design.md` per il concept completo. In sintesi:
 
 - **HACK_RIG**: incremental/clicker ibrido con minigame a tema hacker
 - **Piattaforma**: browser (Canvas 2D + vanilla JS), solo desktop
-- **Durata**: 10-20 minuti, una run, niente prestigio
+- **Durata**: ~5 minuti, una run, niente prestigio
 - **Stack**: zero dipendenze, ES modules, serviti direttamente
 - **Lingue**: inglese (default) e italiano (pulsante in-game per cambiare)
 
@@ -37,7 +37,7 @@ Creare `docs/itch-page.md` con il testo per la pagina itch.io:
 HACK_RIG
 
 ### Tagline (breve, una riga)
-Build your rig. Hack the planet. 10 minutes.
+Build your rig. Hack the planet. 5 minutes.
 
 ### Descrizione (per la pagina)
 
@@ -46,7 +46,7 @@ Tono: diretto, un po' arrogante, hacker vibes. Non corporate, non marketing spea
 Deve includere:
 - Cosa fai: hacker, parti dal basso, potenzi il rig, hackeri target sempre più grossi
 - Come funziona: scegli target → memorizza pattern → rispondi a memoria → fai soldi → compra upgrade
-- Quanto dura: 10-20 minuti, una run
+- Quanto dura: ~5 minuti, una run
 - Cosa NON è: non è idle, non è pay-to-win, non ha tutorial — impari giocando
 - Nota: alpha build, feedback benvenuto
 

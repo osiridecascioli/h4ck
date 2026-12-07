@@ -111,7 +111,7 @@ Pubblico: chi vuole scelte tattiche, tensione, build diversity
 - Skip come scelta tattica (perdi azione ma salvi detection)
 - Il piacere viene da: scelte tattiche, build diverse, "ce l'ho fatta"
 - Report card finale incentiva a rigiocare per migliorare
-- Durata: 15-20 minuti, alta rigiocabilità
+- Durata: ~5 minuti (attuale), target futuro 15-20 minuti con più contenuto
 
 **Debolezze**: la curva iniziale (giorni 1-3) è lenta perché tutorial implicito. Un giocatore impaziente potrebbe mollare prima che il gioco "parta". Il bilanciamento detection è delicato: troppo → frustrazione, troppo poco → non c'è tensione.
 
