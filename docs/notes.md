@@ -201,8 +201,50 @@ Profilo sfida ("giochi dove devi pensare e puoi perdere").
 - **Detection: "indifferenza"**. Un giocatore che preferisce la sfida e non sente pressione dalla detection = la detection non funziona.
 - **Momento best: "quando ho comprato tutti gli upgrade"**. Il completismo è il momento più soddisfacente — questo è un problema perché è l'opposto del principio "build, non completismo". Se il momento best è comprare tutto, togliere quella possibilità potrebbe ridurre la soddisfazione. Va gestito: servono momenti soddisfacenti alternativi (combo esplosivo? breach T3? finale?).
 
+### Feedback Tester4
+
+Profilo casual ("numeri che salgono"). Versione v1.75 prezzi + detection per tier.
+
+- **Momento peggiore: giorni 5-10**: "il gioco sembrava troppo facile, ho avuto voglia di abbandonarlo". Primo tester che dice esplicitamente di aver voluto mollare.
+- **Detection: "indifferenza"**. 4/4 confermato.
+- **Momento best: "il duello finale, leggermente meno facile"**. L'unica parte che ha generato un minimo di engagement è il finale — l'unica dove la difficoltà sale.
+- **Upgrade: 11/21 (45%), $75.4k spesi, $122k avanzo**. Non ha comprato tutto non per budget ma per disinteresse. Ha saltato livelli (Script v2 prima di v1, Exploit v2 senza v1). Non ha comprato Overclock, Proxy, Scanner v2/v3 — non ne vedeva il valore.
+- **0 errori su 24 hack**. Memory triviale anche senza Exploit v1.
+
 ---
 
 ## Durata run: ~5 minuti (da allungare in futuro)
 
 La durata attuale è ~5 minuti per run. L'obiettivo originale era 10-20 minuti ma il contenuto non lo giustifica — 12-15 giorni di gioco con una sola meccanica (memory) si esauriscono in 5 minuti. Allungare la run richiede più contenuto: fasi diverse (vedi proposta Lorenzo), meccaniche nuove per T2/T3, più varietà di minigame. Per ora ~5 min è la durata reale e la comunichiamo così. Il target 15-20 min resta obiettivo futuro, collegato alla decisione casual vs sfida e alla struttura a fasi.
+
+---
+
+## DECISIONE APERTA: direzione del gioco (2026-12-07)
+
+> ⛔ Da affrontare nella prossima sessione design. Non procedere con feature nuove prima di questa decisione.
+
+### L'evidenza
+
+4/4 tester: memory troppo facile, detection invisibile, gioco percepito come troppo facile. 1 tester voleva abbandonare per noia. Il memory da solo non regge il gioco — questo è vero indipendentemente dalla direzione scelta.
+
+Il ribilanciamento prezzi (v2.8) risolve il completismo ma non la noia. Tester4 lo dimostra: aveva budget, non ha comprato, voleva mollare.
+
+### La domanda
+
+Quale gioco stiamo facendo?
+
+**Opzione A — Incremental vero (casual-first)**
+Il piacere è nei numeri che salgono, nell'automazione, nel vedere la macchina girare. Il memory diventa un dettaglio (facile, veloce, si automatizza presto). La detection è un flavour, non una minaccia reale. Servono: più automazione prima, più cose che si muovono, scaling visivo, il "rush" degli incremental.
+
+**Opzione B — Gioco con sfida (challenge-first)**
+Il piacere è nel rischio, nella scelta tattica, nel "ce l'ho fatta per un pelo". Il memory viene sostituito/affiancato da meccaniche con error rate reale (10-20%). La detection è una minaccia vera. Servono: minigame diversi per tier, scelte tattiche nei job, possibilità reale di morire.
+
+**Opzione C — Ibrido a fasi (proposta Lorenzo)**
+Fase 1 casual (impari, cresci, facile), Fase 2 cambia le regole (nuove meccaniche, più sfida), Fase 3 finale con bivio. Richiede più contenuto ma potrebbe soddisfare entrambi i profili.
+
+### Cosa è certo indipendentemente dalla scelta
+
+- Il memory da solo non basta. Va cambiato, affiancato o reso opzionale.
+- La detection va o comunicata molto meglio o ripensata come meccanica.
+- I primi 3-4 giorni sono piatti per tutti — l'onboarding è troppo lento.
+- Il finale funziona — è l'unica parte che genera engagement positivo.
