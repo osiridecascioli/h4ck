@@ -16,6 +16,7 @@ import { TIMING } from '../src/utils/constants.js';
 /** Crea uno stato con un hack attivo in fase 'choose'. */
 function stateWithHack() {
   const state = createState();
+  state.phase = 'gameplay';
   startHack(state, 0);
   // Forza la fase a 'choose' (bypassa il timer memorize)
   state.hack.phase = 'choose';
@@ -35,6 +36,8 @@ describe('createState', () => {
     assert.equal(s.showDayEnd, false);
     assert.equal(typeof s.startTime, 'number');
     assert.ok(s.startTime <= Date.now());
+    assert.equal(s.phase, 'splash');
+    assert.ok(s.splash);
   });
 });
 
@@ -298,6 +301,7 @@ describe('endDayEarly', () => {
 describe('update — memorize timer', () => {
   it('decrementa il timer memorize', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
     assert.equal(s.hack.phase, 'memorize');
     const initial = s.hack.memorizeTimer;
@@ -309,6 +313,7 @@ describe('update — memorize timer', () => {
 
   it('passa a choose quando il timer scade', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
 
     update(s, 3000);
@@ -317,6 +322,7 @@ describe('update — memorize timer', () => {
 
   it('passa a choose anche con dt superiore al timer', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
 
     update(s, 5000);
@@ -327,6 +333,7 @@ describe('update — memorize timer', () => {
 describe('update — effetti visivi', () => {
   it('decrementa shakeTime', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.shakeTime = 400;
     update(s, 100);
     assert.equal(s.shakeTime, 300);
@@ -334,6 +341,7 @@ describe('update — effetti visivi', () => {
 
   it('shakeTime non va sotto 0', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.shakeTime = 50;
     update(s, 200);
     assert.equal(s.shakeTime, 0);
@@ -341,6 +349,7 @@ describe('update — effetti visivi', () => {
 
   it('rimuove il flash quando scade', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.flash = { color: 'green', time: 100 };
     update(s, 200);
     assert.equal(s.flash, null);
@@ -348,6 +357,7 @@ describe('update — effetti visivi', () => {
 
   it('rimuove effetti scaduti', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.effects.push({
       text: '+$200', color: 'green',
       x: 0, y: 0, vy: -1, alpha: 1,

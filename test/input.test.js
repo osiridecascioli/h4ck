@@ -13,6 +13,7 @@ function fakeKey(key) {
 describe('handleKeydown — rig arrow key navigation', () => {
   it('Enter compra upgrade selezionato dal cursore', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.day = 2;
     s.money = 10000;
     s.showRig = true;
@@ -27,6 +28,7 @@ describe('handleKeydown — rig arrow key navigation', () => {
 
   it('frecce spostano il cursore', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.showRig = true;
     s.rigGrid = [
       { cat: { id: 'a' }, nodes: [{ id: 'a1' }, { id: 'a2' }] },
@@ -44,6 +46,7 @@ describe('handleKeydown — rig arrow key navigation', () => {
 
   it('Escape chiude la rig e resetta il cursore', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.showRig = true;
     s.rigCursor = { cat: 1, node: 0 };
 
@@ -57,6 +60,7 @@ describe('handleKeydown — rig arrow key navigation', () => {
 describe('handleKeydown — E per end day', () => {
   it('E chiude il giorno quando non in hack', () => {
     const s = createState();
+    s.phase = 'gameplay';
     s.actionsLeft = 2;
 
     handleKeydown(s, fakeKey('E'));
@@ -66,6 +70,7 @@ describe('handleKeydown — E per end day', () => {
 
   it('E non fa nulla durante hack', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
 
     handleKeydown(s, fakeKey('E'));
@@ -78,6 +83,7 @@ describe('handleKeydown — E per end day', () => {
 describe('handleKeydown — Space per skip memorize', () => {
   it('Space durante memorize salta il timer', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
     assert.equal(s.hack.phase, 'memorize');
 
@@ -90,6 +96,7 @@ describe('handleKeydown — Space per skip memorize', () => {
 describe('handleKeydown — S per skip hack', () => {
   it('S durante choose salta il hack', () => {
     const s = createState();
+    s.phase = 'gameplay';
     startHack(s, 0);
     s.hack.phase = 'choose';
     s.hack.memorizeTimer = 0;

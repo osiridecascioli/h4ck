@@ -6,8 +6,17 @@ import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
 import { switchLanguage, getCurrentLang } from './config/i18n/i18n.js';
 export { updateCursor } from './input-cursor.js';
 
+/** Salta la splash e passa al gameplay. */
+function skipSplash(state) {
+  state.phase = 'gameplay';
+  state.splash = null;
+  state.startTime = Date.now();
+}
+
 /** Gestisce click sul canvas. */
 export function handleClick(state, mx, my) {
+  if (state.phase === 'splash') { skipSplash(state); return; }
+
   // Lingua — sempre cliccabile
   if (state.buttons.langSwitch && hitTest(mx, my, state.buttons.langSwitch)) {
     const next = getCurrentLang() === 'en' ? 'it' : 'en';
@@ -76,6 +85,7 @@ function handleRigNav(state, e) {
 
 /** Gestisce keydown. */
 export function handleKeydown(state, e) {
+  if (state.phase === 'splash') { skipSplash(state); return; }
   if (e.key === 'F2') { e.preventDefault(); toggleAdmin(); return; }
   if (state.gameOver || state.finaleComplete) {
     if (e.key === 'Enter' || e.key === ' ') resetGame(state);

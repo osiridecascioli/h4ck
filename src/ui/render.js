@@ -11,6 +11,7 @@ import { drawPattern } from './render-pattern.js';
 import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
 import { drawEnding } from './render-ending.js';
 import { showReportButton, hideReportButton } from './report.js';
+import { drawSplash } from './render-splash.js';
 import { getCurrentLang } from '../config/i18n/i18n.js';
 import { hitTest } from './render-utils.js';
 
@@ -20,6 +21,12 @@ const L = LAYOUT;
 export function render(state, ctx) {
   const W = CANVAS.width;
   const H = CANVAS.height;
+
+  // Splash screen
+  if (state.phase === 'splash' && state.splash) {
+    drawSplash(state.splash, ctx);
+    return;
+  }
 
   ctx.save();
   if (state.shakeTime > 0) {

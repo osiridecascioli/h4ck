@@ -5,6 +5,7 @@ import { getConfig } from './config/config.js';
 import { generateJobs } from './systems/jobs.js';
 import { getMemorizeBonusMs } from './systems/upgrades.js';
 import { TIMING } from './utils/constants.js';
+import { createSplashState, updateSplash } from './ui/render-splash.js';
 
 // Re-export so existing imports from game.js don't break
 export { startHack, selectOption, skipHack, skipMemorize, finishFeedback } from './systems/hack.js';
@@ -34,6 +35,10 @@ export function createState() {
 
     // Rig aperto
     showRig: false,
+
+    // Splash screen (boot sequence)
+    phase: 'splash',
+    splash: createSplashState(),
 
     // Game over
     gameOver: false,
@@ -86,6 +91,7 @@ export function resetGame(state) {
   state.combo = 0; state.detection = 0; state.detGainedToday = 0;
   state.upgrades.clear();
   state.jobs = generateJobs(1, getJobsForDay(1));
+  state.phase = 'gameplay'; state.splash = null;
   state.showDayEnd = false; state.showRig = false;
   state.gameOver = false; state.finaleComplete = false;
   state.hack = null; state.effects = [];
@@ -117,6 +123,7 @@ export function addFlyingText(state, text, color, offsetY) {
 
 /** Update loop. */
 export function update(state, dt) {
+  if (state.phase === 'splash') { updateSplash(state.splash, dt); return; }
   const h = state.hack;
   if (h && h.phase === 'memorize') {
     h.memorizeTimer -= dt;
