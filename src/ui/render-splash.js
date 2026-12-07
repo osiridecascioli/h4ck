@@ -18,9 +18,9 @@ const LINES = [
   { text: `> HACK_RIG ${VERSION} `,  tag: 'READY', tagColor: 'green' },
 ];
 
-const STEP_MS = 500;              // ms per step
-const TOTAL_MS = LINES.length * STEP_MS;  // 2500ms total boot
-const DONE_PAUSE = 400;           // pause after 100% before prompt
+const STEP_MS = 350;              // ms per step (snappy)
+const TOTAL_MS = LINES.length * STEP_MS;  // 1750ms total boot
+const DONE_PAUSE = 350;           // pause after 100% before prompt
 const BLINK_RATE = 500;
 const BAR_CHARS = 30;
 

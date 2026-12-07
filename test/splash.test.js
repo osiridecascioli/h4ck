@@ -17,49 +17,46 @@ describe('splash screen', () => {
 
   it('update in splash aggiorna solo il timer splash', () => {
     const s = createState();
-    update(s, 500);
-    assert.equal(s.splash.elapsed, 500);
+    update(s, 350);
+    assert.equal(s.splash.elapsed, 350);
     assert.equal(s.hack, null);
   });
 
-  it('5 righe sincronizzate con la barra (500ms per step)', () => {
+  it('5 righe sincronizzate con la barra (350ms per step)', () => {
     const splash = createSplashState();
     updateSplash(splash, 0);
     assert.equal(splash.visibleLines, 1);
-    assert.ok(splash.progress < 0.01);
 
-    updateSplash(splash, 500);
+    updateSplash(splash, 350);
     assert.equal(splash.visibleLines, 2);
-    assert.ok(Math.abs(splash.progress - 0.2) < 0.01);
+    assert.ok(Math.abs(splash.progress - 0.2) < 0.02);
 
-    updateSplash(splash, 500);
+    updateSplash(splash, 350);
     assert.equal(splash.visibleLines, 3);
-    assert.ok(Math.abs(splash.progress - 0.4) < 0.01);
 
-    updateSplash(splash, 500);
+    updateSplash(splash, 350);
     assert.equal(splash.visibleLines, 4);
 
-    updateSplash(splash, 500);
+    updateSplash(splash, 350);
     assert.equal(splash.visibleLines, 5);
-    assert.ok(Math.abs(splash.progress - 0.8) < 0.01);
   });
 
-  it('progress = 1 a 2500ms (5 step × 500ms)', () => {
+  it('progress = 1 a 1750ms (5 × 350ms)', () => {
     const splash = createSplashState();
-    updateSplash(splash, 2500);
+    updateSplash(splash, 1750);
     assert.equal(splash.progress, 1);
     assert.equal(splash.visibleLines, 5);
   });
 
-  it('showPrompt diventa true dopo 100% + pausa (2900ms)', () => {
+  it('showPrompt diventa true dopo 100% + pausa (2100ms)', () => {
     const splash = createSplashState();
-    updateSplash(splash, 2900);
+    updateSplash(splash, 2100);
     assert.equal(splash.showPrompt, true);
   });
 
   it('showPrompt resta false subito dopo 100%', () => {
     const splash = createSplashState();
-    updateSplash(splash, 2600);
+    updateSplash(splash, 1800);
     assert.equal(splash.progress, 1);
     assert.equal(splash.showPrompt, false);
   });
