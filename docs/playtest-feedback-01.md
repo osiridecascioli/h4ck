@@ -89,3 +89,15 @@
 ### 20. BUG: tutorial progressivo non funziona
 - Stato: 🐛 BUG — da fixare
 - Note: `game-config.json` ha `actionsPerDay: {"1": 1, "2": 2, "default": 3}` e `targetsPerDay: {"1": 2, "2": 3, "default": 4}` ma il codice usa sempre `default`. Giorno 1 mostra 3 azioni e 4 job invece di 1 azione e 2 job. Il bug è in `game.js` (righe 20-21, 73-74) e probabilmente in `day.js` riga 70. Il codice deve fare lookup per giorno: `actionsPerDay[state.day] ?? actionsPerDay.default`.
+
+### 21. BUG: giorno 1 mostra 3 opzioni invece di 2 (tutorial override mancante)
+- Stato: 🐛 BUG — da fixare
+- Note: il tutorial dice giorno 1 = 2 opzioni, giorno 2 = 3, dal 3+ = dalla variante. Ma il codice usa sempre le opzioni della variante. Fix: aggiungere `optionsPerDay: {"1": 2, "2": 3, "default": null}` al config, e in pattern generation fare `Math.min(variant.options, tutorialCap)` quando il cap esiste. Una riga.
+
+### 23. Conferma fine giorno con azioni rimaste (1 sola volta)
+- Stato: 🔜 FUTURO
+- Note: se premi E con azioni ancora disponibili, mostrare UNA sola volta in tutta la partita: "Hai ancora N azioni. Sicuro? Puoi fare N Day Job." Dopo la prima volta, non chiedere più — il giocatore ha capito. Flag `state.shownEndDayWarning = true`.
+
+### 22. "ACT" come label azioni non convince
+- Stato: 🔜 FUTURO
+- Note: "ACT" sembra "atto". Trovare un'abbreviazione migliore o usare la parola intera. Candidati: "AZ" (it), icona senza testo, o parola intera se lo spazio lo permette.

@@ -49,7 +49,7 @@ export function drawHud(state, ctx) {
   }
 
   // Detection bar — nascosta finché non è rilevante
-  const showDetection = state.detection > 0 || state.day >= 4;
+  const showDetection = state.detection > 0 || state.day >= 3;
   if (showDetection) {
     const detMax = getDetectionMax(state.upgrades);
     const detPct = state.detection / detMax;

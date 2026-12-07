@@ -6,8 +6,8 @@
 
 ## 1. Tutorial (giorni 1-2)
 
-- [ ] Giorno 1: 1 sola azione, 2 job nel pool + Day Job
-- [ ] Giorno 1: pattern con 4 simboli, 2 opzioni
+- [v] Giorno 1: 1 sola azione, 2 job nel pool + Day Job
+- [X] Giorno 1: pattern con 4 simboli, 2 opzioni -> vedo 3 opzioni 
 - [ ] Giorno 1: HUD mostra solo soldi, giorno, azioni. NO detection visibile.
 - [ ] Giorno 2: 2 azioni, 3 job nel pool
 - [ ] Giorno 2: 3 opzioni
