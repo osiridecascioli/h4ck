@@ -80,6 +80,8 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   // Variant + tier + cost + status (seconda riga)
   ctx.font = FONT.size(9);
   let line2;
+  let detRisk = '';
+  const tier = t.variant ? t.variant.tier : 1;
   if (t.isDayJob) {
     ctx.fillStyle = COLORS.grayDark;
     line2 = '1 ACT • no combo';
@@ -89,7 +91,6 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     if (st === 'hacked') line2 += '  ✓ COMPLETE';
   } else {
     const varLabel = t.variant ? t.variant.label : 'MAIL';
-    const tier = t.variant ? t.variant.tier : 1;
     const actCost = t.variant ? (t.variant.actionCost || 1) : 1;
     ctx.fillStyle = COLORS.grayLight;
     line2 = `T${tier} ${varLabel} • ${actCost} ACT`;
@@ -97,8 +98,14 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     else if (st === 'hacked') line2 += '  DONE';
     else if (st === 'failed') line2 += '  DETECTED';
     else if (st === 'skipped') line2 += '  SKIPPED';
+    else if (tier >= 2) detRisk = ` ⚠+${tier} DET`;
   }
   ctx.fillText(line2, x0 + 24, y + 32);
+  if (detRisk) {
+    const riskX = x0 + 24 + ctx.measureText(line2).width;
+    ctx.fillStyle = tier >= 3 ? COLORS.magenta : COLORS.yellow;
+    ctx.fillText(detRisk, riskX, y + 32);
+  }
 
   // Reward
   ctx.fillStyle = t.isDayJob ? COLORS.grayLight

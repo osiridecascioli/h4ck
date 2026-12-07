@@ -23,6 +23,7 @@ export function createState() {
     actionsPerDay: getActionsForDay(1),
     combo: 0,
     detection: 0,
+    detGainedToday: 0,
     jobs: generateJobs(1, getJobsForDay(1)),
 
     // Upgrade comprati
@@ -79,7 +80,7 @@ export function resetGame(state) {
   state.money = 0; state.day = 1;
   state.actionsLeft = getActionsForDay(1);
   state.actionsPerDay = getActionsForDay(1);
-  state.combo = 0; state.detection = 0;
+  state.combo = 0; state.detection = 0; state.detGainedToday = 0;
   state.upgrades.clear();
   state.jobs = generateJobs(1, getJobsForDay(1));
   state.showDayEnd = false; state.showRig = false;

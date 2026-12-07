@@ -53,7 +53,7 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 |-------|--------|--------|-------|-----------|
 | Corretto | Consumata | Sì + combo bonus | +1 | Invariata |
 | Skip | Consumata | $0 | Reset | Invariata |
-| Sbagliato | Consumata | $0 | Reset | +1 |
+| Sbagliato | Consumata | $0 | Reset | +tier (T1=1, T2=2, T3=3) |
 | Detection al massimo | -- | Hack fallito | Reset | -- |
 
 ---
@@ -64,7 +64,9 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 - Detection **NON si resetta** tra i giorni
 - **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
 - **Crescita variabile per giorno**: `{3:+1, 5:+1, 7:+1, 9:+2, 11:+2, 13:+3, 15:+4}` (non ogni giorno dispari)
-- Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
+- Hack sbagliato: **detection +tier** (T1=+1, T2=+2, T3=+3; finale resta +1). Sempre, anche nei giorni 1-2.
+- **Job card**: T2/T3 mostrano `⚠+N DET` (giallo T2, magenta T3) accanto al costo azione
+- **Day-end pulse**: se detection è salita durante il giorno, il testo detection pulsa magenta per ~1.5s
 - Proxy v1 azzera la crescita giornaliera, Proxy v2 la riduce di 1 (può diventare negativa)
 - **Game over** se detection raggiunge il max
 - **HUD progressivo**: la barra DET è nascosta fino a `detection > 0` oppure `day >= 3`. Poi resta visibile per sempre.

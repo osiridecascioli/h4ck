@@ -78,10 +78,8 @@ export function selectOption(state, index) {
   }
 
   if (h.hiddenOptions && h.hiddenOptions.has(index)) return;
-
   const correct = index === h.round.correctIndex;
   h.feedback = { type: correct ? 'correct' : 'wrong', index };
-
   setTimeout(() => finishFeedback(state), TIMING.newPatternDelay);
 }
 
@@ -133,12 +131,14 @@ export function finishFeedback(state) {
     state.hack = null;
     checkDayEnd(state);
   } else {
-    state.detection += 1;
+    const tier = h.job.variant ? h.job.variant.tier : 1;
+    state.detection += tier;
+    if (state.detGainedToday != null) state.detGainedToday += tier;
     state.actionsLeft -= actionCost;
     state.combo = 0;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
-    addFlyingText(state, t('feedback.failed'), 'magenta');
+    addFlyingText(state, t('feedback.failedDet', { det: tier }), 'magenta');
     h.job.status = 'failed';
     if (state.stats) state.stats.failed += 1;
     logHack(state, h.job, 'fail');

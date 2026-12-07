@@ -35,11 +35,36 @@ describe('detection persistente', () => {
     assert.equal(s.detection, 0);
   });
 
-  it('hack sbagliato incrementa detection globale', () => {
+  it('hack sbagliato T1 incrementa detection di 1', () => {
     const s = stateWithHack();
+    s.hack.job.variant = { tier: 1, actionCost: 1 };
     s.hack.feedback = { type: 'wrong', index: 0 };
     finishFeedback(s);
     assert.equal(s.detection, 1);
+  });
+
+  it('hack sbagliato T2 incrementa detection di 2', () => {
+    const s = stateWithHack();
+    s.hack.job.variant = { tier: 2, actionCost: 2 };
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    finishFeedback(s);
+    assert.equal(s.detection, 2);
+  });
+
+  it('hack sbagliato T3 incrementa detection di 3', () => {
+    const s = stateWithHack();
+    s.hack.job.variant = { tier: 3, actionCost: 3 };
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    finishFeedback(s);
+    assert.equal(s.detection, 3);
+  });
+
+  it('detGainedToday traccia la detection guadagnata nel giorno', () => {
+    const s = stateWithHack();
+    s.hack.job.variant = { tier: 2, actionCost: 2 };
+    s.hack.feedback = { type: 'wrong', index: 0 };
+    finishFeedback(s);
+    assert.equal(s.detGainedToday, 2);
   });
 
   it('detection NON si resetta a nextDay', () => {

@@ -70,6 +70,7 @@ export function nextDay(state) {
   state.actionsPerDay = totalActions;
   state.actionsLeft = totalActions;
   state.combo = 0;
+  state.detGainedToday = 0;
   const basePool = getJobsForDay(state.day);
   const poolSize = basePool + getScannerBonus(state.upgrades);
   state.jobs = generateJobs(state.day, poolSize, state.demoMode);
@@ -108,6 +109,7 @@ function runAutoHacks(state) {
 export function endDayEarly(state) {
   if (state.hack) return;
   state.showDayEnd = true;
+  state.dayEndTime = performance.now();
 }
 
 /** Toggle rig. */

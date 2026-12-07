@@ -16,8 +16,6 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillRect(0, 0, W, H);
 
   const cx = W / 2;
-
-  // Header
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(24);
   ctx.textAlign = 'center';
@@ -26,19 +24,25 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.fillStyle = COLORS.green;
   ctx.font = FONT.bold(20);
   ctx.fillText(`$${state.money}`, cx, H / 2 - 25);
-
-  // Detection attuale + previsione delta per il prossimo giorno
   const detMax = getDetectionMax(state.upgrades);
   const det = state.detection;
   let extraY = 0;
   if (det > 0) {
     const warn = det > detMax * 0.6;
-    ctx.fillStyle = warn ? COLORS.magenta : COLORS.grayLight;
+    let detColor = warn ? COLORS.magenta : COLORS.grayLight;
+    // Pulse se detection è salita durante il giorno (3 cicli in ~1.5s)
+    if (state.detGainedToday > 0 && state.dayEndTime) {
+      const elapsed = performance.now() - state.dayEndTime;
+      if (elapsed < 1500) {
+        const pulse = Math.sin(elapsed * 0.013) * 0.5 + 0.5; // 0-1 oscillation ~2Hz
+        detColor = pulse > 0.5 ? COLORS.magenta : detColor;
+      }
+    }
+    ctx.fillStyle = detColor;
     ctx.font = FONT.size(14);
     ctx.fillText(t('dayEnd.detection', { det, max: detMax }), cx, H / 2 + 5);
     extraY += 22;
   }
-  // Mostra se detection salirà a inizio prossimo giorno
   const cfg = getConfig();
   const baseGrowth = state.demoMode
     ? (state.day % 2 === 1 && state.day >= cfg.demo.detGraceEnd ? 1 : 0)
@@ -58,8 +62,6 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     }
     extraY += 22;
   }
-
-  // Rig button
   const baseY = H / 2 + 15 + extraY;
   state.buttons.dayEndRig = null;
   const hasCats = getUnlockedCategories(state.day, state.demoMode).length > 0;
@@ -78,8 +80,6 @@ export function drawDayEndOverlay(state, ctx, W, H) {
     ctx.fillText(t('dayEnd.rigTab'), cx, stBtn.y + 22);
     state.buttons.dayEndRig = stBtn;
   }
-
-  // Next day button
   const btnW = 230;
   const btnH = 48;
   const btnX = cx - btnW / 2;
@@ -95,12 +95,10 @@ export function drawDayEndOverlay(state, ctx, W, H) {
   ctx.lineWidth = 2;
   roundRect(ctx, btnX, btnY, btnW, btnH, 4);
   ctx.stroke();
-
   ctx.fillStyle = COLORS.cyan;
   ctx.font = FONT.bold(16);
   ctx.textAlign = 'center';
   ctx.fillText(t('dayEnd.nextDay', { day: state.day + 1 }), cx, btnY + btnH / 2 + 5);
-
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
   ctx.fillText(t('dayEnd.pressEnter'), cx, btnY + btnH + 22);

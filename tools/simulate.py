@@ -149,7 +149,7 @@ class Sim:
                 continue
             if random.random() < ERROR_RATE[tier]:
                 errs += 1
-                self.det += 1
+                self.det += tier
                 combo = 0
                 used += cost
                 if self.det >= self.det_max:

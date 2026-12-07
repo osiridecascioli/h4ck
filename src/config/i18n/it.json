@@ -40,6 +40,7 @@
   },
   "feedback": {
     "failed": "FAILED +1 DET",
+    "failedDet": "FAILED +{det} DET",
     "detUp": "+1 DET",
     "skip": "SKIP",
     "auto": "+${reward} AUTO"
