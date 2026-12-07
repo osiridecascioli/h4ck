@@ -8,6 +8,7 @@ let CONFIG = null;
 export async function loadConfig() {
   if (typeof window !== 'undefined') {
     const res = await fetch(new URL('./game-config.json', import.meta.url));
+    if (!res.ok) throw new Error(`config fetch failed: ${res.status}`);
     CONFIG = await res.json();
   } else {
     const { readFileSync } = await import('node:fs');

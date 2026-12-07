@@ -1,5 +1,7 @@
 /**
  * Entry point: canvas setup, event wiring, game loop.
+ * Config and i18n are loaded before anything else.
+ * Game loop is resilient — a single-frame error doesn't kill it.
  */
 import { loadConfig } from './config/config.js';
 import { loadI18n } from './config/i18n/i18n.js';
@@ -9,17 +11,28 @@ import { CANVAS, LAYOUT } from './utils/constants.js';
 import { hitTest } from './ui/render-utils.js';
 import { updateCursor, handleClick, handleKeydown } from './input.js';
 
-// Carica config e i18n prima di tutto
-await loadConfig();
+// Carica config e i18n — retry once on failure
+async function loadWithRetry(fn, label) {
+  try { return await fn(); } catch {
+    console.warn(`${label} first load failed, retrying...`);
+    return await fn();
+  }
+}
+
+await loadWithRetry(loadConfig, 'config');
 const lang = localStorage.getItem('hack-rig-lang')
   || new URLSearchParams(location.search).get('lang')
   || 'en';
-await loadI18n(lang);
+await loadWithRetry(() => loadI18n(lang), 'i18n');
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 canvas.width = CANVAS.width;
 canvas.height = CANVAS.height;
+
+// Hide CSS loading indicator once canvas is ready
+const loader = document.getElementById('loader');
+if (loader) loader.style.display = 'none';
 
 /** Scala il canvas CSS per riempire la finestra mantenendo 16:9. */
 function resizeCanvas() {
@@ -99,13 +112,17 @@ canvas.addEventListener('click', (e) => {
 // --- Keyboard ---
 window.addEventListener('keydown', (e) => handleKeydown(state, e));
 
-// --- Game Loop ---
+// --- Game Loop (resilient — catches per-frame errors) ---
 let lastTime = performance.now();
 function gameLoop(ts) {
-  const dt = ts - lastTime;
-  lastTime = ts;
-  update(state, dt);
-  render(state, ctx);
   requestAnimationFrame(gameLoop);
+  const dt = Math.min(ts - lastTime, 200); // cap dt to avoid huge jumps
+  lastTime = ts;
+  try {
+    update(state, dt);
+    render(state, ctx);
+  } catch (err) {
+    console.error('Frame error:', err);
+  }
 }
 requestAnimationFrame(gameLoop);

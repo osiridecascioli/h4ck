@@ -13,6 +13,7 @@ export async function loadI18n(lang = 'en') {
   currentLang = lang;
   if (typeof window !== 'undefined') {
     const res = await fetch(new URL(`./${lang}.json`, import.meta.url));
+    if (!res.ok) throw new Error(`i18n fetch failed (${lang}): ${res.status}`);
     STRINGS = await res.json();
   } else {
     const { readFileSync } = await import('node:fs');
