@@ -7,9 +7,13 @@ import { resetGame } from '../game.js';
 
 const BAR_H = 28;
 const BAR_Y = CANVAS.height - BAR_H;
-const admin = { open: true, buttons: [] };
 
-export function toggleAdmin() { admin.open = !admin.open; }
+/** Admin abilitato solo su localhost / 127.0.0.1 / file:// */
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', ''];
+const isLocal = typeof location !== 'undefined' && LOCAL_HOSTS.includes(location.hostname);
+const admin = { open: isLocal, enabled: isLocal, buttons: [] };
+
+export function toggleAdmin() { if (admin.enabled) admin.open = !admin.open; }
 export function isAdminOpen() { return admin.open; }
 
 export function handleAdminClick(state, mx, my) {

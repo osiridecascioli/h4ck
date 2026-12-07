@@ -59,10 +59,35 @@ Guardare giochi mirati per le parti specifiche di HACK_RIG. Estrarre cosa funzio
 - **Da evitare**: la complessità visiva dei circuiti (non pertinente)
 
 ### Invisible Inc.
-- **Guardato per**: _da analizzare_
+- **Guardato per**: feedback azioni, detection UI, comunicazione pericolo
+- **Pro**: molto leggibile nonostante sia denso. Tooltip ottimi — spiegano senza tutorial esplicito. Alarm level ben comunicato visivamente, scala con i tier di minaccia. Avatar per le unità danno identità. Il turno degli avversari crea tensione (la DET fa da vice nel nostro caso). Selezione dei target come scelta tattica.
+- **Contro**: 3D isometrico, gameplay molto distante (tattico a turni su griglia). Non direttamente applicabile al nostro loop.
+- **Da prendere**: tooltip come sostituto del tutorial (noi non abbiamo tutorial esplicito, i tooltip spiegano). Leggibilità con molte info. Avatar/icone per i tipi di job. Detection che scala per tier di difficoltà (non +1 fisso per errore, ma +N per tier).
+- **Da evitare**: la complessità tattica (non è il nostro genere)
+
+### Idee emerse da Invisible Inc.
+
+**Tooltip al posto del tutorial**: noi abbiamo il tutorial implicito (giorno 1-2 semplificato), ma mancano i tooltip che spieghino le meccaniche. "Cos'è la detection?", "Cosa fa il combo?". Backlog, da fare prima di itch.
+
+**Detection per tier**: ora sbagliare un hack dà sempre +1 detection. Proposta: T1 = +1, T2 = +2, T3 = +3. Rende i tier alti più rischiosi e dà peso alla scelta. Va calibrato con la nuova crescita non lineare.
+
+**Avatar/icone per tipo job**: mail, web, dns potrebbero avere un'icona visiva oltre al testo. Dà identità e leggibilità.
 
 ### Inscryption
-- **Guardato per**: _da analizzare_
+- **Guardato per**: atmosfera con poco, transizioni, pacing
+- **Giocato e finito.**
+- **Pro**: atmosfera fuori scala, curatissima. Bilanciamento molto buono (build rotte esistono ma non obbligatorie e non garantite). Transizioni studiatissime. Passaggi narrativi dentro e fuori dal gioco di carte. Merita gli elogi.
+- **Contro**: imparare 3 volte meccaniche simili-ma-diverse è una presa in giro (critica Yotobi, condivisa). Mazzo iper-performante nel mondo 1 che diventa inutile nel mondo 2 è frustrante.
+- **Da prendere**: le transizioni curate (anche semplici, danno atmosfera). L'idea che il percorso ha una durata fissa — non puoi temporeggiare all'infinito.
+- **Da evitare**: il reset delle meccaniche. Costringere a reimparare.
+
+### Riflessioni da Inscryption
+
+**Build rotte / combo**: in Inscryption le combo rotte sono divertenti perché non garantite (eventi random). In un incremental da 5 min e 12 giorni è difficile — non c'è spazio per buildarle. Però il senso di "ora distruggo tutto" (come Berry Bury Berry col risucchia-tutto) sarebbe bello averlo negli ultimi giorni. Forse gli upgrade stessi possono creare sinergie non ovvie? Da esplorare.
+
+**Overbuilding vs pressione**: il giocatore vorrebbe grindare e over-levellare per poi distruggere tutto (placa le ansie), ma la detection accelerata non te lo permette. Tensione tra "voglio essere pronto" e "devo andare". Questo è buono per il tipo sfida, meno per il tipo casual. Altro dato per la decisione casual vs hacker.
+
+**Durata fissa**: Inscryption non ti fa temporeggiare — il percorso è quei N scontri. Noi abbiamo la detection che fa da timer implicito. Da capire se basta o se serve un hard cap (max giorni).
 
 ## Canvas vs DOM
 
