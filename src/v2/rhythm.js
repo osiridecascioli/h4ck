@@ -1,7 +1,9 @@
 /**
- * Rhythm-hack logic: spawn symbols, check answers.
+ * Rhythm-hack logic: spawn symbols, check answers, log entries.
  */
-import { RHYTHM_SYMBOLS, KEY_MAP, HIT_REWARD } from './state.js';
+import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, randomReward } from './state.js';
+
+const MAX_LOG = 8;
 
 /** Pick a random symbol (avoids repeating the current one). */
 export function spawnSymbol(state) {
@@ -41,11 +43,51 @@ export function checkButton(state, btnIndex) {
   return true;
 }
 
-/** Apply a correct hit: reward + flash + next symbol. */
+/** Apply a correct hit: variable reward + flash + log + next symbol. */
 function applyHit(state) {
-  state.money += HIT_REWARD;
-  state.dayMoney += HIT_REWARD;
+  const reward = randomReward();
+  state.money += reward;
+  state.dayMoney += reward;
   state.dayHits += 1;
-  state.flash = { type: 'correct', timer: 300 };
+  state.flash = { type: 'correct', timer: 300, reward };
+
+  // Pick random hack operation phrase
+  pickHackOp(state);
+
+  // Add log entry
+  addLogEntry(state, reward);
+
   spawnSymbol(state);
+}
+
+/** Pick a random operation phrase (avoid repeating). */
+function pickHackOp(state) {
+  const prev = state.hackOp;
+  let next;
+  do {
+    next = HACK_OPS[Math.floor(Math.random() * HACK_OPS.length)];
+  } while (next === prev && HACK_OPS.length > 1);
+  state.hackOp = next;
+}
+
+/** Add a log line (tail -f style). */
+function addLogEntry(state, reward) {
+  const verbs = [
+    'SPOOFING CREDENTIALS', 'BRUTE-FORCING PORT 443',
+    'INJECTING PAYLOAD', 'CRACKING HASH',
+    'DECRYPTING STREAM', 'TUNNELING PACKETS',
+    'DUMPING DATABASE', 'EXTRACTING KEYS',
+  ];
+  const verb = verbs[Math.floor(Math.random() * verbs.length)];
+  const time = fakeTimestamp(state.dayHits);
+  state.hackLog.push({ text: `[${time}] ${verb}... $${reward}`, time });
+  if (state.hackLog.length > MAX_LOG) state.hackLog.shift();
+}
+
+/** Generate a fake timestamp based on hit count. */
+function fakeTimestamp(hits) {
+  const h = 12;
+  const m = Math.floor(hits / 60) % 60;
+  const s = hits % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }

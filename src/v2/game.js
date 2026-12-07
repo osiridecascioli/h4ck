@@ -8,9 +8,8 @@ import { drawLaptop, drawDesktopIcons } from './ui/laptop.js';
 import { drawHud } from './ui/hud.js';
 import { drawHackScreen } from './ui/hack-screen.js';
 import { drawDayEnd } from './ui/day-end.js';
+import { renderAdminV2 } from './ui/admin.js';
 import { COLORS, CANVAS } from '../utils/constants.js';
-
-const FLASH_DECAY = 300; // ms
 
 /**
  * Update v2 game state.
@@ -25,6 +24,9 @@ export function updateV2(state, dt) {
     updateSplash(state.splash, dt);
     return;
   }
+
+  // Pause stops gameplay updates (but not rendering)
+  if (state.paused) return;
 
   if (state.phase === 'gameplay') {
     updateDay(state, dt);
@@ -52,7 +54,7 @@ export function renderV2(state, ctx) {
     return;
   }
 
-  // Laptop frame + desktop icons (always visible in gameplay/dayEnd)
+  // Laptop frame + desktop icons
   drawLaptop(ctx);
   drawDesktopIcons(ctx);
 
@@ -62,10 +64,12 @@ export function renderV2(state, ctx) {
   }
 
   if (state.phase === 'dayEnd') {
-    drawLaptop(ctx);
     drawDayEnd(state, ctx);
   }
 
   // Ticker always on top
   drawTicker(state, ctx);
+
+  // Admin overlay (topmost)
+  renderAdminV2(state, ctx);
 }

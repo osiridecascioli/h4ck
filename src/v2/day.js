@@ -1,7 +1,7 @@
 /**
  * Day management: timer countdown, day transitions.
  */
-import { DAY_DURATION_MS, HIT_REWARD } from './state.js';
+import { DAY_DURATION_MS } from './state.js';
 import { spawnSymbol } from './rhythm.js';
 import { playDayChange } from '../audio.js';
 
@@ -13,7 +13,9 @@ export function startDay(state) {
   state.dayTimer = DAY_DURATION_MS;
   state.dayMoney = 0;
   state.dayHits = 0;
-  state.target = { name: 'MAIL_SERVER_01', reward: HIT_REWARD };
+  state.hackLog = [];
+  state.hackOp = null;
+  state.target = { name: 'MAIL_SERVER_01' };
   spawnSymbol(state);
   state.phase = 'gameplay';
 }

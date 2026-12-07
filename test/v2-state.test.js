@@ -1,6 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createStateV2, RHYTHM_SYMBOLS, KEY_MAP, DAY_DURATION_MS, HIT_REWARD } from '../src/v2/state.js';
+import {
+  createStateV2, RHYTHM_SYMBOLS, KEY_MAP, DAY_DURATION_MS,
+  REWARD_MIN, REWARD_MAX, REWARD_STEP, randomReward, HACK_OPS,
+} from '../src/v2/state.js';
 
 describe('createStateV2', () => {
   it('restituisce lo stato iniziale in fase splash', () => {
@@ -24,20 +27,24 @@ describe('createStateV2', () => {
   it('ha un target iniziale', () => {
     const s = createStateV2();
     assert.equal(s.target.name, 'MAIL_SERVER_01');
-    assert.equal(s.target.reward, HIT_REWARD);
   });
 
-  it('buttons è un array vuoto', () => {
+  it('ha hackLog vuoto e admin disabilitato', () => {
     const s = createStateV2();
-    assert.ok(Array.isArray(s.buttons));
-    assert.equal(s.buttons.length, 0);
+    assert.deepEqual(s.hackLog, []);
+    assert.equal(s.paused, false);
+    assert.equal(s.hintActive, false);
   });
 });
 
 describe('RHYTHM_SYMBOLS', () => {
-  it('contiene 4 simboli unici', () => {
+  it('contiene 4 simboli unici a tema terminale', () => {
     assert.equal(RHYTHM_SYMBOLS.length, 4);
     assert.equal(new Set(RHYTHM_SYMBOLS).size, 4);
+    // Hacker/terminal symbols
+    for (const s of RHYTHM_SYMBOLS) {
+      assert.ok(['#', '@', '$', '%'].includes(s));
+    }
   });
 });
 
@@ -54,6 +61,39 @@ describe('KEY_MAP', () => {
   it('ogni simbolo è in RHYTHM_SYMBOLS', () => {
     for (const km of KEY_MAP) {
       assert.ok(RHYTHM_SYMBOLS.includes(km.symbol));
+    }
+  });
+});
+
+describe('randomReward', () => {
+  it('è nel range [40, 60]', () => {
+    for (let i = 0; i < 100; i++) {
+      const r = randomReward();
+      assert.ok(r >= REWARD_MIN && r <= REWARD_MAX, `${r} fuori range`);
+    }
+  });
+
+  it('è multiplo di REWARD_STEP', () => {
+    for (let i = 0; i < 100; i++) {
+      assert.equal(randomReward() % REWARD_STEP, 0);
+    }
+  });
+
+  it('genera valori diversi (non sempre uguale)', () => {
+    const seen = new Set();
+    for (let i = 0; i < 100; i++) seen.add(randomReward());
+    assert.ok(seen.size > 1, 'dovrebbe generare più di un valore');
+  });
+});
+
+describe('HACK_OPS', () => {
+  it('contiene almeno 5 frasi', () => {
+    assert.ok(HACK_OPS.length >= 5);
+  });
+
+  it('ogni frase finisce con ...', () => {
+    for (const op of HACK_OPS) {
+      assert.ok(op.endsWith('...'), `"${op}" non finisce con ...`);
     }
   });
 });

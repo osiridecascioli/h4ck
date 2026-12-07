@@ -34,11 +34,19 @@ export function drawHud(state, ctx) {
   // Timer bar (below top line)
   drawTimerBar(state, ctx, sx, sy + 32, sw);
 
-  // Target name (below timer)
+  // Target name
   ctx.textAlign = 'left';
   ctx.font = FONT.size(13);
   ctx.fillStyle = COLORS.grayLight;
   ctx.fillText(`TARGET: ${state.target.name}`, sx, sy + 60);
+
+  // Pause indicator
+  if (state.paused) {
+    ctx.textAlign = 'center';
+    ctx.font = FONT.bold(24);
+    ctx.fillStyle = COLORS.yellow;
+    ctx.fillText('⏸ PAUSED', L.screenX + L.screenW / 2, sy + 60);
+  }
 }
 
 /**
@@ -52,7 +60,7 @@ function drawTimerBar(state, ctx, x, y, w) {
   ctx.fillStyle = COLORS.grayDark;
   ctx.fillRect(x, y, w, barH);
 
-  // Fill — goes from green to yellow to red
+  // Fill — green → yellow → red
   const color = pct > 0.5 ? COLORS.green
     : pct > 0.2 ? COLORS.yellow
     : COLORS.magenta;

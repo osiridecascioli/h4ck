@@ -4,22 +4,44 @@
 import { createTickerState } from '../ui/render-ticker.js';
 import { createSplashState } from '../ui/render-splash.js';
 
-/** Symbols used in rhythm-hack. */
-export const RHYTHM_SYMBOLS = ['★', '■', '●', '▲'];
+/** Symbols used in rhythm-hack (terminal/hacker theme). */
+export const RHYTHM_SYMBOLS = ['#', '@', '$', '%'];
 
 /** Key mapping: arrow keys + displayed labels. */
 export const KEY_MAP = [
-  { symbol: '★', key: 'ArrowLeft',  label: '←' },
-  { symbol: '■', key: 'ArrowDown',  label: '↓' },
-  { symbol: '●', key: 'ArrowUp',    label: '↑' },
-  { symbol: '▲', key: 'ArrowRight', label: '→' },
+  { symbol: '#', key: 'ArrowLeft',  label: '←' },
+  { symbol: '@', key: 'ArrowDown',  label: '↓' },
+  { symbol: '$', key: 'ArrowUp',    label: '↑' },
+  { symbol: '%', key: 'ArrowRight', label: '→' },
 ];
 
 /** Day duration in ms. */
 export const DAY_DURATION_MS = 10_000;
 
-/** Reward per correct hit. */
-export const HIT_REWARD = 50;
+/** Reward range per correct hit. */
+export const REWARD_MIN = 40;
+export const REWARD_MAX = 60;
+export const REWARD_STEP = 5;
+
+/** Generate a random reward in [40..60] step 5. */
+export function randomReward() {
+  const steps = (REWARD_MAX - REWARD_MIN) / REWARD_STEP;
+  return REWARD_MIN + Math.floor(Math.random() * (steps + 1)) * REWARD_STEP;
+}
+
+/** Hacker operation phrases (decorative, cycle on each hit). */
+export const HACK_OPS = [
+  'SCANNING PORTS...',
+  'BYPASSING FIREWALL...',
+  'CRACKING HASH...',
+  'EXTRACTING DATA...',
+  'SPOOFING CREDENTIALS...',
+  'BRUTE-FORCING AUTH...',
+  'INJECTING PAYLOAD...',
+  'DECRYPTING STREAM...',
+  'TUNNELING THROUGH PROXY...',
+  'DUMPING MEMORY...',
+];
 
 /**
  * Create initial v2 game state.
@@ -43,10 +65,18 @@ export function createStateV2() {
 
     // Rhythm
     currentSymbol: null,
-    flash: null,         // { type: 'correct', timer: 0 }
+    flash: null,         // { type: 'correct', timer: 0, reward: 0 }
+    hackOp: null,        // current operation phrase
 
     // Target
-    target: { name: 'MAIL_SERVER_01', reward: HIT_REWARD },
+    target: { name: 'MAIL_SERVER_01' },
+
+    // Log (tail -f)
+    hackLog: [],         // { text, time } — most recent last
+
+    // Admin
+    paused: false,
+    hintActive: false,
 
     // Button hitboxes (set by render)
     buttons: [],

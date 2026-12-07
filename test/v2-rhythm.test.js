@@ -1,7 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSymbol, checkKey, checkButton } from '../src/v2/rhythm.js';
-import { createStateV2, RHYTHM_SYMBOLS, KEY_MAP, HIT_REWARD } from '../src/v2/state.js';
+import {
+  createStateV2, RHYTHM_SYMBOLS, KEY_MAP,
+  REWARD_MIN, REWARD_MAX,
+} from '../src/v2/state.js';
 
 describe('spawnSymbol', () => {
   it('imposta un simbolo valido', () => {
@@ -12,7 +15,7 @@ describe('spawnSymbol', () => {
 
   it('cambia simbolo (non ripete il precedente)', () => {
     const s = createStateV2();
-    s.currentSymbol = '★';
+    s.currentSymbol = '#';
     const seen = new Set();
     for (let i = 0; i < 50; i++) {
       const prev = s.currentSymbol;
@@ -24,29 +27,40 @@ describe('spawnSymbol', () => {
 });
 
 describe('checkKey', () => {
-  it('tasto corretto → reward + flash + nuovo simbolo', () => {
+  it('tasto corretto → reward variabile + flash + nuovo simbolo', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    s.currentSymbol = '★';
+    s.currentSymbol = '#';
     const result = checkKey(s, 'ArrowLeft');
     assert.equal(result, true);
-    assert.equal(s.money, HIT_REWARD);
-    assert.equal(s.dayMoney, HIT_REWARD);
+    assert.ok(s.money >= REWARD_MIN && s.money <= REWARD_MAX);
+    assert.equal(s.dayMoney, s.money);
     assert.equal(s.dayHits, 1);
     assert.ok(s.flash);
     assert.equal(s.flash.type, 'correct');
+    assert.ok(s.flash.reward >= REWARD_MIN);
     assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
+  });
+
+  it('tasto corretto genera hackOp e log entry', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.currentSymbol = '#';
+    checkKey(s, 'ArrowLeft');
+    assert.ok(s.hackOp, 'hackOp dovrebbe essere impostato');
+    assert.equal(s.hackLog.length, 1);
+    assert.ok(s.hackLog[0].text.includes('$'));
   });
 
   it('tasto sbagliato → niente (no penalità)', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    s.currentSymbol = '★';
+    s.currentSymbol = '#';
     const result = checkKey(s, 'ArrowRight');
     assert.equal(result, false);
     assert.equal(s.money, 0);
     assert.equal(s.dayHits, 0);
-    assert.equal(s.currentSymbol, '★'); // non cambia
+    assert.equal(s.currentSymbol, '#');
   });
 
   it('nessun simbolo → false', () => {
@@ -69,16 +83,16 @@ describe('checkButton', () => {
   it('bottone corretto → reward', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    s.currentSymbol = '■'; // index 1 in KEY_MAP
+    s.currentSymbol = '@'; // index 1 in KEY_MAP
     const result = checkButton(s, 1);
     assert.equal(result, true);
-    assert.equal(s.money, HIT_REWARD);
+    assert.ok(s.money >= REWARD_MIN);
   });
 
   it('bottone sbagliato → niente', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    s.currentSymbol = '■';
+    s.currentSymbol = '@';
     assert.equal(checkButton(s, 0), false);
     assert.equal(s.money, 0);
   });
@@ -86,5 +100,18 @@ describe('checkButton', () => {
   it('nessun simbolo → false', () => {
     const s = createStateV2();
     assert.equal(checkButton(s, 0), false);
+  });
+});
+
+describe('hackLog', () => {
+  it('accumula entries fino a max 8', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    for (let i = 0; i < 12; i++) {
+      s.currentSymbol = KEY_MAP[0].symbol;
+      checkKey(s, KEY_MAP[0].key);
+    }
+    assert.ok(s.hackLog.length <= 8, 'log non deve superare 8 entries');
+    assert.equal(s.dayHits, 12);
   });
 });
