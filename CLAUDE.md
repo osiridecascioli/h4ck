@@ -56,7 +56,7 @@ Documentazione:
 
 ## Regole per i file
 
-- **Max 150 righe per file**. Se un file supera le 150 righe, spezzalo in moduli con responsabilità chiara.
+- **Max ~150 righe per file**. È un target, non un hard cap. Se un file ha 160 righe leggibili, va bene. Mai sacrificare leggibilità per stare sotto il numero — niente one-liner, niente compressione artificiale. Se serve accorciare, spezza in un altro modulo con responsabilità chiara.
 - **Ogni nuova feature deve avere test**. Non solo fixare i test che rompono: aggiungere test per il comportamento nuovo.
 - **Lancia i test dopo ogni modifica**: `node --test 'test/*.test.js'`
 

@@ -2,16 +2,11 @@
  * Target list rendering: layout, scroll, scrollbar, end day button.
  */
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
-import { roundRect, hitTest } from './render-utils.js';
+import { roundRect, isHovered } from './render-utils.js';
 import { t } from '../config/i18n/i18n.js';
 import { drawJobCard } from './render-job-card.js';
 
 const L = LAYOUT;
-
-/** Controlla se il mouse è sopra un box. */
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
 
 /** Disegna la lista job nel pannello sinistro. */
 export function drawJobs(state, ctx, H) {

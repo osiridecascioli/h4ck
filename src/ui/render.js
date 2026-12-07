@@ -14,7 +14,7 @@ import { showReportButton, hideReportButton } from './report.js';
 import { drawSplash } from './render-splash.js';
 import { drawTicker } from './render-ticker.js';
 import { getCurrentLang } from '../config/i18n/i18n.js';
-import { hitTest } from './render-utils.js';
+import { isHovered, drawBackground } from './render-utils.js';
 
 const L = LAYOUT;
 
@@ -44,10 +44,7 @@ export function render(state, ctx) {
   }
 
   // Sfondo
-  ctx.fillStyle = COLORS.bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.015)';
-  for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+  drawBackground(ctx, W, H);
 
   // Divider
   ctx.fillStyle = COLORS.grayDark;
@@ -96,7 +93,7 @@ function drawLangButton(state, ctx, W) {
   ctx.font = FONT.size(11);
   const tw = ctx.measureText(label).width;
   const btn = { x: W - tw - 18, y: 6, w: tw + 12, h: 18 };
-  const hov = state.mouse && hitTest(state.mouse.x, state.mouse.y, btn);
+  const hov = isHovered(state, btn);
   ctx.fillStyle = hov ? COLORS.cyan : COLORS.grayLight;
   ctx.textAlign = 'right';
   ctx.fillText(label, W - 12, 20);

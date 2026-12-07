@@ -56,3 +56,10 @@ export function drawBackground(ctx, W, H) {
 export function hitTest(mx, my, box) {
   return box && mx >= box.x && mx <= box.x + box.w && my >= box.y && my <= box.y + box.h;
 }
+
+/**
+ * Controlla se il mouse dello state è sopra un box.
+ */
+export function isHovered(state, box) {
+  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
+}

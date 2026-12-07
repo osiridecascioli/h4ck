@@ -1,12 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import './test-helper.js';
-import { generateJobs, randomReward } from '../src/systems/jobs.js';
+import { generateJobs, randomRewardForTier } from '../src/systems/jobs.js';
 
-describe('randomReward', () => {
-  it('è nel range [min, max]', () => {
+describe('randomRewardForTier', () => {
+  it('tier 1 è nel range [min, max]', () => {
     for (let i = 0; i < 100; i++) {
-      const r = randomReward();
+      const r = randomRewardForTier(1);
       assert.ok(r >= 300, `${r} < 300`);
       assert.ok(r <= 700, `${r} > 700`);
     }
@@ -14,13 +14,13 @@ describe('randomReward', () => {
 
   it('è arrotondato a multipli di 50', () => {
     for (let i = 0; i < 100; i++) {
-      const r = randomReward();
+      const r = randomRewardForTier(1);
       assert.equal(r % 50, 0, `${r} non è multiplo di 50`);
     }
   });
 
   it('restituisce un numero', () => {
-    assert.equal(typeof randomReward(), 'number');
+    assert.equal(typeof randomRewardForTier(1), 'number');
   });
 });
 

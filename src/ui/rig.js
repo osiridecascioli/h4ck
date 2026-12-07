@@ -4,7 +4,7 @@
  * DAY-END: mostra tutto, prezzi e acquisti attivi (il negozio).
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
-import { hitTest } from './render-utils.js';
+import { isHovered } from './render-utils.js';
 import { t } from '../config/i18n/i18n.js';
 import {
   UPGRADE_CATEGORIES,
@@ -22,10 +22,6 @@ const NODE_H = 56;
 const NODE_GAP = 6;
 const CAT_HEADER_H = 24;
 const ROW_GAP = 18;
-
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
 
 /** Build visible categories with their nodes. */
 function buildCatData(state, shopMode) {

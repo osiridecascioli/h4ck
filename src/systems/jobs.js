@@ -19,11 +19,6 @@ function generateName(prefix) {
   return `${prefix}_${num}`;
 }
 
-/** Reward casuale per tier 1 (arrotondato a 50). */
-export function randomReward() {
-  return randomRewardForTier(1);
-}
-
 /** Reward casuale per un dato tier (arrotondato a 50). */
 export function randomRewardForTier(tier) {
   const rewards = getTierRewards();

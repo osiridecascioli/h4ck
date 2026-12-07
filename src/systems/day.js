@@ -13,29 +13,11 @@ import {
   getUnlockedCategories,
 } from './upgrades.js';
 import { TIMING } from '../utils/constants.js';
+import { addFlyingText } from '../game.js';
 import { playDayChange, playGameOverBad } from '../audio.js';
 
-/** Aggiunge un testo volante. */
-function addFlyingText(state, text, color, offsetY) {
-  state.effects.push({
-    text,
-    color,
-    x: 610,
-    y: 150 + (offsetY || 0),
-    vy: -1.5,
-    alpha: 1.0,
-    time: TIMING.flyDuration,
-  });
-}
-
-/**
- * Chiamato dopo ogni hack/skip. Non triggera più day-end automatico:
- * il giocatore resta in IDLE e preme E quando è pronto.
- */
-export function checkDayEnd(state) {
-  // Noop — il day-end è solo manuale via endDayEarly().
-  // Manteniamo la funzione per non rompere i call-site.
-}
+/** X per gli effetti auto-hack (centro pannello sinistro). */
+const AUTO_FX_X = 610;
 
 /**
  * Controlla se detection ha raggiunto il max → game over.
@@ -103,7 +85,7 @@ function runAutoHacks(state) {
     state.money += reward;
     t.status = 'auto-hacked';
     t.autoReward = reward;
-    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + done * 30);
+    addFlyingText(state, `+$${reward} AUTO`, 'yellow', 20 + done * 30, AUTO_FX_X);
     done++;
   }
 }

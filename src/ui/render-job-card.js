@@ -2,12 +2,7 @@
  * Single target card rendering.
  */
 import { COLORS, FONT, JOB_ICONS } from '../utils/constants.js';
-import { roundRect, hitTest } from './render-utils.js';
-
-/** Controlla se il mouse è sopra un box. */
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
+import { roundRect, isHovered } from './render-utils.js';
 
 /**
  * Disegna una singola target card.

@@ -1,14 +1,9 @@
 /** Day end overlay + game over screen. */
 import { COLORS, FONT } from '../utils/constants.js';
-import { roundRect, hitTest } from './render-utils.js';
+import { roundRect, isHovered } from './render-utils.js';
 import { getDetectionMax, getDailyDetectionDelta, getUnlockedCategories } from '../systems/upgrades.js';
 import { getConfig } from '../config/config.js';
 import { t } from '../config/i18n/i18n.js';
-
-/** Controlla se il mouse è sopra un box. */
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
 
 /** Overlay fine giorno: stats, rig button, next day button. */
 export function drawDayEndOverlay(state, ctx, W, H) {

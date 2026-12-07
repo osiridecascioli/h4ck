@@ -4,7 +4,7 @@ import { t } from '../config/i18n/i18n.js';
 import { generateRound } from './pattern.js';
 import { getComboMultiplier } from './combo.js';
 import { computeMarkedWrong, computeHiddenOptions } from './exploit.js';
-import { checkDayEnd, checkGameOver } from './day.js';
+import { checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 import { startFinale, selectFinaleOption } from './finale.js';
@@ -95,7 +95,7 @@ export function skipHack(state) {
   injectNews(state, h.job, 'skip');
   addFlyingText(state, t('feedback.skip'), 'grayLight');
   state.hack = null;
-  checkDayEnd(state);
+
 }
 
 /** Salta il timer di memorizzazione (Space). */
@@ -127,7 +127,7 @@ export function finishFeedback(state) {
     logHack(state, h.job, 'success');
     injectNews(state, h.job);
     state.hack = null;
-    checkDayEnd(state);
+  
   } else {
     const tier = h.job.variant ? h.job.variant.tier : 1;
     state.detection += tier;
@@ -144,6 +144,6 @@ export function finishFeedback(state) {
     state.hack = null;
 
     if (checkGameOver(state)) return;
-    checkDayEnd(state);
+  
   }
 }

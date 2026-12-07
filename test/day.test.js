@@ -2,24 +2,8 @@ import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
 import { createState, startHack, nextDay } from '../src/game.js';
-import { checkDayEnd, checkGameOver, endDayEarly } from '../src/systems/day.js';
+import { checkGameOver, endDayEarly } from '../src/systems/day.js';
 import { buyUpgrade } from '../src/systems/upgrades.js';
-
-describe('checkDayEnd', () => {
-  it('non triggera day-end automatico (noop)', () => {
-    const s = createState();
-    s.actionsLeft = 0;
-    checkDayEnd(s);
-    assert.equal(s.showDayEnd, false, 'day-end è solo manuale');
-  });
-
-  it('non modifica showDayEnd con azioni > 0', () => {
-    const s = createState();
-    s.actionsLeft = 2;
-    checkDayEnd(s);
-    assert.equal(s.showDayEnd, false);
-  });
-});
 
 describe('endDayEarly — manuale con 0 azioni', () => {
   it('funziona con 0 azioni rimaste', () => {

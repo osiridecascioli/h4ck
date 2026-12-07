@@ -1,9 +1,7 @@
 /** Pattern options rendering: choose phase with options, feedback, skip button. */
 import { COLORS, FONT } from '../utils/constants.js';
-import { roundRect, hitTest } from './render-utils.js';
+import { roundRect, isHovered } from './render-utils.js';
 import { t } from '../config/i18n/i18n.js';
-
-function isHovered(state, box) { return state.mouse && hitTest(state.mouse.x, state.mouse.y, box); }
 
 /** Scale font size and spacing so pattern fits within card. */
 function fitPattern(symCount) {

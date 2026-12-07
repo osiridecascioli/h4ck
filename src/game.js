@@ -85,11 +85,11 @@ export function getMemorizeTime(state, variant) {
 }
 
 /** Aggiunge un testo volante. */
-export function addFlyingText(state, text, color, offsetY) {
+export function addFlyingText(state, text, color, offsetY, x) {
   state.effects.push({
     text,
     color,
-    x: 862,
+    x: x ?? 862,
     y: 180 + (offsetY || 0),
     vy: -1.5,
     alpha: 1.0,

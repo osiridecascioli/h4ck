@@ -24,8 +24,6 @@ export function handleAdminClick(state, mx, my) {
   return false;
 }
 
-export function handleAdminKey(state, key) { return false; }
-
 /** Avanza N giorni con detection. */
 function adminAdvanceDays(s, n) {
   for (let i = 0; i < n; i++) {

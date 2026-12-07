@@ -3,14 +3,9 @@
  * Stile terminale, testo verde, sfondo scuro.
  */
 import { COLORS, FONT } from '../utils/constants.js';
-import { roundRect, hitTest } from './render-utils.js';
+import { roundRect, isHovered } from './render-utils.js';
 import { getDetectionMax } from '../systems/upgrades.js';
 import { t } from '../config/i18n/i18n.js';
-
-/** Controlla se il mouse è sopra un box. */
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
 
 /**
  * Disegna la schermata ending (report card).
