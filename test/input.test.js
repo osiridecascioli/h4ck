@@ -106,3 +106,32 @@ describe('handleKeydown — S per skip hack', () => {
     assert.equal(s.hack, null);
   });
 });
+
+describe('handleKeydown — splash screen', () => {
+  it('tasto normale chiude la splash', () => {
+    const s = createState();
+    assert.equal(s.phase, 'splash');
+    handleKeydown(s, fakeKey('Enter'));
+    assert.equal(s.phase, 'gameplay');
+  });
+
+  it('Alt non chiude la splash (fix alt-tab)', () => {
+    const s = createState();
+    handleKeydown(s, fakeKey('Alt'));
+    assert.equal(s.phase, 'splash');
+  });
+
+  it('Tab non chiude la splash (fix alt-tab)', () => {
+    const s = createState();
+    handleKeydown(s, fakeKey('Tab'));
+    assert.equal(s.phase, 'splash');
+  });
+
+  it('Meta/Control non chiudono la splash', () => {
+    const s = createState();
+    handleKeydown(s, fakeKey('Meta'));
+    assert.equal(s.phase, 'splash');
+    handleKeydown(s, fakeKey('Control'));
+    assert.equal(s.phase, 'splash');
+  });
+});

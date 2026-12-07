@@ -85,7 +85,10 @@ function handleRigNav(state, e) {
 
 /** Gestisce keydown. */
 export function handleKeydown(state, e) {
-  if (state.phase === 'splash') { skipSplash(state); return; }
+  if (state.phase === 'splash') {
+    if (['Alt', 'Control', 'Meta', 'Shift', 'Tab'].includes(e.key)) return;
+    skipSplash(state); return;
+  }
   if (e.key === 'F2') { e.preventDefault(); toggleAdmin(); return; }
   if (state.gameOver || state.finaleComplete) {
     if (e.key === 'Enter' || e.key === ' ') resetGame(state);

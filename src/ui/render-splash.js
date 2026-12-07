@@ -1,6 +1,6 @@
 /**
- * Splash screen — boot sequence con effetto typing.
- * Skippabile con click o qualsiasi tasto.
+ * Splash screen — boot sequence con effetto typing + progress bar.
+ * Skippabile con click o qualsiasi tasto (non modifier).
  */
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { VERSION } from '../version.js';
@@ -12,63 +12,58 @@ const LINES = [
   { text: '> BIOS CHECK.......... ', ok: 'OK' },
   { text: '> LOADING MODULES..... ', ok: 'OK' },
   { text: '> DARKNET LINK........ ', ok: 'OK' },
-  { text: `> HACK_RIG ${VERSION} READY`, ok: null },
 ];
+const READY_LINE = `> HACK_RIG ${VERSION} `;
+const READY_WORD = 'READY';
 
-const LINE_DELAY = 400;
-const DONE_PAUSE = 800;
+const LINE_DELAY = 400;    // ms between lines
+const BAR_START = LINES.length * LINE_DELAY;        // when bar starts filling
+const BAR_DURATION = 1200;                           // ms to fill bar
+const DONE_PAUSE = 400;                              // pause after bar before prompt
 const BLINK_RATE = 500;
+const BAR_CHARS = 30;
 
-/**
- * Aggiorna lo stato della splash screen.
- * @param {object} splash - state.splash
- * @param {number} dt - delta time ms
- */
+/** Aggiorna lo stato della splash screen. */
 export function updateSplash(splash, dt) {
   splash.elapsed += dt;
 
-  // Quante righe visibili in base al tempo trascorso
-  const maxLines = LINES.length;
-  const newVisible = Math.min(maxLines, Math.floor(splash.elapsed / LINE_DELAY) + 1);
-  if (newVisible > splash.visibleLines) {
-    splash.visibleLines = newVisible;
+  // Righe di testo
+  const newVisible = Math.min(LINES.length, Math.floor(splash.elapsed / LINE_DELAY) + 1);
+  if (newVisible > splash.visibleLines) splash.visibleLines = newVisible;
+
+  // Progress bar (after all text lines)
+  if (splash.elapsed >= BAR_START) {
+    splash.progress = Math.min(1, (splash.elapsed - BAR_START) / BAR_DURATION);
   }
 
-  // Dopo tutte le righe + pausa, mostra il prompt
-  const allLinesDone = splash.elapsed >= maxLines * LINE_DELAY + DONE_PAUSE;
-  splash.showPrompt = allLinesDone;
+  // Show READY + prompt after bar completes + pause
+  const readyTime = BAR_START + BAR_DURATION;
+  splash.showReady = splash.elapsed >= readyTime;
+  splash.showPrompt = splash.elapsed >= readyTime + DONE_PAUSE;
 }
 
-/**
- * Disegna la splash screen.
- * @param {object} splash - state.splash
- * @param {CanvasRenderingContext2D} ctx
- */
+/** Disegna la splash screen. */
 export function drawSplash(splash, ctx) {
-  // Sfondo nero
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, W, H);
 
-  // Scanlines sottili
+  // Scanlines
   ctx.fillStyle = 'rgba(0,255,65,0.02)';
   for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
 
   const x0 = W / 2 - 220;
-  const startY = H / 2 - 80;
+  const startY = H / 2 - 100;
   const lineH = 36;
 
   ctx.textAlign = 'left';
 
+  // Boot lines
   for (let i = 0; i < splash.visibleLines && i < LINES.length; i++) {
     const line = LINES[i];
     const y = startY + i * lineH;
-
-    // Testo principale — bianco
     ctx.fillStyle = COLORS.text;
     ctx.font = FONT.size(16);
     ctx.fillText(line.text, x0, y);
-
-    // "OK" in verde
     if (line.ok) {
       const tw = ctx.measureText(line.text).width;
       ctx.fillStyle = COLORS.green;
@@ -77,19 +72,49 @@ export function drawSplash(splash, ctx) {
     }
   }
 
-  // Prompt lampeggiante
+  // Progress bar
+  const barY = startY + LINES.length * lineH;
+  if (splash.progress > 0) {
+    drawProgressBar(ctx, x0, barY, splash.progress);
+  }
+
+  // READY line (after bar)
+  if (splash.showReady) {
+    const readyY = barY + lineH;
+    ctx.fillStyle = COLORS.text;
+    ctx.font = FONT.size(16);
+    ctx.fillText(READY_LINE, x0, readyY);
+    const tw = ctx.measureText(READY_LINE).width;
+    ctx.fillStyle = COLORS.green;
+    ctx.font = FONT.bold(16);
+    ctx.fillText(READY_WORD, x0 + tw, readyY);
+  }
+
+  // Blinking prompt
   if (splash.showPrompt) {
+    const promptY = barY + lineH * 2 + 20;
     const blink = Math.floor(splash.elapsed / BLINK_RATE) % 2 === 0;
     if (blink) {
       ctx.fillStyle = COLORS.textDim;
       ctx.font = FONT.size(14);
       ctx.textAlign = 'center';
-      ctx.fillText('[ CLICK TO START ]', W / 2, startY + LINES.length * lineH + 40);
+      ctx.fillText('[ PRESS ANY KEY OR CLICK ]', W / 2, promptY);
     }
   }
 }
 
+/** Disegna la barra di caricamento ASCII. */
+function drawProgressBar(ctx, x0, y, pct) {
+  const filled = Math.floor(pct * BAR_CHARS);
+  const bar = '█'.repeat(filled) + '░'.repeat(BAR_CHARS - filled);
+  const percent = `${Math.floor(pct * 100)}%`;
+  ctx.fillStyle = pct >= 1 ? COLORS.green : COLORS.text;
+  ctx.font = FONT.size(14);
+  ctx.textAlign = 'left';
+  ctx.fillText(`[${bar}] ${percent}`, x0, y);
+}
+
 /** Crea lo stato iniziale della splash. */
 export function createSplashState() {
-  return { elapsed: 0, visibleLines: 0, showPrompt: false };
+  return { elapsed: 0, visibleLines: 0, progress: 0, showReady: false, showPrompt: false };
 }
