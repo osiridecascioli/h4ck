@@ -23,16 +23,17 @@ cd "$BUILD/hack-rig"
 zip -r "$BUILD/$ZIP_NAME" . -x '*.DS_Store'
 
 ITCH_TARGET="osiride/h4ck-rig:html"
+VERSION=$(sed -n "s/.*VERSION = '\([^']*\)'.*/\1/p" "$ROOT/src/version.js")
 
 # Report
 SIZE=$(du -h "$BUILD/$ZIP_NAME" | cut -f1)
 echo ""
-echo "✅ Build ready: $BUILD/$ZIP_NAME ($SIZE)"
+echo "✅ Build ready: $BUILD/$ZIP_NAME ($SIZE) — $VERSION"
 
 # Push with butler if --push flag is passed
 if [[ "${1:-}" == "--push" ]]; then
-  echo "🚀 Pushing to itch.io ($ITCH_TARGET)..."
-  butler push "$BUILD/$ZIP_NAME" "$ITCH_TARGET"
+  echo "🚀 Pushing $VERSION to itch.io ($ITCH_TARGET)..."
+  butler push "$BUILD/$ZIP_NAME" "$ITCH_TARGET" --userversion "$VERSION"
 else
   echo "   Run with --push to upload to itch.io"
 fi
