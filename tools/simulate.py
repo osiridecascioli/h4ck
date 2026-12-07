@@ -218,34 +218,56 @@ class Sim:
 
 BUILDS = {
     "Balanced": [
-        "decoder_v2", "ram_v2", "script_v1", "scanner_v1", "vpn_v1",
-        "exploit_v1", "overclock_v1", "proxy_v1",
-        "ram_v3", "vpn_v2", "script_v2", "scanner_v2",
+        "decoder_v2", "scanner_v1", "ram_v2", "vpn_v1",
+        "script_v1", "exploit_v1", "overclock_v1", "proxy_v1",
+        "scanner_v2", "ram_v3", "vpn_v2", "script_v2",
     ],
     "Rush RAM + Scanner": [
-        "decoder_v2", "ram_v2", "scanner_v1", "ram_v3",
-        "scanner_v2", "vpn_v1", "ram_v4", "scanner_v3",
+        "decoder_v2", "scanner_v1", "ram_v2", "ram_v3",
+        "vpn_v1", "scanner_v2", "ram_v4", "scanner_v3",
         "overclock_v1", "vpn_v2", "overclock_v2",
     ],
     "Rush Scripts (Auto)": [
-        "decoder_v2", "ram_v2", "script_v1", "script_v2",
-        "vpn_v1", "script_v3", "scanner_v1", "ram_v3",
-        "vpn_v2", "proxy_v1",
+        "decoder_v2", "scanner_v1", "ram_v2", "vpn_v1",
+        "script_v1", "script_v2", "script_v3",
+        "scanner_v2", "ram_v3", "proxy_v1",
     ],
     "Rush VPN + Proxy (Safety)": [
-        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
-        "vpn_v1", "vpn_v2", "proxy_v1", "vpn_v3",
-        "proxy_v2", "ram_v3",
+        "decoder_v2", "scanner_v1", "ram_v2", "vpn_v1",
+        "vpn_v2", "vpn_v3", "proxy_v1", "proxy_v2",
+        "ram_v3", "scanner_v2",
     ],
-    "Rush Exploit + Overclock (DPS)": [
-        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
-        "vpn_v1", "exploit_v1", "overclock_v1",
-        "exploit_v2", "overclock_v2", "vpn_v2",
+    "Rush Overclock (DPS)": [
+        "decoder_v2", "scanner_v1", "ram_v2", "vpn_v1",
+        "script_v1", "exploit_v1", "overclock_v1",
+        "overclock_v2", "ram_v3", "vpn_v2",
     ],
     "No VPN (YOLO)": [
-        "decoder_v2", "ram_v2", "script_v1", "scanner_v1",
-        "exploit_v1", "overclock_v1", "ram_v3",
-        "overclock_v2", "ram_v4", "scanner_v2", "exploit_v2",
+        "decoder_v2", "scanner_v1", "ram_v2", "ram_v3",
+        "script_v1", "exploit_v1", "overclock_v1",
+        "overclock_v2", "ram_v4", "scanner_v2",
+    ],
+    "Lorenzo (actual)": [
+        "scanner_v1", "decoder_v2", "ram_v2", "ram_v3",
+        "ram_v4", "vpn_v1", "scanner_v2", "decoder_v3",
+        "script_v1", "exploit_v1", "decoder_v4",
+        "scanner_v3", "exploit_v2", "proxy_v1", "overclock_v1",
+        "proxy_v2", "script_v2", "script_v3", "overclock_v2",
+        "vpn_v2", "vpn_v3",
+    ],
+    "Federico (actual)": [
+        "scanner_v1", "decoder_v2", "ram_v2", "vpn_v1",
+        "exploit_v2", "exploit_v1", "ram_v3", "vpn_v2",
+        "overclock_v1", "proxy_v1", "overclock_v2",
+        "ram_v4", "proxy_v2", "vpn_v3", "script_v1", "script_v2",
+        "script_v3", "scanner_v2", "scanner_v3", "decoder_v3", "decoder_v4",
+    ],
+    "LanT (actual)": [
+        "decoder_v2", "ram_v2", "vpn_v1", "scanner_v1",
+        "ram_v3", "script_v1", "script_v2", "scanner_v2",
+        "exploit_v1", "script_v3", "vpn_v2", "ram_v4",
+        "overclock_v1", "proxy_v1", "vpn_v3", "proxy_v2",
+        "exploit_v2", "overclock_v2", "scanner_v3", "decoder_v3", "decoder_v4",
     ],
 }
 

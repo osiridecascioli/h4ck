@@ -114,19 +114,26 @@ I costi nel design doc sono indicativi. Il bilanciamento reale verrà fatto con 
 Dati dal simulatore con le build reali dei 2 tester:
 
 - **Lorenzo**: guadagna $145k, spende $89.6k → compra 21/21 upgrade (100%), $55k inutilizzati
-- **Tester2**: guadagna $158k, spende $89.6k → compra 21/21 upgrade (100%), $68k inutilizzati
+- **Federico**: guadagna $158k, spende $89.6k → compra 21/21 upgrade (100%), $68k inutilizzati
+- **LanT**: guadagna $169k, spende $89.6k → compra 21/21 upgrade (100%), $80k inutilizzati (3 errori, detection 10/17)
 
-Entrambi comprano TUTTO. Questo viola il principio "build, non completismo" — se compri tutto non c'è scelta, non c'è build, non c'è motivo di rigiocare.
+Tutti e 3 comprano TUTTO. Questo viola il principio "build, non completismo" — se compri tutto non c'è scelta, non c'è build, non c'è motivo di rigiocare.
 
-Il budget giocatore (~$150k) è quasi il doppio del costo totale upgrade ($89.6k). I prezzi vanno alzati del 40-60% per arrivare a un target di ~60-70% upgrade comprabili per run.
+Il budget giocatore (~$150-170k) è quasi il doppio del costo totale upgrade ($89.6k). I prezzi vanno alzati per arrivare a un target di ~60-70% upgrade comprabili per run.
 
-**Ribilanciamento applicato (v1.75)**: totale upgrade da $89.6k a $167.6k. I v1 restano accessibili (+20-33%), i v2 costano 1-2 giorni mid-game (+75-100%), i v3+ sono aspirazionali (+100-150%). Simulatore: Tester2 70% (target), Lorenzo 47% (build greedy, muore giorno 12). La differenza tra i due è già build diversity. Da verificare col prossimo playtest.
+**Ribilanciamento applicato (v1.75)**: totale upgrade da $89.6k a $167.6k. I v1 restano accessibili (+20-33%), i v2 costano 1-2 giorni mid-game (+75-100%), i v3+ sono aspirazionali (+100-150%). Simulatore: Federico 70% (target), Lorenzo 47% (build greedy, muore giorno 12). La differenza tra i due è già build diversity. Da verificare col prossimo playtest.
 
 ---
 
-## Feedback playtest Lorenzo (2026-12-07)
+## Feedback playtest (2026-12-07) — 3 tester
 
-> ⚠️ Singolo feedback — segnali da verificare con più tester prima di agire.
+### Pattern confermati (3/3)
+
+- **Completismo**: 3/3 comprano 100% upgrade. Nessuno ha mai sentito di non poter comprare qualcosa (tranne Federico, 1-2 giorni di attesa). → ribilanciamento v1.75 applicato.
+- **Detection invisibile**: 3/3 rispondono "indifferenza" alla domanda sulla detection. LanT non sa nemmeno come funziona ("sale col tempo? con gli errori?"). La detection non comunica abbastanza — non è percepita come minaccia. Federico arriva a 4/17, LanT a 10/17, nessuno si è mai sentito in pericolo.
+- **Memory troppo facile**: Lorenzo 46✓ 0✗, Federico 32✓ 0✗, LanT 34✓ 3✗. Quasi nessun errore. Combinato con Exploit v1+v2 il puzzle diventa banale.
+
+### Feedback Lorenzo
 
 ### "Per 12 turni ho fatto la stessa cosa"
 
@@ -151,3 +158,21 @@ Con Exploit v1+v2 + poche opzioni, il puzzle scompare. Il ribilanciamento prezzi
 Lorenzo suggerisce che il gioco dovrebbe avere una Fase 2 "che cambia le carte in tavola". Collegamento all'analisi Inscryption nelle sezioni sopra.
 
 **Da verificare**: questo è desiderio di profondità (il gioco piace e ne vuole di più) o noia (il gioco non regge e serve salvataggio)? Risposta diversa → azione diversa.
+
+### Feedback LanT
+
+Profilo casual ("in Dispatch ho disabilitato i minigame perché mi stressa la barra del tempo"). Nonostante questo, è rimasto fino alla fine.
+
+- **"Troppo generoso"**: conferma il pattern completismo/facilità.
+- **"Non ho sentito il fiato della detection"**: conferma detection invisibile.
+- **"Non c'ho fatto caso: sale col tempo o con gli errori?"**: la meccanica di detection non è comunicata. Il giocatore non capisce le regole della minaccia principale.
+- **Momento best: "Job automatici"**: Scripts è l'upgrade più soddisfacente per il casual. L'automazione piace — conferma l'insight Universal Paperclips.
+- **Momento peggiore: giorni 2-4**: "prima di capire la meccanica". L'onboarding implicito funziona (impara giocando) ma i primi turni sono percepiti come lenti/confusi.
+
+### Feedback Federico
+
+Profilo sfida ("giochi dove devi pensare e puoi perdere").
+
+- **Momento peggiore: giorni 2-4**: "non mi sembrava incrementasse". Stessa finestra di LanT — i primi giorni sono piatti per tutti.
+- **Detection: "indifferenza"**. Un giocatore che preferisce la sfida e non sente pressione dalla detection = la detection non funziona.
+- **Momento best: "quando ho comprato tutti gli upgrade"**. Il completismo è il momento più soddisfacente — questo è un problema perché è l'opposto del principio "build, non completismo". Se il momento best è comprare tutto, togliere quella possibilità potrebbe ridurre la soddisfazione. Va gestito: servono momenti soddisfacenti alternativi (combo esplosivo? breach T3? finale?).
