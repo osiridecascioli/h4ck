@@ -7,36 +7,36 @@
 ## 1. Tutorial (giorni 1-2)
 
 - [v] Giorno 1: 1 sola azione, 2 job nel pool + Day Job
-- [X] Giorno 1: pattern con 4 simboli, 2 opzioni -> vedo 3 opzioni 
-- [ ] Giorno 1: HUD mostra solo soldi, giorno, azioni. NO detection visibile.
-- [ ] Giorno 2: 2 azioni, 3 job nel pool
-- [ ] Giorno 2: 3 opzioni
-- [ ] Giorno 2: categoria Decoder sbloccata nel RIG
-- [ ] Detection NON sale nei giorni 1-2 (periodo di grazia)
-- [ ] Hack sbagliato nei giorni 1-2: detection +1 e detection appare nell'HUD
-- [ ] Fine giorno 1: combo si resetta
+- [x] Giorno 1: pattern con 4 simboli, 2 opzioni -> vedo 3 opzioni '/Users/osiride.cascioli/Desktop/Screenshot 2026-12-07 alle 01.32.42.png' è perché ho scelto DNS? 
+- [v] Giorno 1: HUD mostra solo soldi, giorno, azioni. NO detection visibile.
+- [v] Giorno 2: 2 azioni, 3 job nel pool
+- [v] Giorno 2: 3 opzioni
+- [v] Giorno 2: categoria Decoder sbloccata nel RIG
+- [v] Detection NON sale nei giorni 1-2 (periodo di grazia)
+- [v] Hack sbagliato nei giorni 1-2: detection +1 e detection appare nell'HUD
+- [v] Fine giorno 1: combo si resetta
 
 ## 2. Onboarding (giorno 3)
 
-- [ ] 3 azioni, 4 job, pattern completo (4 simboli, 3 opzioni)
-- [ ] Categoria Scanner sbloccata
-- [ ] Detection appare nell'HUD (giorno 3, anche senza errori)
-- [ ] Detection +1 (primo giorno dispari ≥3)
-- [ ] Primo upgrade comprabile con i soldi accumulati
+- [v] 3 azioni, 4 job, pattern completo (4 simboli, 3 opzioni)
+- [v] Categoria Scanner sbloccata
+- [x] Detection appare nell'HUD (giorno 3, anche senza errori) -> non compare
+- [x] Detection +1 (primo giorno dispari ≥3)
+- [x] Primo upgrade comprabile con i soldi accumulati -> a fine giorno 2 avevo 1550, decoder v2 comprabile
 
 ## 3. Crescita (giorni 4-7)
 
 - [ ] Nuova categoria ogni giorno: RAM(4)→VPN(5)→Scripts(6)→Exploit(7)
 - [ ] Tier 2 appare dal giorno 5 (2 azioni, reward $2000-4000)
 - [ ] Combo funziona: hack consecutivi nello stesso giorno scalano x1→x1.5→x2→x2.5→x3
-- [ ] Skip: consuma azione, $0, combo reset, detection invariata
+- [v] Skip: consuma azione, $0, combo reset, detection invariata
 - [ ] Hack sbagliato: consuma azione, $0, combo reset, detection +1
 - [ ] Detection sale nei giorni dispari (3, 5, 7)
 - [ ] VPN disponibile dal giorno 5 (prima che detection diventi critica)
 - [ ] Upgrade Decoder: tempo memorizzazione aumenta visibilmente
 - [ ] Upgrade RAM: azioni per giorno aumentano
 - [ ] Scanner: job nel pool aumentano
-- [ ] Day Job: sempre disponibile, $75, niente pattern
+- [v] Day Job: sempre disponibile, $75, niente pattern
 
 ## 4. Potenza (giorni 8-11)
 

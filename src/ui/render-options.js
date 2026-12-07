@@ -3,10 +3,7 @@ import { COLORS, FONT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { t } from '../config/i18n/i18n.js';
 
-/** Controlla se il mouse è sopra un box. */
-function isHovered(state, box) {
-  return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
-}
+function isHovered(state, box) { return state.mouse && hitTest(state.mouse.x, state.mouse.y, box); }
 
 /** Dimensioni opzioni in base al numero. */
 function optLayout(count) {
@@ -65,12 +62,13 @@ function drawOptions(state, ctx, h, cx) {
     const optHover = !feedback && !isMarked && isHovered(state, optBox);
 
     const colors = getOptionColors(feedback, i, round.correctIndex, isMarked, optHover);
+    const isSolveHint = state.autoSolve && !feedback && i === round.correctIndex;
 
     ctx.fillStyle = colors.bg;
     roundRect(ctx, x, y, optW, optH, 4);
     ctx.fill();
-    ctx.strokeStyle = colors.border;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isSolveHint ? COLORS.green : colors.border;
+    ctx.lineWidth = isSolveHint ? 3 : 1.5;
     roundRect(ctx, x, y, optW, optH, 4);
     ctx.stroke();
 

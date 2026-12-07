@@ -97,6 +97,14 @@ export function renderAdmin(state, ctx) {
   const demoStyle = on
     ? { bg: 'rgba(0,255,65,0.15)', border: COLORS.green, text: COLORS.green }
     : DEFAULT_STYLE;
-  drawBtn(state, ctx, on ? 'DEMO:ON' : 'DEMO:OFF',
+  curX = drawBtn(state, ctx, on ? 'DEMO:ON' : 'DEMO:OFF',
     (s) => { s.demoMode = !s.demoMode; }, curX, btnY, btnH, pad, demoStyle);
+
+  // SOLVE toggle
+  const sol = !!state.autoSolve;
+  const solStyle = sol
+    ? { bg: 'rgba(0,255,65,0.15)', border: COLORS.green, text: COLORS.green }
+    : DEFAULT_STYLE;
+  drawBtn(state, ctx, sol ? 'SOLVE:ON' : 'SOLVE:OFF',
+    (s) => { s.autoSolve = !s.autoSolve; }, curX, btnY, btnH, pad, solStyle);
 }
