@@ -13,7 +13,8 @@ export function startDay(state) {
   state.dayTimer = DAY_DURATION_MS;
   state.dayMoney = 0;
   state.dayHits = 0;
-  state.activityLog = [];
+  state.exploitLog = [];
+  state.earningsLog = [];
   state.logQueue = [];
   state.logTimer = 0;
   state.hackOp = null;

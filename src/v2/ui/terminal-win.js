@@ -1,6 +1,7 @@
 /**
  * Terminal window drawing utility.
- * Two windows: activity_log (left-center, behind) + hack_session (center, front).
+ * Three windows: exploit_runner (left, behind) + activity_log (right, behind)
+ *              + hack_session (center, front).
  */
 import { COLORS, FONT } from '../../utils/constants.js';
 
@@ -9,12 +10,14 @@ const TITLE_H = 22;
 
 /**
  * Window positions.
- * Log: starts lower than main, extends below it, shifted right of icons.
- * Main: center, largest, in front.
+ * exploit: left, partially covers desktop icons, doesn't touch bottom.
+ * earnings: right of hack_session, behind it.
+ * main: center, largest, in front. 15% wider than before.
  */
 export const WINS = {
-  log:  { x: 270, y: 200, w: 350, h: 350, title: 'activity_log' },
-  main: { x: 400, y: 100, w: 500, h: 390, title: '' },
+  exploit:  { x: 215, y: 180, w: 350, h: 310, title: 'exploit_runner' },
+  earnings: { x: 800, y: 150, w: 260, h: 320, title: 'activity_log' },
+  main:     { x: 340, y: 100, w: 575, h: 390, title: '' },
 };
 
 /**
@@ -55,18 +58,34 @@ export function drawTerminalFrame(ctx, win, borderColor = '#1a3a1a') {
   }
 }
 
-/** Draw the activity_log window (left-center, behind main). */
-export function drawLogWindow(state, ctx) {
-  const w = WINS.log;
+/** Draw the exploit_runner window (technobabble, left-center). */
+export function drawExploitWindow(state, ctx) {
+  const w = WINS.exploit;
   drawTerminalFrame(ctx, w, '#1a3020');
 
-  const lines = state.activityLog.slice(-20);
+  const lines = state.exploitLog.slice(-20);
   ctx.font = FONT.size(9);
   ctx.textAlign = 'left';
   const startY = w.y + TITLE_H + 12;
 
   ctx.fillStyle = 'rgba(0,190,55,0.55)';
   lines.forEach((entry, i) => {
+    ctx.fillText(entry.text, w.x + 6, startY + i * LINE_H);
+  });
+}
+
+/** Draw the activity_log window (earnings, right side). */
+export function drawEarningsWindow(state, ctx) {
+  const w = WINS.earnings;
+  drawTerminalFrame(ctx, w, '#1a2a3a');
+
+  const lines = state.earningsLog.slice(-18);
+  ctx.font = FONT.size(10);
+  ctx.textAlign = 'left';
+  const startY = w.y + TITLE_H + 14;
+
+  lines.forEach((entry, i) => {
+    ctx.fillStyle = COLORS.green;
     ctx.fillText(entry.text, w.x + 6, startY + i * LINE_H);
   });
 }

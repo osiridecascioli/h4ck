@@ -75,7 +75,7 @@ export function drawSplash(splash, ctx) {
       ctx.fillStyle = COLORS.textDim;
       ctx.font = FONT.size(14);
       ctx.textAlign = 'center';
-      ctx.fillText('[ PRESS ANY KEY OR CLICK ]', W / 2, promptY);
+      ctx.fillText('[ ENTER ]', W / 2, promptY);
     }
   }
 }

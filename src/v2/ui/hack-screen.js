@@ -1,10 +1,12 @@
 /**
- * Hack screen: 2 overlapping terminal windows + symbol prompt + buttons.
- * Back-to-front: activity_log → hack_session.
+ * Hack screen: 3 overlapping terminal windows + symbol prompt + buttons.
+ * Back-to-front: exploit_runner → activity_log → hack_session.
  */
 import { COLORS, FONT } from '../../utils/constants.js';
 import { KEY_MAP } from '../state.js';
-import { WINS, drawTerminalFrame, drawLogWindow, TITLE_BAR_H } from './terminal-win.js';
+import {
+  WINS, drawTerminalFrame, drawExploitWindow, drawEarningsWindow, TITLE_BAR_H,
+} from './terminal-win.js';
 
 const BTN_W = 100;
 const BTN_H = 70;
@@ -16,8 +18,11 @@ const BTN_GAP = 24;
  * @param {CanvasRenderingContext2D} ctx
  */
 export function drawHackScreen(state, ctx) {
-  // Window 2 (back): activity log
-  drawLogWindow(state, ctx);
+  // Window 3 (back-left): exploit runner (technobabble)
+  drawExploitWindow(state, ctx);
+
+  // Window 2 (back-right): activity log (earnings)
+  drawEarningsWindow(state, ctx);
 
   // Window 1 (front): main hack session
   const w = { ...WINS.main, title: `hack_session — ${state.job.name}` };

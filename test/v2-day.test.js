@@ -14,15 +14,17 @@ describe('startDay', () => {
     assert.equal(s.dayHits, 0);
   });
 
-  it('resetta activityLog (con seed), logQueue, e hackOp', () => {
+  it('resetta exploitLog (con seed), earningsLog, logQueue, e hackOp', () => {
     const s = createStateV2();
-    s.activityLog = [{ text: 'old' }];
+    s.exploitLog = [{ text: 'old' }];
+    s.earningsLog = [{ text: 'old earnings' }];
     s.logQueue = [{ text: 'queued' }];
     s.hackOp = 'OLD OP';
     startDay(s);
-    // activityLog is reset then seeded (3 lines)
-    assert.equal(s.activityLog.length, 3);
-    assert.ok(s.activityLog[0].text.includes('initializing'));
+    // exploitLog is reset then seeded (3 lines)
+    assert.equal(s.exploitLog.length, 3);
+    assert.ok(s.exploitLog[0].text.includes('initializing'));
+    assert.deepEqual(s.earningsLog, []);
     assert.deepEqual(s.logQueue, []);
     assert.equal(s.logTimer, 0);
     assert.equal(s.hackOp, null);

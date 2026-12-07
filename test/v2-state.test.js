@@ -30,9 +30,10 @@ describe('createStateV2', () => {
     assert.equal(s.target, undefined);
   });
 
-  it('ha activityLog vuoto, logQueue vuoto, admin disabilitato', () => {
+  it('ha exploitLog, earningsLog, logQueue vuoti, admin disabilitato', () => {
     const s = createStateV2();
-    assert.deepEqual(s.activityLog, []);
+    assert.deepEqual(s.exploitLog, []);
+    assert.deepEqual(s.earningsLog, []);
     assert.deepEqual(s.logQueue, []);
     assert.equal(s.logTimer, 0);
     assert.equal(s.paused, false);

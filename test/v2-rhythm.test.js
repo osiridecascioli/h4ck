@@ -53,13 +53,13 @@ describe('checkKey', () => {
       `expected 3-4 queued entries, got ${s.logQueue.length}`);
   });
 
-  it('queued log entries contengono il job name', () => {
+  it('tasto corretto genera una riga earnings', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
     checkKey(s, 'ArrowLeft');
-    const lastEntry = s.logQueue[s.logQueue.length - 1];
-    assert.ok(lastEntry.text.includes('MAIL_SERVER_01'));
+    assert.equal(s.earningsLog.length, 1);
+    assert.ok(s.earningsLog[0].text.includes('$'));
   });
 
   it('tasto sbagliato → niente (no penalità)', () => {
@@ -113,32 +113,30 @@ describe('checkButton', () => {
   });
 });
 
-describe('activityLog trickle feed', () => {
-  it('flushLogLine muove una riga da logQueue a activityLog', () => {
+describe('exploitLog trickle feed', () => {
+  it('flushLogLine muove una riga da logQueue a exploitLog', () => {
     const s = createStateV2();
     s.logQueue.push({ text: 'line 1' }, { text: 'line 2' });
     flushLogLine(s);
-    assert.equal(s.activityLog.length, 1);
-    assert.equal(s.activityLog[0].text, 'line 1');
+    assert.equal(s.exploitLog.length, 1);
+    assert.equal(s.exploitLog[0].text, 'line 1');
     assert.equal(s.logQueue.length, 1);
   });
 
-  it('activityLog non supera max 24 dopo flush ripetuti', () => {
+  it('exploitLog non supera max 24 dopo flush ripetuti', () => {
     const s = createStateV2();
-    // Queue 30 lines
     for (let i = 0; i < 30; i++) {
       s.logQueue.push({ text: `line ${i}` });
     }
-    // Flush all
     while (s.logQueue.length > 0) flushLogLine(s);
-    assert.ok(s.activityLog.length <= 24, `log: ${s.activityLog.length}`);
+    assert.ok(s.exploitLog.length <= 24, `log: ${s.exploitLog.length}`);
   });
 
-  it('seedLog aggiunge 3 righe iniziali a activityLog', () => {
+  it('seedLog aggiunge 3 righe iniziali a exploitLog', () => {
     const s = createStateV2();
     seedLog(s);
-    assert.equal(s.activityLog.length, 3);
-    assert.ok(s.activityLog[0].text.includes('initializing'));
+    assert.equal(s.exploitLog.length, 3);
+    assert.ok(s.exploitLog[0].text.includes('initializing'));
   });
 
   it('checkKey manda le righe alla queue, non al log diretto', () => {
@@ -146,8 +144,28 @@ describe('activityLog trickle feed', () => {
     s.phase = 'gameplay';
     s.currentSymbol = KEY_MAP[0].symbol;
     checkKey(s, KEY_MAP[0].key);
-    // activityLog untouched, lines are in queue
-    assert.equal(s.activityLog.length, 0);
+    assert.equal(s.exploitLog.length, 0);
     assert.ok(s.logQueue.length >= 3);
+  });
+});
+
+describe('earningsLog', () => {
+  it('ogni hit aggiunge una riga con il reward', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.currentSymbol = '#';
+    checkKey(s, 'ArrowLeft');
+    assert.equal(s.earningsLog.length, 1);
+    assert.ok(s.earningsLog[0].text.match(/\$\d+/));
+  });
+
+  it('earningsLog non supera max 15', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    for (let i = 0; i < 20; i++) {
+      s.currentSymbol = KEY_MAP[0].symbol;
+      checkKey(s, KEY_MAP[0].key);
+    }
+    assert.ok(s.earningsLog.length <= 15, `earnings: ${s.earningsLog.length}`);
   });
 });

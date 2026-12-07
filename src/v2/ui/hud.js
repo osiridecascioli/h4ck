@@ -45,9 +45,9 @@ function drawTimerBar(state, ctx) {
   // Time text — LEFT side (away from calendar widget)
   const secs = Math.ceil(state.dayTimer / 1000);
   ctx.textAlign = 'left';
-  ctx.font = FONT.size(11);
-  ctx.fillStyle = COLORS.textDim;
-  ctx.fillText(`${secs}s`, x, y + barH + 14);
+  ctx.font = FONT.bold(14);
+  ctx.fillStyle = color;
+  ctx.fillText(`${secs}s`, x, y + barH + 16);
 }
 
 /** Calendar widget — top-right, looks like a desktop app. */

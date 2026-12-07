@@ -71,10 +71,13 @@ export function createStateV2() {
     // Job (was "target")
     job: { name: 'MAIL_SERVER_01' },
 
-    // Activity log (trickle feed — lines appear one at a time)
-    activityLog: [],     // { text } — visible lines
+    // Exploit runner (technobabble, trickle feed)
+    exploitLog: [],      // { text } — visible lines
     logQueue: [],        // { text } — waiting to appear
     logTimer: 0,         // ms until next line from queue
+
+    // Activity log (one line per correct hit — earnings)
+    earningsLog: [],     // { text } — visible lines
 
     // Admin
     paused: false,

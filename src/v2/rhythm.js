@@ -4,6 +4,7 @@
 import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, randomReward } from './state.js';
 
 const MAX_LOG = 24;
+const MAX_EARNINGS = 15;
 
 /** Pick a random symbol (avoids repeating the current one). */
 export function spawnSymbol(state) {
@@ -52,7 +53,8 @@ function applyHit(state) {
   state.flash = { type: 'correct', timer: 300, reward };
 
   pickHackOp(state);
-  addActivityLines(state, reward);
+  addExploitLines(state, reward);
+  addEarningsLine(state, reward);
   spawnSymbol(state);
 }
 
@@ -66,19 +68,24 @@ function pickHackOp(state) {
   state.hackOp = next;
 }
 
-/** Add 3-4 activity log lines per hack (techno-babble + result). */
-function addActivityLines(state, reward) {
-  const job = state.job?.name || 'UNKNOWN';
+/** Add 3-4 exploit runner lines per hack (techno-babble). */
+function addExploitLines(state, _reward) {
   const time = fakeTimestamp(state.dayHits);
   const count = 3 + Math.floor(Math.random() * 2); // 3-4 lines
 
-  for (let i = 0; i < count - 1; i++) {
+  for (let i = 0; i < count; i++) {
     const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];
     pushLog(state, `[${time}] ${line}`);
   }
-  // Final line: result with reward
+}
+
+/** Add one earnings line per correct hit. */
+function addEarningsLine(state, reward) {
+  const time = fakeTimestamp(state.dayHits);
   const verb = RESULT_VERBS[Math.floor(Math.random() * RESULT_VERBS.length)];
-  pushLog(state, `[${time}] ${job} — ${verb}... $${reward}`);
+  const pad = '.'.repeat(Math.max(1, 22 - verb.length));
+  state.earningsLog.push({ text: `[${time}] ${verb}${pad} $${reward}` });
+  if (state.earningsLog.length > MAX_EARNINGS) state.earningsLog.shift();
 }
 
 /** Queue a line for trickle-feed display. */
@@ -92,18 +99,18 @@ function pushLog(state, text) {
  */
 export function flushLogLine(state) {
   if (state.logQueue.length === 0) return;
-  state.activityLog.push(state.logQueue.shift());
-  if (state.activityLog.length > MAX_LOG) state.activityLog.shift();
+  state.exploitLog.push(state.logQueue.shift());
+  if (state.exploitLog.length > MAX_LOG) state.exploitLog.shift();
 }
 
-/** Seed initial log lines (so the window is never empty). */
+/** Seed initial exploit log lines (so the window is never empty). */
 export function seedLog(state) {
   const seeds = [
     '[00:00:01] initializing exploit framework...',
     '[00:00:01] loading payload modules... OK',
     '[00:00:02] scanning target range...',
   ];
-  seeds.forEach((text) => state.activityLog.push({ text }));
+  seeds.forEach((text) => state.exploitLog.push({ text }));
 }
 
 /** Techno-babble lines (flavour). */
