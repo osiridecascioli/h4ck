@@ -1,0 +1,90 @@
+{
+  "hud": {
+    "day": "GIORNO",
+    "actions": "ACT",
+    "combo": "COMBO",
+    "demo": "⚡ DEMO",
+    "rigTab": "RIG [TAB] upgrade"
+  },
+  "hack": {
+    "idle1": "In attesa di un job...",
+    "idle2": "Pronto per la breach.",
+    "idle3": "In standby.",
+    "selectHint": "[1-4] seleziona job  [E] fine giorno",
+    "hacking": "HACKING:",
+    "round": "ROUND",
+    "memorize": "[ MEMORIZE ]",
+    "keyHidden": "[ CHIAVE NASCOSTA ]",
+    "matchPattern": "MATCH PATTERN [{n}]",
+    "skipTimer": "SKIP [SPAZIO]",
+    "skipHack": "SKIP [S]",
+    "markedWrong": "✗ SBAGLIATO"
+  },
+  "jobs": {
+    "header": "JOBS [1-4]",
+    "endDay": "[ FINE GIORNO ] [E]",
+    "noActions": "Nessuna azione rimasta"
+  },
+  "dayEnd": {
+    "title": "— FINE GIORNO {day} —",
+    "detection": "Detection: {det}/{max}",
+    "detWarn": "domani: {delta} Detection",
+    "detLethal": "⚠ GAME OVER domani — Detection al massimo!",
+    "rigTab": "RIG [TAB]",
+    "nextDay": "[ GIORNO {day} ]",
+    "pressEnter": "premi INVIO",
+    "detected": "RILEVATO",
+    "gameOver": "Detection al massimo. Game over.",
+    "daySummary": "Giorno {day} — ${money} guadagnati",
+    "restart": "[ RICOMINCIA ]"
+  },
+  "feedback": {
+    "failed": "FAILED +1 DET",
+    "failedDet": "FAILED +{det} DET",
+    "detUp": "+1 DET",
+    "skip": "SKIP",
+    "auto": "+${reward} AUTO"
+  },
+  "rig": {
+    "header": "— RIG UPGRADES —",
+    "headerIdle": "— IL TUO RIG —",
+    "close": "[TAB] chiudi    [←→↑↓] nav    [INVIO] compra",
+    "owned": "COMPRATO"
+  },
+  "ending": {
+    "title": "MEGACORP BREACHED",
+    "subtitle": "Il mainframe è caduto.",
+    "reportHeader": "— REPORT —",
+    "days": "Giorni",
+    "earned": "Guadagnati",
+    "spent": "Spesi",
+    "hacked": "Hack riusciti",
+    "failed": "Hack falliti",
+    "skipped": "Hack skippati",
+    "detection": "Detection finale",
+    "restart": "Ricarica per ricominciare"
+  },
+  "upgrades": {
+    "decoder_v2": { "desc": "Tempo di memorizzazione pattern +1.5 secondi" },
+    "decoder_v3": { "desc": "Altro +1.5s di tempo memorizzazione (tot +3s)" },
+    "decoder_v4": { "desc": "Ancora +2s di tempo memorizzazione (tot +5s)" },
+    "ram_v2": { "desc": "+1 azione al giorno (totale 4)" },
+    "ram_v3": { "desc": "+1 azione al giorno (totale 5)" },
+    "ram_v4": { "desc": "+2 azioni al giorno (totale 7)" },
+    "script_v1": { "desc": "Auto-hack 1 job T1 al giorno al 50% reward" },
+    "script_v2": { "desc": "Auto-hack paga il 100% del reward" },
+    "script_v3": { "desc": "Auto-hack su 2 job al giorno" },
+    "vpn_v1": { "desc": "Detection massima +2 (7→9)" },
+    "vpn_v2": { "desc": "Detection massima +3 (9→12)" },
+    "vpn_v3": { "desc": "Detection massima +5 (12→17)" },
+    "proxy_v1": { "desc": "Detection NON sale nei giorni dispari" },
+    "proxy_v2": { "desc": "Detection -1 nei giorni dispari" },
+    "exploit_v1": { "desc": "1 opzione sbagliata evidenziata in rosso" },
+    "exploit_v2": { "desc": "1 opzione sbagliata rimossa dalle scelte" },
+    "overclock_v1": { "desc": "Combo multiplier +0.5 per livello" },
+    "overclock_v2": { "desc": "Combo multiplier +0.5 per livello (cumulativo con OC v1)" },
+    "scanner_v1": { "desc": "5 job nel pool giornaliero (base 4)" },
+    "scanner_v2": { "desc": "6 job nel pool giornaliero" },
+    "scanner_v3": { "desc": "7 job nel pool giornaliero" }
+  }
+}

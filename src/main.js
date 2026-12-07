@@ -11,7 +11,9 @@ import { updateCursor, handleClick, handleKeydown } from './input.js';
 
 // Carica config e i18n prima di tutto
 await loadConfig();
-const lang = new URLSearchParams(location.search).get('lang') || 'it';
+const lang = localStorage.getItem('hack-rig-lang')
+  || new URLSearchParams(location.search).get('lang')
+  || 'en';
 await loadI18n(lang);
 
 const canvas = document.getElementById('game');

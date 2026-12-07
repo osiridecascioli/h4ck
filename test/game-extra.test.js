@@ -139,10 +139,12 @@ describe('exploit kit — integrazione con startHack', () => {
 
   it('exploit v2: hiddenOptions contiene 1 indice', () => {
     const s = createState();
-    s.money = 20000;
+    s.money = 100000;
     s.day = 3; s.actionsPerDay = 3; s.actionsLeft = 3;
-    buyUpgrade(s, 'exploit_v1');
-    buyUpgrade(s, 'exploit_v2');
+    const b1 = buyUpgrade(s, 'exploit_v1');
+    assert.ok(b1, `exploit_v1 failed, money before=${50000}`);
+    const b2 = buyUpgrade(s, 'exploit_v2');
+    assert.ok(b2, `exploit_v2 failed, money=${s.money}`);
     // Rigenera job finché c'è un mail/dns (3+ opzioni)
     let idx = -1;
     for (let attempt = 0; attempt < 10 && idx < 0; attempt++) {
@@ -152,8 +154,10 @@ describe('exploit kit — integrazione con startHack', () => {
     assert.ok(idx >= 0, 'serve un job con 3+ opzioni per questo test');
     startHack(s, idx);
     assert.ok(s.hack, 'hack deve essere attivo');
-    assert.ok(s.hack.hiddenOptions instanceof Set);
-    assert.equal(s.hack.hiddenOptions.size, 1);
+    assert.ok(s.hack.hiddenOptions instanceof Set,
+      `hiddenOptions should be Set, round opts=${s.hack.round.options.length} marked=${s.hack.markedWrong.size}`);
+    assert.equal(s.hack.hiddenOptions.size, 1,
+      `hidden=${s.hack.hiddenOptions.size} opts=${s.hack.round.options.length} marked=${s.hack.markedWrong.size}`);
     for (const i of s.hack.hiddenOptions) {
       assert.notEqual(i, s.hack.round.correctIndex);
       assert.ok(!s.hack.markedWrong.has(i));

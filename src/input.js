@@ -3,10 +3,17 @@ import { startHack, selectOption, skipHack, skipMemorize, nextDay, endDayEarly, 
 import { buyUpgrade } from './systems/upgrades.js';
 import { hitTest } from './ui/render-utils.js';
 import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
+import { switchLanguage, getCurrentLang } from './config/i18n/i18n.js';
 export { updateCursor } from './input-cursor.js';
 
 /** Gestisce click sul canvas. */
 export function handleClick(state, mx, my) {
+  // Lingua — sempre cliccabile
+  if (state.buttons.langSwitch && hitTest(mx, my, state.buttons.langSwitch)) {
+    const next = getCurrentLang() === 'en' ? 'it' : 'en';
+    switchLanguage(next);
+    return;
+  }
   if (state.gameOver || state.finaleComplete) {
     if (state.buttons.restart && hitTest(mx, my, state.buttons.restart)) resetGame(state);
     if (handleAdminClick(state, mx, my)) return;

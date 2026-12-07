@@ -9,6 +9,9 @@ export function updateCursor(state, canvas) {
   const my = state.mouse.y;
   let pointer = false;
 
+  // Lang button — sempre hoverable
+  if (state.buttons.langSwitch && hitTest(mx, my, state.buttons.langSwitch)) pointer = true;
+
   if (state.gameOver || state.finaleComplete) {
     if (state.buttons.restart && hitTest(mx, my, state.buttons.restart)) pointer = true;
   } else if (state.showRig) {

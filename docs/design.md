@@ -336,3 +336,14 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 - Font monospace
 - Versione visibile in basso a destra nel canvas (da `src/version.js`, formato `v0.AAMMGG.HHMM`, aggiornata automaticamente dal pre-commit hook)
 - **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto.
+
+---
+
+## 13. Localizzazione
+
+- **Lingue**: inglese (default) e italiano. Nessuna altra lingua prevista.
+- **Default**: inglese (`en`). Pensato per pubblico internazionale (itch.io).
+- **Pulsante cambio lingua**: angolo alto destra del canvas, sempre visibile. Mostra bandiera+sigla dell'altra lingua (🇮🇹 IT / 🇬🇧 EN). Click cambia lingua a runtime senza ricaricare la pagina.
+- **Persistenza**: la scelta viene salvata in `localStorage` (`hack-rig-lang`). Priorità: localStorage > URL param `?lang=` > default `'en'`.
+- **Implementazione**: `src/config/i18n/i18n.js` espone `t(key, params)`, `loadI18n(lang)`, `switchLanguage(lang)`, `getCurrentLang()`. Le stringhe sono in `src/config/i18n/en.json` e `it.json`.
+- **Glossario intoccabile** (restano uguali in entrambe le lingue): hack, target, tier, reward, combo, skip, breach, detection, auto-hack, rig, exploit, proxy, overclock, scanner, CPU, RAM, VPN, Scripts, DET.

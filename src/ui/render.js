@@ -11,6 +11,8 @@ import { drawPattern } from './render-pattern.js';
 import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
 import { drawEnding } from './render-ending.js';
 import { showReportButton, hideReportButton } from './report.js';
+import { getCurrentLang } from '../config/i18n/i18n.js';
+import { hitTest } from './render-utils.js';
 
 const L = LAYOUT;
 
@@ -60,6 +62,9 @@ export function render(state, ctx) {
   if (state.showRig) renderRig(state, ctx);
   if (state.gameOver) drawGameOver(state, ctx, W, H);
 
+  // Language button — angolo alto destra
+  drawLangButton(state, ctx, W);
+
   // Version tag — angolo basso destra
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
@@ -73,6 +78,20 @@ export function render(state, ctx) {
   else hideReportButton();
 
   ctx.restore();
+}
+
+/** Pulsante cambio lingua — angolo alto destra. */
+function drawLangButton(state, ctx, W) {
+  const cur = getCurrentLang();
+  const label = cur === 'it' ? '🇬🇧 EN' : '🇮🇹 IT';
+  ctx.font = FONT.size(11);
+  const tw = ctx.measureText(label).width;
+  const btn = { x: W - tw - 18, y: 6, w: tw + 12, h: 18 };
+  const hov = state.mouse && hitTest(state.mouse.x, state.mouse.y, btn);
+  ctx.fillStyle = hov ? COLORS.cyan : COLORS.grayLight;
+  ctx.textAlign = 'right';
+  ctx.fillText(label, W - 12, 20);
+  state.buttons.langSwitch = btn;
 }
 
 /** Flying text effects. */

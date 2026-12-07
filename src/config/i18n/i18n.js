@@ -3,9 +3,14 @@
  * Browser: fetch JSON. Node (test): readFileSync fallback.
  */
 let STRINGS = null;
+let currentLang = 'en';
+
+/** Ritorna la lingua corrente. */
+export function getCurrentLang() { return currentLang; }
 
 /** Carica il file di traduzione per la lingua indicata. */
-export async function loadI18n(lang = 'it') {
+export async function loadI18n(lang = 'en') {
+  currentLang = lang;
   if (typeof window !== 'undefined') {
     const res = await fetch(new URL(`./${lang}.json`, import.meta.url));
     STRINGS = await res.json();
@@ -16,6 +21,14 @@ export async function loadI18n(lang = 'it') {
     STRINGS = JSON.parse(readFileSync(p, 'utf-8'));
   }
   return STRINGS;
+}
+
+/** Cambia lingua a runtime senza ricaricare la pagina. */
+export async function switchLanguage(lang) {
+  await loadI18n(lang);
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('hack-rig-lang', lang);
+  }
 }
 
 /**
