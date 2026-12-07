@@ -34,14 +34,14 @@ function drawIdle(state, ctx, cx, H) {
   const blink = Math.floor(performance.now() / 530) % 2 === 0;
   const cursor = blink ? '█' : ' ';
 
-  ctx.fillStyle = COLORS.grayDark;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(14);
   ctx.textAlign = 'center';
   ctx.fillText(`> ${msgs[msgIdx]}${cursor}`, cx, H / 2 - 10);
 
   ctx.fillStyle = COLORS.gray;
   ctx.font = FONT.size(11);
-  ctx.fillText(t('hack.selectHint'), cx, H / 2 + 20);
+  ctx.fillText(t('hack.selectHint', { n: state.jobs.length }), cx, H / 2 + 20);
 
   state.optionBoxes = [];
   state.upgradeBoxes = [];
@@ -49,7 +49,7 @@ function drawIdle(state, ctx, cx, H) {
 
 /** Header comune durante hack: target name + reward + separator. */
 function drawHackHeader(ctx, h, cx) {
-  ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.grayLight;
+  ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.text;
   ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
   ctx.fillText(`${t('hack.hacking')} ${h.job.name}`, cx, 35);
@@ -101,7 +101,7 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.fillStyle = pct > 0.3 ? COLORS.cyan : COLORS.magenta;
   ctx.fillRect(barX, barY, barW * pct, barH);
 
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(11);
   ctx.fillText(`${Math.ceil(h.memorizeTimer / 1000)}s`, cx, barY + 20);
 

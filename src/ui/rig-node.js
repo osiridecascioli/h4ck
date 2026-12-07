@@ -32,7 +32,7 @@ export function drawNode(ctx, u, nx, ny, nw, nh, owned, canBuy, hov, keyHint) {
   ctx.fillText(u.name, nx + 6, ny + 15);
 
   // Short desc
-  ctx.fillStyle = owned ? COLORS.greenDim : COLORS.grayLight;
+  ctx.fillStyle = owned ? COLORS.greenDim : COLORS.textDim;
   ctx.font = FONT.size(9);
   ctx.fillText(u.short, nx + 6, ny + 28);
 
@@ -92,7 +92,7 @@ export function drawTooltip(ctx, u, box) {
   ctx.textAlign = 'left';
   ctx.fillText(desc, tipX + pad, tipY + 14);
 
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(9);
   ctx.fillText(sub, tipX + pad, tipY + 28);
 }

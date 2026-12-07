@@ -10,7 +10,7 @@
     "idle1": "Awaiting target selection...",
     "idle2": "Ready for breach.",
     "idle3": "Standing by.",
-    "selectHint": "[1-4] select job  [E] end day",
+    "selectHint": "[1-{n}] select job  [E] end day",
     "hacking": "HACKING:",
     "round": "ROUND",
     "memorize": "[ MEMORIZE ]",
@@ -21,7 +21,6 @@
     "markedWrong": "✗ WRONG"
   },
   "jobs": {
-    "header": "JOBS [1-4]",
     "endDay": "[ END DAY ] [E]",
     "noActions": "No actions left"
   },

@@ -10,7 +10,7 @@
     "idle1": "In attesa di un job...",
     "idle2": "Pronto per la breach.",
     "idle3": "In standby.",
-    "selectHint": "[1-4] seleziona job  [E] fine giorno",
+    "selectHint": "[1-{n}] seleziona job  [E] fine giorno",
     "hacking": "HACKING:",
     "round": "ROUND",
     "memorize": "[ MEMORIZE ]",
@@ -21,7 +21,6 @@
     "markedWrong": "✗ SBAGLIATO"
   },
   "jobs": {
-    "header": "JOBS [1-4]",
     "endDay": "[ FINE GIORNO ] [E]",
     "noActions": "Nessuna azione rimasta"
   },

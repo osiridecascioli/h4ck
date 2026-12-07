@@ -23,7 +23,7 @@ describe('i18n — italiano', () => {
   });
 
   it('ha tutte le sezioni principali', () => {
-    for (const key of ['hud.day', 'hack.idle1', 'jobs.header', 'dayEnd.title',
+    for (const key of ['hud.day', 'hack.idle1', 'jobs.noActions', 'dayEnd.title',
       'feedback.skip', 'rig.header', 'upgrades.decoder_v2.desc']) {
       const val = t(key);
       assert.ok(!val.startsWith('['), `chiave mancante: ${key}`);

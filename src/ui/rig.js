@@ -38,7 +38,7 @@ export function renderRig(state, ctx) {
     ctx.font = FONT.bold(16);
     ctx.fillText(`$${state.money}`, W / 2, 58);
   }
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(11);
   ctx.fillText(t('rig.close'), W / 2, shopMode ? 76 : 58);
 

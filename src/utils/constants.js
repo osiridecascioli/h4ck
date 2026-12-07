@@ -8,9 +8,11 @@ export const COLORS = {
   cyan: '#00e5ff',
   magenta: '#ff0040',
   white: '#e0e0e0',
-  gray: '#555555',
+  text: '#e0e0e0',         // Testo primario (bianco caldo)
+  textDim: '#aaaaaa',      // Testo secondario
+  gray: '#777777',         // Decorativo/disabilitato (contrasto 5:1)
   grayDark: '#333333',
-  grayLight: '#888888',
+  grayLight: '#999999',    // Testo terziario (contrasto 6.3:1)
   yellow: '#ffdd00',
 };
 

@@ -35,7 +35,7 @@ export function drawHud(state, ctx) {
   // Actions — quadratini pieni/vuoti + conteggio se 5+
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'right';
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.fillText(t('hud.actions'), L.leftW - 15, 60);
   const blockSize = 14;
   const blockGap = 4;
@@ -51,7 +51,7 @@ export function drawHud(state, ctx) {
     ctx.fillRect(bx, by, blockSize, blockSize);
   }
   if (showCount) {
-    ctx.fillStyle = COLORS.grayLight;
+    ctx.fillStyle = COLORS.textDim;
     ctx.font = FONT.bold(11);
     ctx.textAlign = 'left';
     ctx.fillText(countText, blocksX + totalBlocksW - countW + 6, 77);

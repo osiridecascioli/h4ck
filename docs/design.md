@@ -332,7 +332,10 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 ## 12. Estetica
 
 - Sfondo scuro (#0a0a0a → #1a1a1a)
-- Colori neon: verde hacker (#00ff41), ciano (#00e5ff), magenta errori (#ff0040)
+- Testo primario bianco (#e0e0e0), secondario (#aaaaaa), terziario (#999999)
+- Verde (#00ff41) solo per: soldi, breach riuscita, reward, flash positivo
+- Ciano (#00e5ff) per selezione/interazione, magenta (#ff0040) per errori/pericolo
+- Grigio (#777) decorativo/disabilitato, grayDark (#333) solo per bordi (mai testo)
 - Font monospace
 - Versione visibile in basso a destra nel canvas (da `src/version.js`, formato `v0.AAMMGG.HHMM`, aggiornata automaticamente dal pre-commit hook)
 - **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto.

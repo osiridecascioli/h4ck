@@ -32,7 +32,7 @@ export function drawChoose(state, ctx, h, cx) {
   ctx.moveTo(cx - 120, 165);
   ctx.lineTo(cx + 120, 165);
   ctx.stroke();
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(11);
   const visCount = round.options.length - (h.hiddenOptions ? h.hiddenOptions.size : 0);
   ctx.fillText(t('hack.matchPattern', { n: visCount }), cx, 185);
@@ -139,7 +139,7 @@ function drawSkipButton(state, ctx, h, cx) {
   roundRect(ctx, skipX, skipY, skipW, skipH, 4);
   ctx.stroke();
 
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
   ctx.fillText(t('hack.skipHack'), cx, skipY + skipH / 2 + 4);

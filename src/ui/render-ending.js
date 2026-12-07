@@ -51,7 +51,7 @@ export function drawEnding(state, ctx, W, H) {
   const valueX = cx + 60;
 
   for (const [label, value] of lines) {
-    ctx.fillStyle = COLORS.grayLight;
+    ctx.fillStyle = COLORS.textDim;
     ctx.textAlign = 'right';
     ctx.fillText(label, labelX, y);
     ctx.fillStyle = COLORS.green;

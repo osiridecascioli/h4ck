@@ -20,7 +20,7 @@ export function drawJobs(state, ctx, H) {
 
   // Label — JOBS [1-N] dinamico
   const jobCount = state.jobs.filter((j) => !j.isDayJob && !j.isFinale).length;
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(11);
   ctx.textAlign = 'center';
   ctx.fillText(`JOBS [1-${jobCount}]`, L.leftW / 2, 125);

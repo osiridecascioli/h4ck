@@ -121,7 +121,7 @@ export function drawGameOver(state, ctx, W, H) {
   ctx.font = FONT.size(14);
   ctx.fillText(t('dayEnd.gameOver'), cx, H / 2 + 10);
 
-  ctx.fillStyle = COLORS.gray;
+  ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(12);
   ctx.fillText(t('dayEnd.daySummary', { day: state.day, money: state.money }), cx, H / 2 + 40);
 
