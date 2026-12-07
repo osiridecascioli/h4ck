@@ -52,7 +52,11 @@ Guardare giochi mirati per le parti specifiche di HACK_RIG. Estrarre cosa funzio
 **Fullscreen**: il gioco su MacBook occupa una parte piccola del browser. Da capire se e come andare fullscreen o almeno usare più spazio.
 
 ### SHENZHEN I/O
-- **Guardato per**: _da analizzare_
+- **Guardato per**: UI densa ma leggibile, Zachtronics
+- **Pro**: molto ordinato e chiaro nonostante tante informazioni. Ha elementi grafici veri e propri — esce dal "solo testo". Sembra un videogioco, non un progetto di un programmatore.
+- **Contro**: gameplay complesso da capire al volo, narrativa via email prolissa.
+- **Da prendere**: la direzione "elementi grafici oltre il testo". Pannelli, bordi, icone, layout strutturato. Il salto da "testo monospace su sfondo nero" a "interfaccia grafica con identità".
+- **Da evitare**: la complessità visiva dei circuiti (non pertinente)
 
 ### Invisible Inc.
 - **Guardato per**: _da analizzare_

@@ -2,7 +2,7 @@ import { describe, it, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import './test-helper.js';
 import { startFinale, finishFinaleFeedback, selectFinaleOption } from '../src/systems/finale.js';
-import { FINALE_VARIANT, getFinaleDay } from '../src/systems/targets.js';
+import { FINALE_VARIANT, getFinaleDay } from '../src/systems/jobs.js';
 
 function makeState() {
   return {
@@ -20,7 +20,7 @@ function makeState() {
     flash: null,
     shakeTime: 0,
     finaleComplete: false,
-    targets: [
+    jobs: [
       {
         name: 'MEGACORP_MAINFRAME',
         reward: 0,
@@ -58,14 +58,14 @@ describe('startFinale', () => {
 
   it('non inizia se target non è finale', () => {
     const s = makeState();
-    s.targets[0].isFinale = false;
+    s.jobs[0].isFinale = false;
     const ok = startFinale(s, 0);
     assert.equal(ok, false);
   });
 
   it('non inizia se target non available', () => {
     const s = makeState();
-    s.targets[0].status = 'hacked';
+    s.jobs[0].status = 'hacked';
     const ok = startFinale(s, 0);
     assert.equal(ok, false);
   });
@@ -87,14 +87,14 @@ describe('finishFinaleFeedback', () => {
   });
 
   it('4 round corretti → vittoria con reward', () => {
-    s.targets[0].reward = 50000;
+    s.jobs[0].reward = 50000;
     for (let i = 0; i < 4; i++) {
       s.hack.feedback = { type: 'correct', index: 0 };
       finishFinaleFeedback(s);
     }
     assert.equal(s.hack, null);
     assert.equal(s.finaleComplete, true);
-    assert.equal(s.targets[0].status, 'hacked');
+    assert.equal(s.jobs[0].status, 'hacked');
     assert.equal(s.money, 50000);
   });
 
@@ -114,7 +114,7 @@ describe('finishFinaleFeedback', () => {
     finishFinaleFeedback(s);
     assert.equal(s.detection, 7);
     assert.equal(s.hack, null);
-    assert.equal(s.targets[0].status, 'available');
+    assert.equal(s.jobs[0].status, 'available');
   });
 });
 

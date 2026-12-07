@@ -27,9 +27,9 @@ export function updateCursor(state, canvas) {
     if (hitTest(mx, my, state.buttons.nextDay)) pointer = true;
     else if (hitTest(mx, my, state.buttons.dayEndRig)) pointer = true;
   } else if (!state.hack) {
-    for (const b of state.targetBoxes) {
+    for (const b of state.jobBoxes) {
       if (hitTest(mx, my, b)) {
-        const t = state.targets[b.index];
+        const t = state.jobs[b.index];
         const st = t.status || 'available';
         const selectable = (st === 'available' || st === 'skipped');
         if (selectable && state.actionsLeft > 0) pointer = true;
@@ -76,7 +76,7 @@ export function handleClick(state, mx, my) {
   }
 
   if (!state.hack) {
-    for (const b of state.targetBoxes) {
+    for (const b of state.jobBoxes) {
       if (hitTest(mx, my, b)) { startHack(state, b.index); return; }
     }
     if (hitTest(mx, my, state.buttons.endDay)) { endDayEarly(state); return; }
@@ -143,7 +143,7 @@ export function handleKeydown(state, e) {
   if (isNaN(n) || n < 1) return;
 
   if (!state.hack) {
-    if (n >= 1 && n <= state.targets.length) startHack(state, n - 1);
+    if (n >= 1 && n <= state.jobs.length) startHack(state, n - 1);
   } else if (!state.hack.feedback) {
     if (n >= 1 && n <= state.hack.round.options.length) selectOption(state, n - 1);
   }

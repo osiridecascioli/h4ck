@@ -6,12 +6,12 @@ import { getConfig } from '../config/config.js';
 
 /** Definizioni statiche (name, short — gergo di gioco, non tradotti). */
 const DEFS_STATIC = [
-  { id: 'cpu_v2', category: 'cpu', name: 'CPU v2', short: '+1.5s memorize' },
-  { id: 'cpu_v3', category: 'cpu', name: 'CPU v3', short: '+1.5s memorize' },
-  { id: 'cpu_v4', category: 'cpu', name: 'CPU v4', short: '+2s memorize' },
-  { id: 'ram_v2', category: 'ram', name: 'RAM v2', short: '+1 action' },
-  { id: 'ram_v3', category: 'ram', name: 'RAM v3', short: '+1 action' },
-  { id: 'ram_v4', category: 'ram', name: 'RAM v4', short: '+2 actions' },
+  { id: 'decoder_v2', category: 'decoder', name: 'Decoder v2', short: '+1.5s memorize' },
+  { id: 'decoder_v3', category: 'decoder', name: 'Decoder v3', short: '+1.5s memorize' },
+  { id: 'decoder_v4', category: 'decoder', name: 'Decoder v4', short: '+2s memorize' },
+  { id: 'ram_v2', category: 'ram', name: 'RAM 16GB', short: '+1 action' },
+  { id: 'ram_v3', category: 'ram', name: 'RAM 32GB', short: '+1 action' },
+  { id: 'ram_v4', category: 'ram', name: 'RAM 64GB', short: '+2 actions' },
   { id: 'script_v1', category: 'scripts', name: 'Script v1', short: '1 auto-hack' },
   { id: 'script_v2', category: 'scripts', name: 'Script v2', short: '100% reward' },
   { id: 'script_v3', category: 'scripts', name: 'Script v3', short: '2 auto-hack' },
@@ -43,7 +43,7 @@ export function getUpgradeDefs() {
 
 /** Categorie per la RIG upgrade UI. */
 export const UPGRADE_CATEGORIES = [
-  { id: 'cpu', label: 'CPU', color: '#00e5ff' },
+  { id: 'decoder', label: 'DECODER', color: '#00e5ff' },
   { id: 'ram', label: 'RAM', color: '#00ff41' },
   { id: 'scripts', label: 'SCRIPTS', color: '#ffdd00' },
   { id: 'vpn', label: 'VPN', color: '#ff8800' },

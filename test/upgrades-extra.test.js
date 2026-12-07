@@ -2,16 +2,16 @@ import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
 import {
-  getUpgradesByCategory, getTargetPoolSize, getUnlockedCategories,
+  getUpgradesByCategory, getJobPoolSize, getUnlockedCategories,
   UPGRADE_DEFS, UPGRADE_CATEGORIES,
 } from '../src/systems/upgrades.js';
 
 describe('getUpgradesByCategory', () => {
   it('restituisce solo upgrade della categoria richiesta', () => {
-    const cpuUpgrades = getUpgradesByCategory('cpu');
-    assert.ok(cpuUpgrades.length > 0);
-    for (const u of cpuUpgrades) {
-      assert.equal(u.category, 'cpu');
+    const decoderUpgrades = getUpgradesByCategory('decoder');
+    assert.ok(decoderUpgrades.length > 0);
+    for (const u of decoderUpgrades) {
+      assert.equal(u.category, 'decoder');
     }
   });
 
@@ -33,21 +33,21 @@ describe('getUpgradesByCategory', () => {
   });
 });
 
-describe('getTargetPoolSize', () => {
+describe('getJobPoolSize', () => {
   it('base = 4', () => {
-    assert.equal(getTargetPoolSize(new Set()), 4);
+    assert.equal(getJobPoolSize(new Set()), 4);
   });
 
   it('scanner v1 = 5', () => {
-    assert.equal(getTargetPoolSize(new Set(['scanner_v1'])), 5);
+    assert.equal(getJobPoolSize(new Set(['scanner_v1'])), 5);
   });
 
   it('scanner v1+v2 = 6', () => {
-    assert.equal(getTargetPoolSize(new Set(['scanner_v1', 'scanner_v2'])), 6);
+    assert.equal(getJobPoolSize(new Set(['scanner_v1', 'scanner_v2'])), 6);
   });
 
   it('scanner v1+v2+v3 = 7', () => {
-    assert.equal(getTargetPoolSize(new Set(['scanner_v1', 'scanner_v2', 'scanner_v3'])), 7);
+    assert.equal(getJobPoolSize(new Set(['scanner_v1', 'scanner_v2', 'scanner_v3'])), 7);
   });
 });
 
@@ -57,16 +57,16 @@ describe('getUnlockedCategories', () => {
     assert.equal(cats.length, 0);
   });
 
-  it('giorno 2 → solo cpu', () => {
+  it('giorno 2 → solo decoder', () => {
     const cats = getUnlockedCategories(2);
-    assert.deepEqual(cats, ['cpu']);
+    assert.deepEqual(cats, ['decoder']);
   });
 
-  it('giorno 5 → cpu, ram, scripts, scanner', () => {
+  it('giorno 5 → decoder, scanner, ram, vpn', () => {
     const cats = getUnlockedCategories(5);
     assert.equal(cats.length, 4);
     assert.ok(cats.includes('scanner'));
-    assert.ok(!cats.includes('vpn'));
+    assert.ok(cats.includes('vpn'));
   });
 
   it('giorno 9 → tutte le 8 categorie', () => {

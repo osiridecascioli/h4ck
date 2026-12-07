@@ -8,9 +8,9 @@ import {
 import { buyUpgrade } from '../src/systems/upgrades.js';
 
 /** Crea stato con hack in fase choose. */
-function stateWithHack(targetIndex) {
+function stateWithHack(jobIndex) {
   const state = createState();
-  startHack(state, targetIndex || 0);
+  startHack(state, jobIndex || 0);
   state.hack.phase = 'choose';
   state.hack.memorizeTimer = 0;
   return state;
@@ -28,10 +28,10 @@ describe('startHack — bloccato da rig', () => {
 describe('startHack — action cost > 1', () => {
   it('non inizia hack tier 2 se azioni insufficienti', () => {
     const s = createState();
-    s.day = 5; // Per sbloccare tier 2 nei target
-    // Forza un target tier 2
-    s.targets[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
-    s.targets[0].status = 'available';
+    s.day = 5; // Per sbloccare tier 2 nei job
+    // Forza un job tier 2
+    s.jobs[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
+    s.jobs[0].status = 'available';
     s.actionsLeft = 1; // Non basta per tier 2 (costo 2)
     startHack(s, 0);
     assert.equal(s.hack, null);
@@ -39,8 +39,8 @@ describe('startHack — action cost > 1', () => {
 
   it('inizia hack tier 2 se azioni sufficienti', () => {
     const s = createState();
-    s.targets[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
-    s.targets[0].status = 'available';
+    s.jobs[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
+    s.jobs[0].status = 'available';
     s.actionsLeft = 2;
     startHack(s, 0);
     assert.notEqual(s.hack, null);
@@ -50,8 +50,8 @@ describe('startHack — action cost > 1', () => {
 describe('finishFeedback — action cost tier 2', () => {
   it('hack corretto tier 2 consuma 2 azioni', () => {
     const s = createState();
-    s.targets[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
-    s.targets[0].status = 'available';
+    s.jobs[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
+    s.jobs[0].status = 'available';
     s.actionsLeft = 3;
     startHack(s, 0);
     s.hack.phase = 'choose';
@@ -64,8 +64,8 @@ describe('finishFeedback — action cost tier 2', () => {
 
   it('hack sbagliato tier 2 consuma 2 azioni', () => {
     const s = createState();
-    s.targets[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
-    s.targets[0].status = 'available';
+    s.jobs[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
+    s.jobs[0].status = 'available';
     s.actionsLeft = 3;
     startHack(s, 0);
     s.hack.phase = 'choose';
@@ -80,8 +80,8 @@ describe('finishFeedback — action cost tier 2', () => {
 describe('skipHack — action cost tier 2', () => {
   it('skip su tier 2 consuma 2 azioni', () => {
     const s = createState();
-    s.targets[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
-    s.targets[0].status = 'available';
+    s.jobs[0].variant = { tier: 2, actionCost: 2, symbolCount: 5, optionCount: 4, similarOptions: true, memorizeMs: 3000, namePrefix: 'test', id: 'test', label: 'TEST' };
+    s.jobs[0].status = 'available';
     s.actionsLeft = 3;
     startHack(s, 0);
     s.hack.phase = 'choose';

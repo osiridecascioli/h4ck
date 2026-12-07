@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import './test-helper.js';
 import {
   TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
-  randomRewardForTier, getUnlockedTiers, generateTargets,
-} from '../src/systems/targets.js';
+  randomRewardForTier, getUnlockedTiers, generateJobs,
+} from '../src/systems/jobs.js';
 
 describe('TIER2_VARIANTS', () => {
   it('contiene almeno 1 variante', () => {
@@ -105,11 +105,11 @@ describe('randomRewardForTier', () => {
   });
 });
 
-describe('generateTargets con tier multipli', () => {
+describe('generateJobs con tier multipli', () => {
   it('giorno 5: contiene almeno 1 target tier 2', () => {
     let found = false;
     for (let i = 0; i < 10; i++) {
-      const targets = generateTargets(5);
+      const targets = generateJobs(5);
       if (targets.some((t) => t.variant.tier === 2)) { found = true; break; }
     }
     assert.ok(found, 'nessun target tier 2 generato al giorno 5');
@@ -119,7 +119,7 @@ describe('generateTargets con tier multipli', () => {
     let found2 = false;
     let found3 = false;
     for (let i = 0; i < 10; i++) {
-      const targets = generateTargets(8);
+      const targets = generateJobs(8);
       if (targets.some((t) => t.variant.tier === 2)) found2 = true;
       if (targets.some((t) => t.variant.tier === 3)) found3 = true;
       if (found2 && found3) break;
@@ -129,12 +129,12 @@ describe('generateTargets con tier multipli', () => {
   });
 
   it('poolSize cambia il numero di target generati', () => {
-    const targets = generateTargets(1, 6);
+    const targets = generateJobs(1, 6);
     assert.equal(targets.length, 6);
   });
 
   it('giorno 12+ include target finale in cima', () => {
-    const targets = generateTargets(12);
+    const targets = generateJobs(12);
     assert.ok(targets[0].isFinale, 'primo target deve essere finale');
     assert.equal(targets[0].name, 'MEGACORP_MAINFRAME');
     // Pool normale è invariato (finale non conta come slot)
@@ -142,13 +142,13 @@ describe('generateTargets con tier multipli', () => {
   });
 
   it('giorno 11 non include target finale', () => {
-    const targets = generateTargets(11);
+    const targets = generateJobs(11);
     assert.ok(!targets.some((t) => t.isFinale));
   });
 
   it('reward tier 2 è nel range corretto', () => {
     for (let i = 0; i < 10; i++) {
-      const targets = generateTargets(5);
+      const targets = generateJobs(5);
       for (const t of targets) {
         if (t.variant.tier === 2) {
           assert.ok(t.reward >= 2000 && t.reward <= 4000,

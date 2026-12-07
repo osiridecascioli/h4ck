@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import './test-helper.js';
-import { generateTargets, randomReward } from '../src/systems/targets.js';
+import { generateJobs, randomReward } from '../src/systems/jobs.js';
 
 describe('randomReward', () => {
   it('è nel range [min, max]', () => {
@@ -24,14 +24,14 @@ describe('randomReward', () => {
   });
 });
 
-describe('generateTargets', () => {
+describe('generateJobs', () => {
   it('restituisce il numero corretto di target', () => {
-    const targets = generateTargets();
+    const targets = generateJobs();
     assert.equal(targets.length, 4);
   });
 
   it('ogni target ha name e reward', () => {
-    const targets = generateTargets();
+    const targets = generateJobs();
     for (const t of targets) {
       assert.equal(typeof t.name, 'string');
       assert.ok(t.name.length > 0);
@@ -41,7 +41,7 @@ describe('generateTargets', () => {
 
   it('reward di ogni target è nel range valido', () => {
     for (let i = 0; i < 20; i++) {
-      const targets = generateTargets();
+      const targets = generateJobs();
       for (const t of targets) {
         assert.ok(t.reward >= 300, `${t.reward} < 300`);
         assert.ok(t.reward <= 700, `${t.reward} > 700`);
@@ -51,9 +51,9 @@ describe('generateTargets', () => {
   });
 
   it('genera liste diverse a chiamate successive (con alta probabilità)', () => {
-    const a = generateTargets().map((t) => t.name).join(',');
-    const b = generateTargets().map((t) => t.name).join(',');
-    const c = generateTargets().map((t) => t.name).join(',');
+    const a = generateJobs().map((t) => t.name).join(',');
+    const b = generateJobs().map((t) => t.name).join(',');
+    const c = generateJobs().map((t) => t.name).join(',');
     // Almeno 2 su 3 dovrebbero differire
     const allSame = a === b && b === c;
     assert.ok(!allSame, 'Tre generazioni consecutive identiche — improbabile');

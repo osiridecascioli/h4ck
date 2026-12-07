@@ -1,8 +1,8 @@
 import { getConfig } from '../config/config.js';
 import { COLORS, FONT, CANVAS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
-import { UPGRADE_DEFS, getDailyDetectionDelta, getTargetPoolSize } from '../systems/upgrades.js';
-import { generateTargets } from '../systems/targets.js';
+import { UPGRADE_DEFS, getDailyDetectionDelta, getJobPoolSize } from '../systems/upgrades.js';
+import { generateJobs } from '../systems/jobs.js';
 import { resetGame } from '../game.js';
 
 const BAR_H = 28;
@@ -28,7 +28,7 @@ function adminAdvanceDays(s, n) {
     s.detection = Math.max(0, s.detection + getDailyDetectionDelta(s.upgrades));
   }
   s.day += n; s.actionsLeft = s.actionsPerDay; s.combo = 0;
-  s.targets = generateTargets(s.day, getTargetPoolSize(s.upgrades), s.demoMode);
+  s.jobs = generateJobs(s.day, getJobPoolSize(s.upgrades), s.demoMode);
   s.showDayEnd = false; s.showRig = false; s.hack = null;
 }
 

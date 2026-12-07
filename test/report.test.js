@@ -57,9 +57,9 @@ describe('buildReport', () => {
   });
 
   it('mostra build con upgrade posseduti', () => {
-    const r = buildReport(makeState({ upgrades: new Set(['cpu_v2', 'ram_v2']) }));
-    assert.ok(r.includes('CPU v2'));
-    assert.ok(r.includes('RAM v2'));
+    const r = buildReport(makeState({ upgrades: new Set(['decoder_v2', 'ram_v2']) }));
+    assert.ok(r.includes('Decoder v2'));
+    assert.ok(r.includes('RAM 16GB'));
   });
 
   it('mostra "nessuno" senza upgrade', () => {

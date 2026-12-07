@@ -31,18 +31,18 @@ describe('createState', () => {
     assert.equal(s.actionsLeft, 3);
     assert.equal(s.combo, 0);
     assert.equal(s.hack, null);
-    assert.equal(s.targets.length, 4);
+    assert.equal(s.jobs.length, 4);
     assert.equal(s.showDayEnd, false);
   });
 });
 
 describe('startHack', () => {
-  it('inizia un hack su un target valido', () => {
+  it('inizia un hack su un job valido', () => {
     const s = createState();
     startHack(s, 0);
     assert.notEqual(s.hack, null);
-    assert.equal(s.hack.targetIndex, 0);
-    assert.equal(s.hack.target, s.targets[0]);
+    assert.equal(s.hack.jobIndex, 0);
+    assert.equal(s.hack.job, s.jobs[0]);
     assert.equal(s.hack.phase, 'memorize');
   });
 
@@ -61,7 +61,7 @@ describe('startHack', () => {
     assert.equal(s.hack, null);
   });
 
-  it('non inizia con indice target non valido', () => {
+  it('non inizia con indice job non valido', () => {
     const s = createState();
     startHack(s, 99);
     assert.equal(s.hack, null);
@@ -143,7 +143,7 @@ describe('selectOption — guardrail', () => {
 describe('finishFeedback — risposta corretta', () => {
   it('aggiunge reward e incrementa combo', () => {
     const s = stateWithHack();
-    const reward = s.hack.target.reward;
+    const reward = s.hack.job.reward;
     s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
 
     const moneyBefore = s.money;
@@ -160,7 +160,7 @@ describe('finishFeedback — risposta corretta', () => {
   it('applica il moltiplicatore combo', () => {
     const s = stateWithHack();
     s.combo = 2; // Prossimo hack sarà combo 3 → x2.0
-    const reward = s.hack.target.reward;
+    const reward = s.hack.job.reward;
     s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
 
     finishFeedback(s);
@@ -195,14 +195,14 @@ describe('finishFeedback — risposta sbagliata', () => {
     assert.equal(s.actionsLeft, actionsBefore - 1);
   });
 
-  it('target diventa failed', () => {
+  it('job diventa failed', () => {
     const s = stateWithHack();
-    const target = s.hack.target;
+    const job = s.hack.job;
     s.hack.feedback = { type: 'wrong', index: 0 };
 
     finishFeedback(s);
 
-    assert.equal(target.status, 'failed');
+    assert.equal(job.status, 'failed');
   });
 
   it('con azioni esaurite → day end', () => {
@@ -267,15 +267,15 @@ describe('nextDay', () => {
     assert.equal(s.combo, 0);
     assert.equal(s.showDayEnd, false);
     assert.equal(s.hack, null);
-    assert.equal(s.targets.length, 4);
+    assert.equal(s.jobs.length, 4);
   });
 
-  it('genera nuovi target', () => {
+  it('genera nuovi job', () => {
     const s = createState();
-    const oldTargets = s.targets;
+    const oldTargets = s.jobs;
     nextDay(s);
     // Verifica che sia un nuovo array (non stessa ref)
-    assert.notEqual(s.targets, oldTargets);
+    assert.notEqual(s.jobs, oldTargets);
   });
 });
 
@@ -356,24 +356,24 @@ describe('update — effetti visivi', () => {
   });
 });
 
-describe('target status transitions', () => {
-  it('startHack non seleziona target hacked', () => {
+describe('job status transitions', () => {
+  it('startHack non seleziona job hacked', () => {
     const s = createState();
-    s.targets[0].status = 'hacked';
+    s.jobs[0].status = 'hacked';
     startHack(s, 0);
     assert.equal(s.hack, null);
   });
 
-  it('startHack non seleziona target failed', () => {
+  it('startHack non seleziona job failed', () => {
     const s = createState();
-    s.targets[0].status = 'failed';
+    s.jobs[0].status = 'failed';
     startHack(s, 0);
     assert.equal(s.hack, null);
   });
 
-  it('startHack seleziona target skipped', () => {
+  it('startHack seleziona job skipped', () => {
     const s = createState();
-    s.targets[0].status = 'skipped';
+    s.jobs[0].status = 'skipped';
     startHack(s, 0);
     assert.notEqual(s.hack, null);
   });
@@ -381,23 +381,23 @@ describe('target status transitions', () => {
   it('hack riuscito → status hacked', () => {
     const s = stateWithHack();
     s.hack.feedback = { type: 'correct', index: s.hack.round.correctIndex };
-    const target = s.hack.target;
+    const job = s.hack.job;
     finishFeedback(s);
-    assert.equal(target.status, 'hacked');
+    assert.equal(job.status, 'hacked');
   });
 
   it('risposta sbagliata → status failed', () => {
     const s = stateWithHack();
     s.hack.feedback = { type: 'wrong', index: 0 };
-    const target = s.hack.target;
+    const job = s.hack.job;
     finishFeedback(s);
-    assert.equal(target.status, 'failed');
+    assert.equal(job.status, 'failed');
   });
 
   it('skip → status skipped', () => {
     const s = stateWithHack();
-    const target = s.hack.target;
+    const job = s.hack.job;
     skipHack(s);
-    assert.equal(target.status, 'skipped');
+    assert.equal(job.status, 'skipped');
   });
 });

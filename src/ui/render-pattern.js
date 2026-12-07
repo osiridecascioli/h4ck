@@ -52,7 +52,7 @@ function drawHackHeader(ctx, h, cx) {
   ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.grayLight;
   ctx.font = FONT.size(13);
   ctx.textAlign = 'center';
-  ctx.fillText(`${t('hack.hacking')} ${h.target.name}`, cx, 35);
+  ctx.fillText(`${t('hack.hacking')} ${h.job.name}`, cx, 35);
 
   if (h.isFinale) {
     ctx.fillStyle = COLORS.yellow;
@@ -63,7 +63,7 @@ function drawHackHeader(ctx, h, cx) {
     ctx.fillStyle = COLORS.green;
     ctx.font = FONT.size(13);
     ctx.textAlign = 'left';
-    ctx.fillText(`$${h.target.reward}`, L.rightX + 15, 35);
+    ctx.fillText(`$${h.job.reward}`, L.rightX + 15, 35);
   }
 
   ctx.strokeStyle = COLORS.grayDark;

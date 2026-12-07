@@ -4,7 +4,7 @@
 import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 import { t } from '../config/i18n/i18n.js';
-import { drawTargetCard } from './render-target-card.js';
+import { drawJobCard } from './render-job-card.js';
 
 const L = LAYOUT;
 
@@ -13,8 +13,8 @@ function isHovered(state, box) {
   return state.mouse && hitTest(state.mouse.x, state.mouse.y, box);
 }
 
-/** Disegna la lista target nel pannello sinistro. */
-export function drawTargets(state, ctx, H) {
+/** Disegna la lista job nel pannello sinistro. */
+export function drawJobs(state, ctx, H) {
   const x0 = 15;
   const w = L.leftW - 30;
 
@@ -22,7 +22,7 @@ export function drawTargets(state, ctx, H) {
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
   ctx.textAlign = 'center';
-  ctx.fillText(t('targets.header'), L.leftW / 2, 125);
+  ctx.fillText(t('jobs.header'), L.leftW / 2, 125);
 
   // Target cards (scrollable)
   const cardH = 50;
@@ -31,10 +31,10 @@ export function drawTargets(state, ctx, H) {
   const clipBottom = 455;
   const scrollBarW = 6;
   const cardW = w - scrollBarW - 4;
-  const totalContentH = state.targets.length * (cardH + gap) - gap;
+  const totalContentH = state.jobs.length * (cardH + gap) - gap;
   const maxScroll = Math.max(0, totalContentH - (clipBottom - startY));
-  state.targetScroll = Math.min(state.targetScroll, maxScroll);
-  const scroll = state.targetScroll;
+  state.jobScroll = Math.min(state.jobScroll, maxScroll);
+  const scroll = state.jobScroll;
 
   // Clip region per le card
   ctx.save();
@@ -42,17 +42,17 @@ export function drawTargets(state, ctx, H) {
   ctx.rect(x0 - 2, startY - 2, w + 4, clipBottom - startY + 4);
   ctx.clip();
 
-  state.targetBoxes = [];
+  state.jobBoxes = [];
 
-  for (let i = 0; i < state.targets.length; i++) {
-    const t = state.targets[i];
+  for (let i = 0; i < state.jobs.length; i++) {
+    const t = state.jobs[i];
     const y = startY + i * (cardH + gap) - scroll;
 
-    drawTargetCard(state, ctx, t, i, x0, y, cardW, cardH);
+    drawJobCard(state, ctx, t, i, x0, y, cardW, cardH);
 
     // Solo registra hitbox se visibile nell'area clip
     if (y + cardH > startY && y < clipBottom) {
-      state.targetBoxes.push({ x: x0, y, w: cardW, h: cardH, index: i });
+      state.jobBoxes.push({ x: x0, y, w: cardW, h: cardH, index: i });
     }
   }
 
@@ -98,6 +98,6 @@ function drawEndDayButton(state, ctx, x0, w, H) {
   ctx.fillStyle = hovered ? COLORS.cyan : COLORS.grayLight;
   ctx.font = FONT.size(12);
   ctx.textAlign = 'center';
-  ctx.fillText(t('targets.endDay'), L.leftW / 2, btnY + 22);
+  ctx.fillText(t('jobs.endDay'), L.leftW / 2, btnY + 22);
   state.buttons.endDay = btn;
 }

@@ -21,9 +21,9 @@ export function getUpgradesByCategory(categoryId) {
 export function getMemorizeBonusMs(owned) {
   const u = getConfig().upgrades;
   let bonus = 0;
-  if (owned.has('cpu_v2')) bonus += u.cpu_v2.memorizeBonus;
-  if (owned.has('cpu_v3')) bonus += u.cpu_v3.memorizeBonus;
-  if (owned.has('cpu_v4')) bonus += u.cpu_v4.memorizeBonus;
+  if (owned.has('decoder_v2')) bonus += u.decoder_v2.memorizeBonus;
+  if (owned.has('decoder_v3')) bonus += u.decoder_v3.memorizeBonus;
+  if (owned.has('decoder_v4')) bonus += u.decoder_v4.memorizeBonus;
   return bonus;
 }
 
@@ -77,10 +77,10 @@ export function getExploitReduceCount(owned) {
   return 0;
 }
 
-/** Pool target giornaliero (base da config, +1 per Scanner). */
-export function getTargetPoolSize(owned) {
+/** Pool job giornaliero (base da config, +1 per Scanner). */
+export function getJobPoolSize(owned) {
   const cfg = getConfig();
-  let size = cfg.days.targetsPerDay.default;
+  let size = cfg.days.jobsPerDay.default;
   const u = cfg.upgrades;
   if (owned.has('scanner_v1')) size += u.scanner_v1.extraTargets;
   if (owned.has('scanner_v2')) size += u.scanner_v2.extraTargets;

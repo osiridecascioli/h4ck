@@ -1,20 +1,20 @@
 /**
  * Target generation: pool, tiers, rewards, finale.
- * Definitions live in target-defs.js.
+ * Definitions live in job-defs.js.
  */
 import { getConfig } from '../config/config.js';
 import {
   TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
   FINALE_VARIANT, getFinaleDay, getTierRewards,
-} from './target-defs.js';
+} from './job-defs.js';
 
 // Re-export so existing imports don't break
 export {
   TIER1_VARIANTS, TIER2_VARIANTS, TIER3_VARIANTS,
   FINALE_VARIANT, getFinaleDay,
-} from './target-defs.js';
+} from './job-defs.js';
 
-/** Genera un nome target con numero random. */
+/** Genera un nome job con numero random. */
 function generateName(prefix) {
   const num = String(Math.floor(Math.random() * 100)).padStart(2, '0');
   return `${prefix}_${num}`;
@@ -60,14 +60,14 @@ function getVariantsForTier(tier) {
 }
 
 /**
- * Genera la lista di target per il giorno.
+ * Genera la lista di job per il giorno.
  * @param {number} [day=1]
  * @param {number} [poolSize=4]
  * @param {boolean} [demo=false]
  */
-export function generateTargets(day, poolSize, demo) {
+export function generateJobs(day, poolSize, demo) {
   const d = day || 1;
-  const size = poolSize || getConfig().days.targetsPerDay.default;
+  const size = poolSize || getConfig().days.jobsPerDay.default;
   const tiers = getUnlockedTiers(d, demo);
   const targets = [];
 

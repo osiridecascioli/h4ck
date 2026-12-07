@@ -6,7 +6,7 @@ import { VERSION } from '../version.js';
 import { renderAdmin } from './admin-panel.js';
 import { renderRig } from './rig.js';
 import { drawHud, drawRig } from './render-hud.js';
-import { drawTargets } from './render-targets.js';
+import { drawJobs } from './render-jobs.js';
 import { drawPattern } from './render-pattern.js';
 import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
 import { drawEnding } from './render-ending.js';
@@ -45,7 +45,7 @@ export function render(state, ctx) {
 
   // Left panel
   drawHud(state, ctx);
-  drawTargets(state, ctx, H);
+  drawJobs(state, ctx, H);
   drawRig(state, ctx, 15, L.leftW - 30);
 
   // Right panel

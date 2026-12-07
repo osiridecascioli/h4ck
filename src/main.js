@@ -40,13 +40,13 @@ canvas.addEventListener('mouseleave', () => {
   canvas.style.cursor = 'default';
 });
 
-// --- Mouse wheel (target list scroll) ---
+// --- Mouse wheel (job list scroll) ---
 canvas.addEventListener('wheel', (e) => {
   if (state.showRig || state.showDayEnd || state.gameOver) return;
   if (!state.mouse || state.mouse.x > 280) return;
   e.preventDefault();
-  state.targetScroll += e.deltaY > 0 ? 40 : -40;
-  state.targetScroll = Math.max(0, state.targetScroll);
+  state.jobScroll += e.deltaY > 0 ? 40 : -40;
+  state.jobScroll = Math.max(0, state.jobScroll);
 }, { passive: false });
 
 // --- Scrollbar drag ---
@@ -58,7 +58,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (!sb) return;
   const { x, y } = getCanvasCoords(e);
   if (hitTest(x, y, sb)) {
-    scrollDrag = { startY: y, startScroll: state.targetScroll };
+    scrollDrag = { startY: y, startScroll: state.jobScroll };
     e.preventDefault();
   }
 });
@@ -71,7 +71,7 @@ window.addEventListener('mousemove', (e) => {
   const dy = y - scrollDrag.startY;
   const trackRange = sb.trackH - sb.thumbH;
   if (trackRange <= 0) return;
-  state.targetScroll = Math.max(0, Math.min(sb.maxScroll,
+  state.jobScroll = Math.max(0, Math.min(sb.maxScroll,
     scrollDrag.startScroll + (dy / trackRange) * sb.maxScroll));
 });
 

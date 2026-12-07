@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
-import { getUnlockedTiers, generateTargets } from '../src/systems/targets.js';
+import { getUnlockedTiers, generateJobs } from '../src/systems/jobs.js';
 import { getUnlockedCategories } from '../src/systems/upgrades.js';
 
 describe('demo mode — tiers', () => {
@@ -30,21 +30,21 @@ describe('demo mode — categories', () => {
     assert.ok(cats.includes('overclock'));
   });
 
-  it('giorno 2 normal: solo cpu', () => {
+  it('giorno 2 normal: solo decoder', () => {
     const cats = getUnlockedCategories(2, false);
     assert.equal(cats.length, 1);
-    assert.deepEqual(cats, ['cpu']);
+    assert.deepEqual(cats, ['decoder']);
   });
 });
 
 describe('demo mode — finale day', () => {
   it('giorno 5 demo: include finale target', () => {
-    const targets = generateTargets(5, 4, true);
+    const targets = generateJobs(5, 4, true);
     assert.ok(targets[0].isFinale, 'primo target è finale');
   });
 
   it('giorno 5 normal: no finale', () => {
-    const targets = generateTargets(5, 4, false);
+    const targets = generateJobs(5, 4, false);
     assert.ok(!targets.some((t) => t.isFinale));
   });
 });

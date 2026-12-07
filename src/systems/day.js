@@ -2,12 +2,12 @@
  * Day progression: next day, auto-hack, day end, game over check.
  */
 import { getConfig } from '../config/config.js';
-import { generateTargets } from './targets.js';
+import { generateJobs } from './jobs.js';
 import {
   getDetectionMax,
   getDailyDetectionDelta,
   getAutoHackInfo,
-  getTargetPoolSize,
+  getJobPoolSize,
   getUnlockedCategories,
 } from './upgrades.js';
 import { TIMING } from '../utils/constants.js';
@@ -64,27 +64,27 @@ export function nextDay(state) {
   state.day += 1;
   state.actionsLeft = state.actionsPerDay;
   state.combo = 0;
-  const poolSize = getTargetPoolSize(state.upgrades);
-  state.targets = generateTargets(state.day, poolSize, state.demoMode);
+  const poolSize = getJobPoolSize(state.upgrades);
+  state.jobs = generateJobs(state.day, poolSize, state.demoMode);
 
   // Auto-hack da Scripts
   runAutoHacks(state);
   state.showDayEnd = false;
   state.showRig = false;
   state.hack = null;
-  state.targetScroll = 0;
+  state.jobScroll = 0;
 }
 
 /**
  * Esegue auto-hack da Scripts a inizio giorno.
- * Segna target tier 1 nel pool come 'auto-hacked' e aggiunge il reward.
+ * Segna job tier 1 nel pool come 'auto-hacked' e aggiunge il reward.
  */
 function runAutoHacks(state) {
   const { count, rewardPct } = getAutoHackInfo(state.upgrades);
   if (count <= 0) return;
 
   let done = 0;
-  for (const t of state.targets) {
+  for (const t of state.jobs) {
     if (done >= count) break;
     if (t.status !== 'available') continue;
     if (t.variant.tier !== 1) continue;

@@ -22,11 +22,11 @@ function getFinaleRounds() {
  * Inizia il finale hack.
  * @returns {boolean} true se iniziato
  */
-export function startFinale(state, targetIndex) {
+export function startFinale(state, jobIndex) {
   if (state.hack) return false;
-  const target = state.targets[targetIndex];
-  if (!target || !target.isFinale) return false;
-  if (target.status !== 'available') return false;
+  const job = state.jobs[jobIndex];
+  if (!job || !job.isFinale) return false;
+  if (job.status !== 'available') return false;
 
   const roundDef = getFinaleRounds()[0];
   const round = generateRound(roundDef);
@@ -34,8 +34,8 @@ export function startFinale(state, targetIndex) {
   const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
 
   state.hack = {
-    targetIndex,
-    target,
+    jobIndex,
+    job,
     round,
     feedback: null,
     phase: 'memorize',
@@ -74,11 +74,11 @@ export function finishFinaleFeedback(state) {
 
     if (h.finaleRound >= h.totalRounds) {
       // VITTORIA
-      const reward = h.target.reward || 0;
+      const reward = h.job.reward || 0;
       state.money += reward;
       if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
       addFlyingText(state, `+$${reward}`, 'green', 40);
-      h.target.status = 'hacked';
+      h.job.status = 'hacked';
       state.hack = null;
       state.finaleComplete = true;
       return;
@@ -101,7 +101,7 @@ export function finishFinaleFeedback(state) {
 
     if (checkGameOver(state)) {
       // Detection max → fallito, ritenta domani
-      h.target.status = 'available';
+      h.job.status = 'available';
       state.hack = null;
       return;
     }

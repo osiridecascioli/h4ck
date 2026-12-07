@@ -16,11 +16,11 @@ describe('handleKeydown — rig number keys', () => {
     s.day = 2; // sblocca CPU
     s.money = 10000;
     s.showRig = true;
-    s.rigBuyable = ['cpu_v2', 'cpu_v3'];
+    s.rigBuyable = ['decoder_v2', 'decoder_v3'];
 
     handleKeydown(s, fakeKey('1'));
 
-    assert.ok(s.upgrades.has('cpu_v2'));
+    assert.ok(s.upgrades.has('decoder_v2'));
   });
 
   it('tasto fuori range non compra nulla', () => {
@@ -28,7 +28,7 @@ describe('handleKeydown — rig number keys', () => {
     s.day = 2;
     s.money = 10000;
     s.showRig = true;
-    s.rigBuyable = ['cpu_v2'];
+    s.rigBuyable = ['decoder_v2'];
 
     handleKeydown(s, fakeKey('5'));
 

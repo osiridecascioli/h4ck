@@ -26,7 +26,7 @@ describe('config loader', () => {
 
   it('upgrades contiene tutti gli id attesi', () => {
     const ids = Object.keys(getConfig().upgrades);
-    for (const id of ['cpu_v2', 'ram_v2', 'script_v1', 'vpn_v1', 'proxy_v1', 'exploit_v1', 'overclock_v1', 'scanner_v1']) {
+    for (const id of ['decoder_v2', 'ram_v2', 'script_v1', 'vpn_v1', 'proxy_v1', 'exploit_v1', 'overclock_v1', 'scanner_v1']) {
       assert.ok(ids.includes(id), `manca upgrade: ${id}`);
     }
   });

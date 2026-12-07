@@ -20,7 +20,7 @@ function isHovered(state, box) {
  * @param {number} cardW - Card width
  * @param {number} cardH - Card height
  */
-export function drawTargetCard(state, ctx, t, i, x0, y, cardW, cardH) {
+export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
   const isActive = state.hack && state.hack.targetIndex === i;
   const st = t.status || 'available';
   const selectable = (st === 'available' || st === 'skipped') && st !== 'auto-hacked';

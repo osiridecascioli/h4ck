@@ -11,32 +11,32 @@ import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 import { startFinale, selectFinaleOption } from './finale.js';
 
-/** Inizia un hack su un target. */
-export function startHack(state, targetIndex) {
+/** Inizia un hack su un job. */
+export function startHack(state, jobIndex) {
   if (state.hack) return;
   if (state.showRig) return;
-  const target = state.targets[targetIndex];
-  if (!target) return;
+  const job = state.jobs[jobIndex];
+  if (!job) return;
 
-  // Finale target — logica separata
-  if (target.isFinale) {
-    startFinale(state, targetIndex);
+  // Finale job — logica separata
+  if (job.isFinale) {
+    startFinale(state, jobIndex);
     return;
   }
 
-  if (target.status !== 'available' && target.status !== 'skipped') return;
-  const actionCost = (target.variant && target.variant.actionCost) || 1;
+  if (job.status !== 'available' && job.status !== 'skipped') return;
+  const actionCost = (job.variant && job.variant.actionCost) || 1;
   if (state.actionsLeft < actionCost) return;
 
-  const v = target.variant;
+  const v = job.variant;
   const round = generateRound(v);
 
   const markedWrong = computeMarkedWrong(state, round);
   const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
 
   state.hack = {
-    targetIndex,
-    target,
+    jobIndex,
+    job,
     round,
     feedback: null,
     phase: 'memorize',
@@ -70,10 +70,10 @@ export function skipHack(state) {
   const h = state.hack;
   if (!h || h.feedback || h.phase !== 'choose') return;
 
-  const skipCost = (h.target.variant && h.target.variant.actionCost) || 1;
+  const skipCost = (h.job.variant && h.job.variant.actionCost) || 1;
   state.actionsLeft -= skipCost;
   state.combo = 0;
-  h.target.status = 'skipped';
+  h.job.status = 'skipped';
   if (state.stats) state.stats.skipped += 1;
   addFlyingText(state, t('feedback.skip'), 'grayLight');
   state.hack = null;
@@ -96,13 +96,13 @@ export function finishFeedback(state) {
   const wasCorrect = h.feedback && h.feedback.type === 'correct';
   h.feedback = null;
 
-  const actionCost = (h.target.variant && h.target.variant.actionCost) || 1;
+  const actionCost = (h.job.variant && h.job.variant.actionCost) || 1;
 
   if (wasCorrect) {
     state.combo += 1;
     const mult = getComboMultiplier(state.combo, state.upgrades);
     const demoMult = state.demoMode ? getConfig().demo.rewardMultiplier : 1;
-    const reward = Math.round(h.target.reward * mult * demoMult);
+    const reward = Math.round(h.job.reward * mult * demoMult);
     state.money += reward;
     state.actionsLeft -= actionCost;
     state.flash = { color: 'green', time: TIMING.flashDuration };
@@ -110,7 +110,7 @@ export function finishFeedback(state) {
     if (mult > 1) {
       addFlyingText(state, `x${mult} COMBO`, 'yellow', 40);
     }
-    h.target.status = 'hacked';
+    h.job.status = 'hacked';
     if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
     state.hack = null;
     checkDayEnd(state);
@@ -121,7 +121,7 @@ export function finishFeedback(state) {
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
     addFlyingText(state, t('feedback.failed'), 'magenta');
-    h.target.status = 'failed';
+    h.job.status = 'failed';
     if (state.stats) state.stats.failed += 1;
     state.hack = null;
 

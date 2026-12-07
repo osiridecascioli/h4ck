@@ -7,10 +7,10 @@
     "rigTab": "RIG [TAB] upgrade"
   },
   "hack": {
-    "idle1": "In attesa di un target...",
+    "idle1": "In attesa di un job...",
     "idle2": "Pronto per la breach.",
     "idle3": "In standby.",
-    "selectHint": "[1-4] seleziona target  [E] fine giorno",
+    "selectHint": "[1-4] seleziona job  [E] fine giorno",
     "hacking": "HACKING:",
     "round": "ROUND",
     "memorize": "[ MEMORIZE ]",
@@ -20,8 +20,8 @@
     "skipHack": "SKIP [S]",
     "markedWrong": "✗ SBAGLIATO"
   },
-  "targets": {
-    "header": "TARGETS [1-4]",
+  "jobs": {
+    "header": "JOBS [1-4]",
     "endDay": "[ FINE GIORNO ] [E]"
   },
   "dayEnd": {
@@ -49,8 +49,8 @@
     "owned": "COMPRATO"
   },
   "ending": {
-    "title": "MISSIONE COMPLETA",
-    "subtitle": "MEGACORP_MAINFRAME compromesso.",
+    "title": "MEGACORP BREACHED",
+    "subtitle": "Il mainframe è caduto.",
     "reportHeader": "— REPORT —",
     "days": "Giorni",
     "earned": "Guadagnati",
@@ -62,15 +62,15 @@
     "restart": "Ricarica per ricominciare"
   },
   "upgrades": {
-    "cpu_v2": { "desc": "Tempo di memorizzazione pattern +1.5 secondi" },
-    "cpu_v3": { "desc": "Altro +1.5s di tempo memorizzazione (tot +3s)" },
-    "cpu_v4": { "desc": "Ancora +2s di tempo memorizzazione (tot +5s)" },
+    "decoder_v2": { "desc": "Tempo di memorizzazione pattern +1.5 secondi" },
+    "decoder_v3": { "desc": "Altro +1.5s di tempo memorizzazione (tot +3s)" },
+    "decoder_v4": { "desc": "Ancora +2s di tempo memorizzazione (tot +5s)" },
     "ram_v2": { "desc": "+1 azione al giorno (totale 4)" },
     "ram_v3": { "desc": "+1 azione al giorno (totale 5)" },
     "ram_v4": { "desc": "+2 azioni al giorno (totale 7)" },
-    "script_v1": { "desc": "Auto-hack 1 target T1 al giorno al 50% reward" },
+    "script_v1": { "desc": "Auto-hack 1 job T1 al giorno al 50% reward" },
     "script_v2": { "desc": "Auto-hack paga il 100% del reward" },
-    "script_v3": { "desc": "Auto-hack su 2 target al giorno" },
+    "script_v3": { "desc": "Auto-hack su 2 job al giorno" },
     "vpn_v1": { "desc": "Detection massima +2 (7→9)" },
     "vpn_v2": { "desc": "Detection massima +3 (9→12)" },
     "vpn_v3": { "desc": "Detection massima +5 (12→17)" },
@@ -80,8 +80,8 @@
     "exploit_v2": { "desc": "1 opzione sbagliata rimossa dalle scelte" },
     "overclock_v1": { "desc": "Combo multiplier +0.5 per livello" },
     "overclock_v2": { "desc": "Combo 5+ raggiunge x4.0 (invece di x3.0)" },
-    "scanner_v1": { "desc": "5 target nel pool giornaliero (base 4)" },
-    "scanner_v2": { "desc": "6 target nel pool giornaliero" },
-    "scanner_v3": { "desc": "7 target nel pool giornaliero" }
+    "scanner_v1": { "desc": "5 job nel pool giornaliero (base 4)" },
+    "scanner_v2": { "desc": "6 job nel pool giornaliero" },
+    "scanner_v3": { "desc": "7 job nel pool giornaliero" }
   }
 }

@@ -2,7 +2,7 @@
  * Game state initialization, memorize time, effects, update loop.
  */
 import { getConfig } from './config/config.js';
-import { generateTargets } from './systems/targets.js';
+import { generateJobs } from './systems/jobs.js';
 import { getMemorizeBonusMs } from './systems/upgrades.js';
 import { TIMING } from './utils/constants.js';
 
@@ -21,7 +21,7 @@ export function createState() {
     actionsPerDay: getConfig().days.actionsPerDay.default,
     combo: 0,
     detection: 0,
-    targets: generateTargets(),
+    jobs: generateJobs(),
 
     // Upgrade comprati
     upgrades: new Set(),
@@ -40,8 +40,8 @@ export function createState() {
     shakeTime: 0,
     flash: null,
 
-    // Target list scroll offset (pixels)
-    targetScroll: 0,
+    // Job list scroll offset (pixels)
+    jobScroll: 0,
 
     // Day end overlay
     showDayEnd: false,
@@ -59,7 +59,7 @@ export function createState() {
     finaleComplete: false,
 
     // Hitbox (populate during render)
-    targetBoxes: [],
+    jobBoxes: [],
     optionBoxes: [],
     buttons: {},
     rigBoxes: [],
@@ -74,12 +74,12 @@ export function resetGame(state) {
   state.actionsPerDay = c.actionsPerDay.default;
   state.combo = 0; state.detection = 0;
   state.upgrades.clear();
-  state.targets = generateTargets(1, c.targetsPerDay.default);
+  state.jobs = generateJobs(1, c.jobsPerDay.default);
   state.showDayEnd = false; state.showRig = false;
   state.gameOver = false; state.finaleComplete = false;
   state.hack = null; state.effects = [];
   state.stats = { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 };
-  state.targetScroll = 0;
+  state.jobScroll = 0;
 }
 
 /** Tempo memorize corrente in ms (variante base + bonus CPU). */

@@ -9,7 +9,7 @@
     "finaleDay": 12,
     "maxDays": 15,
     "actionsPerDay": { "1": 1, "2": 2, "default": 3 },
-    "targetsPerDay": { "1": 2, "2": 3, "default": 4 }
+    "jobsPerDay": { "1": 2, "2": 3, "default": 4 }
   },
 
   "tiers": {
@@ -20,20 +20,20 @@
   "tierUnlockDay": { "1": 1, "2": 5, "3": 8 },
 
   "categoryUnlockDay": {
-    "cpu": 2,
-    "ram": 3,
-    "scripts": 4,
-    "scanner": 5,
-    "vpn": 6,
+    "decoder": 2,
+    "scanner": 3,
+    "ram": 4,
+    "vpn": 5,
+    "scripts": 6,
     "exploit": 7,
     "overclock": 8,
     "proxy": 9
   },
 
   "upgrades": {
-    "cpu_v2":      { "cat": "cpu",      "cost": 900,   "memorizeBonus": 1500 },
-    "cpu_v3":      { "cat": "cpu",      "cost": 2400,  "memorizeBonus": 1500 },
-    "cpu_v4":      { "cat": "cpu",      "cost": 4800,  "memorizeBonus": 2000 },
+    "decoder_v2":      { "cat": "decoder",      "cost": 900,   "memorizeBonus": 1500 },
+    "decoder_v3":      { "cat": "decoder",      "cost": 2400,  "memorizeBonus": 1500 },
+    "decoder_v4":      { "cat": "decoder",      "cost": 4800,  "memorizeBonus": 2000 },
     "ram_v2":      { "cat": "ram",      "cost": 1200,  "actions": 1 },
     "ram_v3":      { "cat": "ram",      "cost": 3000,  "actions": 1 },
     "ram_v4":      { "cat": "ram",      "cost": 7200,  "actions": 2 },

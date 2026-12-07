@@ -41,7 +41,7 @@ describe('resetGame', () => {
   it('cancella tutti gli upgrade', () => {
     const s = createState();
     s.money = 100000;
-    buyUpgrade(s, 'cpu_v2');
+    buyUpgrade(s, 'decoder_v2');
     buyUpgrade(s, 'ram_v2');
     assert.equal(s.upgrades.size, 2);
 
@@ -85,12 +85,12 @@ describe('resetGame', () => {
 
   it('genera nuovi target', () => {
     const s = createState();
-    const oldTargets = s.targets;
+    const oldTargets = s.jobs;
 
     resetGame(s);
 
-    assert.notEqual(s.targets, oldTargets);
-    assert.equal(s.targets.length, 4);
+    assert.notEqual(s.jobs, oldTargets);
+    assert.equal(s.jobs.length, 4);
   });
 
   it('effetti visivi resettati', () => {

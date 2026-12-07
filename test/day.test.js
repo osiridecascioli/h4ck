@@ -61,7 +61,7 @@ describe('nextDay — auto-hack con Scripts', () => {
     assert.ok(gained > 0, `dovrebbe guadagnare dall'auto-hack, gained: ${gained}`);
 
     // Almeno 1 target deve essere auto-hacked
-    const autoHacked = s.targets.filter((t) => t.status === 'auto-hacked');
+    const autoHacked = s.jobs.filter((t) => t.status === 'auto-hacked');
     assert.equal(autoHacked.length, 1);
   });
 
@@ -74,7 +74,7 @@ describe('nextDay — auto-hack con Scripts', () => {
 
     nextDay(s);
 
-    const autoHacked = s.targets.filter((t) => t.status === 'auto-hacked');
+    const autoHacked = s.jobs.filter((t) => t.status === 'auto-hacked');
     assert.equal(autoHacked.length, 1);
     // Il reward dell'auto-hack dovrebbe essere il 100% del reward base
     const t = autoHacked[0];
@@ -90,7 +90,7 @@ describe('nextDay — auto-hack con Scripts', () => {
 
     nextDay(s);
 
-    const autoHacked = s.targets.filter((t) => t.status === 'auto-hacked');
+    const autoHacked = s.jobs.filter((t) => t.status === 'auto-hacked');
     // Fino a 2 target tier 1 auto-hacked (potrebbe essere meno se non ci sono abbastanza tier 1)
     assert.ok(autoHacked.length >= 1 && autoHacked.length <= 2);
   });
@@ -103,7 +103,7 @@ describe('nextDay — auto-hack con Scripts', () => {
 
     nextDay(s);
 
-    const autoHacked = s.targets.filter((t) => t.status === 'auto-hacked');
+    const autoHacked = s.jobs.filter((t) => t.status === 'auto-hacked');
     for (const t of autoHacked) {
       assert.equal(t.variant.tier, 1, 'auto-hack dovrebbe colpire solo tier 1');
     }
@@ -112,7 +112,7 @@ describe('nextDay — auto-hack con Scripts', () => {
   it('senza scripts nessun auto-hack', () => {
     const s = createState();
     nextDay(s);
-    const autoHacked = s.targets.filter((t) => t.status === 'auto-hacked');
+    const autoHacked = s.jobs.filter((t) => t.status === 'auto-hacked');
     assert.equal(autoHacked.length, 0);
   });
 });
@@ -148,6 +148,6 @@ describe('nextDay — scanner pool size', () => {
     s.money = 10000;
     buyUpgrade(s, 'scanner_v1');
     nextDay(s);
-    assert.equal(s.targets.length, 5);
+    assert.equal(s.jobs.length, 5);
   });
 });

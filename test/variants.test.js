@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import './test-helper.js';
 import assert from 'node:assert/strict';
-import { TIER1_VARIANTS, generateTargets } from '../src/systems/targets.js';
+import { TIER1_VARIANTS, generateJobs } from '../src/systems/jobs.js';
 import { generateRound, generateDistinctWrongPattern, patternsEqual } from '../src/systems/pattern.js';
 import { SYMBOLS } from '../src/utils/constants.js';
 
@@ -48,9 +48,9 @@ describe('TIER1_VARIANTS', () => {
   });
 });
 
-describe('generateTargets con varianti', () => {
+describe('generateJobs con varianti', () => {
   it('ogni target ha una variante', () => {
-    const targets = generateTargets();
+    const targets = generateJobs();
     for (const t of targets) {
       assert.ok(t.variant, 'target senza variante');
       assert.ok(TIER1_VARIANTS.includes(t.variant));
@@ -61,7 +61,7 @@ describe('generateTargets con varianti', () => {
     // Ripetiamo per ridurre flakiness
     let allPresent = false;
     for (let attempt = 0; attempt < 10; attempt++) {
-      const targets = generateTargets();
+      const targets = generateJobs();
       const ids = new Set(targets.map((t) => t.variant.id));
       if (ids.size === 3) { allPresent = true; break; }
     }
@@ -70,7 +70,7 @@ describe('generateTargets con varianti', () => {
 
   it('i nomi dei target usano il namePrefix della variante', () => {
     for (let i = 0; i < 20; i++) {
-      const targets = generateTargets();
+      const targets = generateJobs();
       for (const t of targets) {
         assert.ok(t.name.startsWith(t.variant.namePrefix),
           `${t.name} non inizia con ${t.variant.namePrefix}`);
@@ -79,7 +79,7 @@ describe('generateTargets con varianti', () => {
   });
 
   it('ogni target ha status available', () => {
-    const targets = generateTargets();
+    const targets = generateJobs();
     for (const t of targets) {
       assert.equal(t.status, 'available');
     }
