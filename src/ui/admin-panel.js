@@ -33,8 +33,8 @@ function adminAdvanceDays(s, n) {
 }
 
 const ACTIONS = [
-  { label: '+$5k', action: (s) => { s.money += 5000; } },
-  { label: '+$50k', action: (s) => { s.money += 50000; } },
+  { label: '+$1k', action: (s) => { s.money += 1000; } },
+  { label: '+$10k', action: (s) => { s.money += 10000; } },
   { label: 'Day+1', action: (s) => adminAdvanceDays(s, 1) },
   { label: 'Day+5', action: (s) => adminAdvanceDays(s, 5) },
   { label: 'All Upgr', action: (s) => {

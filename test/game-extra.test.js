@@ -6,6 +6,7 @@ import {
   finishFeedback, toggleRig,
 } from '../src/game.js';
 import { buyUpgrade } from '../src/systems/upgrades.js';
+import { generateJobs } from '../src/systems/jobs.js';
 
 /** Crea stato con hack in fase choose. */
 function stateWithHack(jobIndex) {
@@ -142,8 +143,12 @@ describe('exploit kit — integrazione con startHack', () => {
     s.day = 3; s.actionsPerDay = 3; s.actionsLeft = 3;
     buyUpgrade(s, 'exploit_v1');
     buyUpgrade(s, 'exploit_v2');
-    // Trova un job con almeno 3 opzioni (non web T1 che ha solo 2)
-    const idx = s.jobs.findIndex((j) => !j.isDayJob && j.variant.optionCount >= 3);
+    // Rigenera job finché c'è un mail/dns (3+ opzioni)
+    let idx = -1;
+    for (let attempt = 0; attempt < 10 && idx < 0; attempt++) {
+      s.jobs = generateJobs(3);
+      idx = s.jobs.findIndex((j) => !j.isDayJob && j.variant.optionCount >= 3);
+    }
     assert.ok(idx >= 0, 'serve un job con 3+ opzioni per questo test');
     startHack(s, idx);
     assert.ok(s.hack, 'hack deve essere attivo');
