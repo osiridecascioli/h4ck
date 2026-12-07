@@ -22,46 +22,45 @@ describe('splash screen', () => {
     assert.equal(s.hack, null);
   });
 
-  it('visibleLines aumenta con il tempo (3 righe di boot)', () => {
+  it('5 righe sincronizzate con la barra (500ms per step)', () => {
     const splash = createSplashState();
     updateSplash(splash, 0);
     assert.equal(splash.visibleLines, 1);
-    updateSplash(splash, 400);
+    assert.ok(splash.progress < 0.01);
+
+    updateSplash(splash, 500);
     assert.equal(splash.visibleLines, 2);
-    updateSplash(splash, 400);
+    assert.ok(Math.abs(splash.progress - 0.2) < 0.01);
+
+    updateSplash(splash, 500);
     assert.equal(splash.visibleLines, 3);
+    assert.ok(Math.abs(splash.progress - 0.4) < 0.01);
+
+    updateSplash(splash, 500);
+    assert.equal(splash.visibleLines, 4);
+
+    updateSplash(splash, 500);
+    assert.equal(splash.visibleLines, 5);
+    assert.ok(Math.abs(splash.progress - 0.8) < 0.01);
   });
 
-  it('progress bar si riempie dopo le righe di testo', () => {
+  it('progress = 1 a 2500ms (5 step × 500ms)', () => {
     const splash = createSplashState();
-    // BAR_START = 3 * 400 = 1200ms
-    updateSplash(splash, 1200);
-    assert.equal(splash.progress, 0); // just at start
-    updateSplash(splash, 600);  // +600ms into bar duration (1200ms)
-    assert.ok(splash.progress > 0.4);
-    assert.ok(splash.progress < 0.6);
-  });
-
-  it('showReady appare quando la barra raggiunge 100%', () => {
-    const splash = createSplashState();
-    // BAR_START + BAR_DURATION = 1200 + 1200 = 2400ms
-    updateSplash(splash, 2400);
-    assert.equal(splash.showReady, true);
+    updateSplash(splash, 2500);
     assert.equal(splash.progress, 1);
+    assert.equal(splash.visibleLines, 5);
   });
 
-  it('showPrompt diventa true dopo READY + pausa', () => {
+  it('showPrompt diventa true dopo 100% + pausa (2900ms)', () => {
     const splash = createSplashState();
-    // 1200 (lines) + 1200 (bar) + 400 (pause) = 2800ms
-    updateSplash(splash, 2800);
-    assert.equal(splash.showReady, true);
+    updateSplash(splash, 2900);
     assert.equal(splash.showPrompt, true);
   });
 
-  it('showPrompt resta false prima della pausa', () => {
+  it('showPrompt resta false subito dopo 100%', () => {
     const splash = createSplashState();
-    updateSplash(splash, 2500); // after READY but before pause ends
-    assert.equal(splash.showReady, true);
+    updateSplash(splash, 2600);
+    assert.equal(splash.progress, 1);
     assert.equal(splash.showPrompt, false);
   });
 });
