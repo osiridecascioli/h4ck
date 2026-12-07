@@ -49,6 +49,16 @@ describe('buildReport', () => {
   it('esito INCOMPLETO di default', () => {
     assert.ok(buildReport(makeState()).includes('INCOMPLETO'));
   });
+
+  it('mostra il tempo di gioco (Tempo: Xm Ys)', () => {
+    const r = buildReport(makeState({ startTime: Date.now() - 272000 }));
+    assert.ok(r.includes('Tempo: 4m 32s'));
+  });
+
+  it('tempo 0 se startTime mancante', () => {
+    const r = buildReport(makeState());
+    assert.ok(r.includes('Tempo: 0m 0s'));
+  });
 });
 
 describe('buildReport — Build section', () => {

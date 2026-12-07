@@ -66,6 +66,9 @@ export function createState() {
     // Finale completato
     finaleComplete: false,
 
+    // Timestamp inizio partita (per playtime nel report)
+    startTime: Date.now(),
+
     // Hitbox (populate during render)
     jobBoxes: [],
     optionBoxes: [],
@@ -90,6 +93,7 @@ export function resetGame(state) {
   state.upgradeLog = [];
   state.hackLog = [];
   state.jobScroll = 0;
+  state.startTime = Date.now();
 }
 
 /** Tempo memorize corrente in ms (variante base + bonus CPU). */

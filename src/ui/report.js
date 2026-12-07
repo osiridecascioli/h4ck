@@ -64,9 +64,14 @@ export function buildReport(state) {
   if (state.finaleComplete) esito = 'MEGACORP BREACHED';
   else if (state.gameOver) esito = 'GAME OVER';
 
+  const elapsed = Date.now() - (state.startTime || Date.now());
+  const mins = Math.floor(elapsed / 60000);
+  const secs = Math.floor((elapsed % 60000) / 1000);
+  const playtime = `${mins}m ${secs}s`;
+
   const lines = [
     `HACK_RIG ${VERSION}`,
-    `Giorni: ${state.day} | Soldi: $${s.earned || 0} | Spesi: $${s.spent || 0}`,
+    `Tempo: ${playtime} | Giorni: ${state.day} | Soldi: $${s.earned || 0} | Spesi: $${s.spent || 0}`,
     `Hack: ${s.hacked || 0}✓ ${s.failed || 0}✗ ${s.skipped || 0}↷ | Detection: ${state.detection}/${detMax}`,
     `Esito: ${esito}`,
     '',

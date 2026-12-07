@@ -33,6 +33,8 @@ describe('createState', () => {
     assert.equal(s.hack, null);
     assert.equal(s.jobs.length, 2); // Day 1: 2 job, no Day Job
     assert.equal(s.showDayEnd, false);
+    assert.equal(typeof s.startTime, 'number');
+    assert.ok(s.startTime <= Date.now());
   });
 });
 
