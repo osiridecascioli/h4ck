@@ -153,11 +153,22 @@ Con Exploit v1+v2 + poche opzioni, il puzzle scompare. Il ribilanciamento prezzi
 
 **Da verificare col playtest v1.75**: col budget più stretto, i tester investono ancora in entrambi gli Exploit? Se sì, serve un cap minimo (Exploit non riduce mai sotto 2 scelte).
 
-### "Questa è la demo della Fase 1"
+### "Questa è la demo della Fase 1" + struttura a fasi
 
-Lorenzo suggerisce che il gioco dovrebbe avere una Fase 2 "che cambia le carte in tavola". Collegamento all'analisi Inscryption nelle sezioni sopra.
+Lorenzo suggerisce una struttura a 3 fasi:
+- **Fase 1** (attuale): prendi lavoretti in giro, impari le meccaniche, cresci
+- **Fase 2**: sei diventato qualcuno di importante, cambiano le regole
+- **Fase 3**: affronti la Megacorporazione — **bivio narrativo**: la hackeri (finale attuale) OPPURE ti ci fai assumere per proteggerla da quelli come te della fase 2
+
+L'idea del bivio è interessante — trasforma il finale da "boss fight unico" a "scelta morale con ending diversi". Il giocatore che ha rushato VPN/Proxy (safety) potrebbe naturalmente tendere verso "proteggi la megacorp" (mentalità difensiva), quello che ha rushato Overclock/Exploit verso "distruggila" (mentalità offensiva). La build influenza la narrativa.
+
+Collegamento all'analisi Inscryption: "il gioco si trasforma sotto di te".
 
 **Da verificare**: questo è desiderio di profondità (il gioco piace e ne vuole di più) o noia (il gioco non regge e serve salvataggio)? Risposta diversa → azione diversa.
+
+Lorenzo riassume anche i suoi due punti principali:
+1. **Maggiori motivi di scelta tra i lavori** — ricompensa, tipo di minigioco, etc. (conferma "una sola discriminante, i soldi")
+2. **Divisione in fasi** — la struttura attuale è solo fase 1
 
 ### Feedback LanT
 
