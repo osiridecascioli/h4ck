@@ -3,7 +3,7 @@ import './test-helper.js';
 import assert from 'node:assert/strict';
 import {
   initAudio,
-  playBoot,
+  playBootSequence,
   playGameOverBad,
   playGameOverGood,
   playUpgradeBuy,
@@ -15,9 +15,8 @@ describe('audio — no AudioContext in Node', () => {
     initAudio(); // should silently do nothing
   });
 
-  it('playBoot non crasha senza AudioContext', () => {
-    playBoot(0);
-    playBoot(4);
+  it('playBootSequence non crasha senza AudioContext', () => {
+    playBootSequence();
   });
 
   it('playGameOverBad non crasha senza AudioContext', () => {
@@ -38,7 +37,7 @@ describe('audio — no AudioContext in Node', () => {
 
   it('tutte le funzioni sono esportate', () => {
     assert.equal(typeof initAudio, 'function');
-    assert.equal(typeof playBoot, 'function');
+    assert.equal(typeof playBootSequence, 'function');
     assert.equal(typeof playGameOverBad, 'function');
     assert.equal(typeof playGameOverGood, 'function');
     assert.equal(typeof playUpgradeBuy, 'function');

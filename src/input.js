@@ -4,7 +4,7 @@ import { buyUpgrade } from './systems/upgrades.js';
 import { hitTest } from './ui/render-utils.js';
 import { toggleAdmin, handleAdminClick } from './ui/admin-panel.js';
 import { switchLanguage, getCurrentLang } from './config/i18n/i18n.js';
-import { initAudio } from './audio.js';
+import { initAudio, playBootSequence } from './audio.js';
 export { updateCursor } from './input-cursor.js';
 
 /** Salta la splash e passa al gameplay. */
@@ -12,6 +12,7 @@ function skipSplash(state) {
   state.phase = 'gameplay';
   state.splash = null;
   state.startTime = Date.now();
+  playBootSequence();
 }
 
 /** Gestisce click sul canvas. */

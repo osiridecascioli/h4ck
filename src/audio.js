@@ -27,24 +27,32 @@ function gain(v = VOL) {
 }
 
 /**
- * Boot beep — one per splash line. Ascending pitch gives progression feel.
- * @param {number} step - 0-based step index (0–4)
+ * Single boot beep at given pitch.
+ * @param {number} freq - Frequency in Hz
+ * @param {number} delay - Seconds from now
  */
-export function playBoot(step) {
-  if (!ctx) return;
-  const freqs = [440, 523, 587, 659, 880];
-  const freq = freqs[step] || 440;
+function bootBeep(freq, delay) {
   const g = gain(VOL * 0.6);
   if (!g) return;
   const osc = ctx.createOscillator();
   osc.type = 'square';
   osc.frequency.value = freq;
   osc.connect(g);
-  const t = ctx.currentTime;
+  const t = ctx.currentTime + delay;
   g.gain.setValueAtTime(VOL * 0.6, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
   osc.start(t);
-  osc.stop(t + 0.08);
+  osc.stop(t + 0.07);
+}
+
+/**
+ * Rapid boot sequence — 5 ascending beeps played on splash dismiss.
+ * Called after initAudio() so AudioContext is guaranteed to exist.
+ */
+export function playBootSequence() {
+  if (!ctx) return;
+  const freqs = [440, 523, 587, 659, 880];
+  freqs.forEach((f, i) => bootBeep(f, i * 0.055));
 }
 
 /**
