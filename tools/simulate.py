@@ -46,7 +46,9 @@ for uid, u in CFG["upgrades"].items():
     UPGRADES[uid] = entry
 
 TOTAL_COST = sum(u["cost"] for u in UPGRADES.values())
-ERROR_RATE = {1: 0.05, 2: 0.15, 3: 0.25}
+# Error rate realistico da playtest: ~1-2 errori su ~40 hack per run.
+# T1 leggermente più alto (distrazione), T2/T3 più bassi (concentrazione).
+ERROR_RATE = {1: 0.04, 2: 0.03, 3: 0.02}
 
 
 def base_actions(day):
