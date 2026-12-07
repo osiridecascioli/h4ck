@@ -34,6 +34,10 @@
 <body>
   <div id="loader">LOADING<span class="blink">_</span></div>
   <canvas id="game"></canvas>
-  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    const v = new URLSearchParams(location.search).get('v');
+    const src = v === '2' ? './src/main-v2.js' : './src/main.js';
+    import(src).catch(err => console.error('Failed to load entry:', err));
+  </script>
 </body>
 </html>
