@@ -63,9 +63,9 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 - Detection max: **7** (base, aumentabile con VPN)
 - Detection **NON si resetta** tra i giorni
 - **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
-- **Dal giorno 3: detection +1 nei giorni dispari** (3, 5, 7, 9, 11, 13, 15)
+- **Crescita variabile per giorno**: `{3:+1, 5:+1, 7:+1, 9:+2, 11:+2, 13:+3, 15:+4}` (non ogni giorno dispari)
 - Hack sbagliato: detection +1 (sempre, anche nei giorni 1-2)
-- Proxy v1 ferma la crescita automatica, Proxy v2 la inverte (-1 nei giorni dispari)
+- Proxy v1 azzera la crescita giornaliera, Proxy v2 la riduce di 1 (può diventare negativa)
 - **Game over** se detection raggiunge il max
 - **HUD progressivo**: la barra DET è nascosta fino a `detection > 0` oppure `day >= 3`. Poi resta visibile per sempre.
 
@@ -77,9 +77,9 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 
 | Giorno | Azioni | Job nel pool | Varianti attive |
 |--------|--------|-------------|-----------------|
-| 1 | 1 | 2 + Day Job | mail/web/dns T1 (4 simboli) |
-| 2 | 2 | 3 + Day Job | mail/web/dns T1 |
-| 3+ | 3 | 4 + Day Job | scala con tier e Scanner |
+| 1 | 1 | 2 + Day Job | mail/web/dns T1 (4 simboli, max 2 opzioni) |
+| 2 | 2 | 3 + Day Job | mail/web/dns T1 (max 3 opzioni) |
+| 3+ | 3 | 4 + Day Job | scala con tier e Scanner (nessun cap opzioni) |
 
 ### Fine giorno
 - Il day-end **non scatta mai automaticamente**. Il giocatore resta in IDLE con 0 azioni e preme **E** quando è pronto.
@@ -87,7 +87,7 @@ Interazione: click o tasti numerici (1-4). Skip con tasto S.
 - Tieni tutti i soldi guadagnati
 - Azioni si resettano (base per giorno + bonus RAM)
 - Combo si resetta
-- Detection +1 nei giorni dispari (modificato da Proxy)
+- Detection sale nei giorni definiti da config (modificato da Proxy)
 - Nuovi job generati
 
 ---
@@ -167,7 +167,7 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 | Nodo | Effetto | Costo |
 |------|---------|-------|
 | Overclock v1 | Combo moltiplicatori +0.5 per tier | $2,400 |
-| Overclock v2 | Combo 5+ = x4.0 invece di x3.0 | $7,200 |
+| Overclock v2 | Combo moltiplicatori +0.5 per tier (cumula con v1) | $7,200 |
 
 ### Scanner -- Target nel pool
 
@@ -192,7 +192,8 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 
 ### UI RIG (upgrade screen)
 - Accessibile con Tab dalla schermata IDLE (dal giorno 3+)
-- Font leggibile, testi dentro i rettangoli (tronca/wrappa se necessario)
+- **Due modalità**: IDLE (mostra solo upgrade posseduti, "il tuo PC") e DAY-END (shop con prezzi e acquisti)
+- **Navigazione**: frecce ←→ tra categorie, ↑↓ tra nodi, Enter per comprare. Mouse click sempre funzionante.
 - Per ogni nodo: nome, effetto, costo, stato (acquistabile verde / troppo caro grigio / comprato ciano)
 
 ---
@@ -264,8 +265,8 @@ Ogni target mostra: nome, tipo, reward esatto, costo azione. Tutti restano visib
 - Costo: TUTTE le azioni del giorno
 - Reward: $50,000
 - Multi-round: 3-5 pattern di fila, difficoltà crescente (round 1: 5 simboli 4 opzioni, round 5: 6 simboli 5 opzioni molto simili)
-- Errore durante il finale: detection +1 ma si continua il round (non si resetta)
-- Detection al max durante il finale: fallito, torni alla lista. Puoi ritentare il giorno dopo.
+- Errore durante il finale: detection +1, hack terminato. Il job resta disponibile per ritentare.
+- Detection al max durante il finale: game over.
 - Il giocatore può aspettare (giorno 13, 14...) per comprare più upgrade prima di tentare.
 
 ### Ending -- Report Card
@@ -285,6 +286,7 @@ Detection finale:  8/10
 ```
 
 Estetica: sfondo scuro, testo verde grande, stile terminale. Nessun rating per ora (lo aggiungiamo dopo i playtest).
+Bottone restart cliccabile (o Enter) per ricominciare la partita.
 
 ### Report clipboard
 
@@ -330,4 +332,4 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 - Sfondo scuro (#0a0a0a → #1a1a1a)
 - Colori neon: verde hacker (#00ff41), ciano (#00e5ff), magenta errori (#ff0040)
 - Font monospace
-- Versione visibile in basso a destra nel canvas (v0.1)
+- Versione visibile in basso a destra nel canvas (da `src/version.js`, aggiornata automaticamente)
