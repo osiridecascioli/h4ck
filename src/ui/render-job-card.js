@@ -1,7 +1,7 @@
 /**
  * Single target card rendering.
  */
-import { COLORS, FONT } from '../utils/constants.js';
+import { COLORS, FONT, JOB_ICONS } from '../utils/constants.js';
 import { roundRect, hitTest } from './render-utils.js';
 
 /** Controlla se il mouse è sopra un box. */
@@ -73,9 +73,10 @@ export function drawJobCard(state, ctx, t, i, x0, y, cardW, cardH) {
     : st === 'failed' ? COLORS.magenta
     : st === 'skipped' ? COLORS.gray
     : (canClick || isActive) ? COLORS.white : COLORS.gray;
+  const icon = t.variant ? (JOB_ICONS[t.variant.id] || '') : '';
   ctx.fillStyle = nameColor;
   ctx.font = FONT.bold(14);
-  ctx.fillText(t.name, x0 + 28, y + 20);
+  ctx.fillText(icon ? `${icon} ${t.name}` : t.name, x0 + 28, y + 20);
 
   // Variant + tier + cost + status (seconda riga)
   ctx.font = FONT.size(10);

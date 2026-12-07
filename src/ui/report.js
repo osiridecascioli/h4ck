@@ -3,6 +3,7 @@
  */
 import { getDetectionMax, UPGRADE_DEFS } from '../systems/upgrades.js';
 import { VERSION } from '../version.js';
+import { JOB_ICONS } from '../utils/constants.js';
 
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe64WCqslGXRysj9S_RMDZjcoWjtq0keGFgX2nAw94kKmvDyw/viewform?usp=header';
 let reportBtn = null;
@@ -45,7 +46,9 @@ function formatHackLog(hackLog) {
   return Object.keys(byDay).sort((a, b) => a - b).map((day) => {
     const items = byDay[day].map((h) => {
       const tier = h.tier ? ` T${h.tier}` : '';
-      return `${h.job}${tier} ${symbols[h.result] || '?'}`;
+      const icon = h.variant ? (JOB_ICONS[h.variant] || '') : '';
+      const prefix = icon ? `${icon} ` : '';
+      return `${prefix}${h.job}${tier} ${symbols[h.result] || '?'}`;
     });
     return `  Day ${day}: ${items.join(', ')}`;
   }).join('\n');

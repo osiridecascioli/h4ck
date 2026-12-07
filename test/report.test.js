@@ -100,15 +100,15 @@ describe('buildReport — Hack log section', () => {
         { day: 2, job: 'web_server_12', tier: 1, variant: 'web', result: 'fail' },
       ],
     }));
-    assert.ok(r.includes('Day 1: mail_server_04 T1 ✓'));
-    assert.ok(r.includes('Day 2: web_server_12 T1 ✗'));
+    assert.ok(r.includes('Day 1: ✉ mail_server_04 T1 ✓'));
+    assert.ok(r.includes('Day 2: ◈ web_server_12 T1 ✗'));
   });
 
   it('skip usa simbolo ↷', () => {
     const r = buildReport(makeState({
       hackLog: [{ day: 3, job: 'dns_server_01', tier: 1, variant: 'dns', result: 'skip' }],
     }));
-    assert.ok(r.includes('dns_server_01 T1 ↷'));
+    assert.ok(r.includes('⚡ dns_server_01 T1 ↷'));
   });
 
   it('Day Job senza tier', () => {

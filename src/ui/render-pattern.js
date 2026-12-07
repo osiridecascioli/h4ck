@@ -1,7 +1,7 @@
 /**
  * Pattern/hack area rendering: idle, memorize, choose delegation.
  */
-import { COLORS, FONT, LAYOUT } from '../utils/constants.js';
+import { COLORS, FONT, LAYOUT, JOB_ICONS } from '../utils/constants.js';
 import { getMemorizeTime } from '../game.js';
 import { drawChoose } from './render-options.js';
 import { t } from '../config/i18n/i18n.js';
@@ -52,7 +52,9 @@ function drawHackHeader(ctx, h, cx) {
   ctx.fillStyle = h.isFinale ? COLORS.yellow : COLORS.text;
   ctx.font = FONT.size(15);
   ctx.textAlign = 'center';
-  ctx.fillText(`${t('hack.hacking')} ${h.job.name}`, cx, 42);
+  const icon = h.job.variant ? (JOB_ICONS[h.job.variant.id] || '') : '';
+  const hackLabel = icon ? `${t('hack.hacking')} ${icon} ${h.job.name}` : `${t('hack.hacking')} ${h.job.name}`;
+  ctx.fillText(hackLabel, cx, 42);
 
   if (h.isFinale) {
     ctx.fillStyle = COLORS.yellow;

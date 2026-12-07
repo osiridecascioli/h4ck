@@ -40,6 +40,13 @@ export const LAYOUT = {
   rightW: 836,
 };
 
+/** Icone per variante job (Unicode monospace-safe) */
+export const JOB_ICONS = {
+  mail: '✉',
+  web: '◈',
+  dns: '⚡',
+};
+
 /** Durate animazioni (ms) */
 export const TIMING = {
   feedbackDuration: 300,
