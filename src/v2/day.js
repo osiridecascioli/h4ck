@@ -14,6 +14,7 @@ export function startDay(state) {
   state.dayMoney = 0;
   state.dayHits = 0;
   state.hackLog = [];
+  state.exploitLog = [];
   state.hackOp = null;
   state.target = { name: 'MAIL_SERVER_01' };
   spawnSymbol(state);

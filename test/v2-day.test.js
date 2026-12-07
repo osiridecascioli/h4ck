@@ -14,12 +14,14 @@ describe('startDay', () => {
     assert.equal(s.dayHits, 0);
   });
 
-  it('resetta hackLog e hackOp', () => {
+  it('resetta hackLog, exploitLog e hackOp', () => {
     const s = createStateV2();
     s.hackLog = [{ text: 'old' }];
+    s.exploitLog = [{ text: 'old' }];
     s.hackOp = 'OLD OP';
     startDay(s);
     assert.deepEqual(s.hackLog, []);
+    assert.deepEqual(s.exploitLog, []);
     assert.equal(s.hackOp, null);
   });
 });

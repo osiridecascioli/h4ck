@@ -42,7 +42,7 @@ describe('checkKey', () => {
     assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
   });
 
-  it('tasto corretto genera hackOp e log entry', () => {
+  it('tasto corretto genera hackOp, hackLog e exploitLog', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
@@ -50,6 +50,7 @@ describe('checkKey', () => {
     assert.ok(s.hackOp, 'hackOp dovrebbe essere impostato');
     assert.equal(s.hackLog.length, 1);
     assert.ok(s.hackLog[0].text.includes('$'));
+    assert.ok(s.exploitLog.length >= 1, 'exploit log dovrebbe avere entries');
   });
 
   it('tasto sbagliato → niente (no penalità)', () => {
@@ -104,14 +105,15 @@ describe('checkButton', () => {
 });
 
 describe('hackLog', () => {
-  it('accumula entries fino a max 8', () => {
+  it('accumula entries fino a max 12', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 20; i++) {
       s.currentSymbol = KEY_MAP[0].symbol;
       checkKey(s, KEY_MAP[0].key);
     }
-    assert.ok(s.hackLog.length <= 8, 'log non deve superare 8 entries');
-    assert.equal(s.dayHits, 12);
+    assert.ok(s.hackLog.length <= 12, 'hackLog non deve superare 12 entries');
+    assert.ok(s.exploitLog.length <= 20, 'exploitLog non deve superare 20');
+    assert.equal(s.dayHits, 20);
   });
 });

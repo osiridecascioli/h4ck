@@ -29,9 +29,10 @@ describe('createStateV2', () => {
     assert.equal(s.target.name, 'MAIL_SERVER_01');
   });
 
-  it('ha hackLog vuoto e admin disabilitato', () => {
+  it('ha log vuoti e admin disabilitato', () => {
     const s = createStateV2();
     assert.deepEqual(s.hackLog, []);
+    assert.deepEqual(s.exploitLog, []);
     assert.equal(s.paused, false);
     assert.equal(s.hintActive, false);
   });

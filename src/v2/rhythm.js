@@ -3,7 +3,8 @@
  */
 import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, randomReward } from './state.js';
 
-const MAX_LOG = 8;
+const MAX_HACK_LOG = 12;
+const MAX_EXPLOIT_LOG = 20;
 
 /** Pick a random symbol (avoids repeating the current one). */
 export function spawnSymbol(state) {
@@ -43,7 +44,7 @@ export function checkButton(state, btnIndex) {
   return true;
 }
 
-/** Apply a correct hit: variable reward + flash + log + next symbol. */
+/** Apply a correct hit: variable reward + flash + logs + next symbol. */
 function applyHit(state) {
   const reward = randomReward();
   state.money += reward;
@@ -51,12 +52,9 @@ function applyHit(state) {
   state.dayHits += 1;
   state.flash = { type: 'correct', timer: 300, reward };
 
-  // Pick random hack operation phrase
   pickHackOp(state);
-
-  // Add log entry
   addLogEntry(state, reward);
-
+  addExploitLines(state);
   spawnSymbol(state);
 }
 
@@ -70,24 +68,52 @@ function pickHackOp(state) {
   state.hackOp = next;
 }
 
-/** Add a log line (tail -f style). */
+/** Add a log line to activity_log window. */
 function addLogEntry(state, reward) {
+  const target = state.target?.name || 'TARGET';
   const verbs = [
-    'SPOOFING CREDENTIALS', 'BRUTE-FORCING PORT 443',
-    'INJECTING PAYLOAD', 'CRACKING HASH',
-    'DECRYPTING STREAM', 'TUNNELING PACKETS',
-    'DUMPING DATABASE', 'EXTRACTING KEYS',
+    'EXTRACTING DATA', 'CRACKING HASH', 'SPOOFING AUTH',
+    'DUMPING RECORDS', 'TUNNELING PACKETS', 'INJECTING PAYLOAD',
   ];
   const verb = verbs[Math.floor(Math.random() * verbs.length)];
   const time = fakeTimestamp(state.dayHits);
-  state.hackLog.push({ text: `[${time}] ${verb}... $${reward}`, time });
-  if (state.hackLog.length > MAX_LOG) state.hackLog.shift();
+  state.hackLog.push({ text: `[${time}] ${target} — ${verb}... $${reward}` });
+  if (state.hackLog.length > MAX_HACK_LOG) state.hackLog.shift();
 }
 
-/** Generate a fake timestamp based on hit count. */
+/** Add techno-babble lines to exploit_runner window. */
+function addExploitLines(state) {
+  const lines = EXPLOIT_POOL;
+  const count = 1 + Math.floor(Math.random() * 3); // 1-3 lines per hit
+  for (let i = 0; i < count; i++) {
+    const text = lines[Math.floor(Math.random() * lines.length)];
+    state.exploitLog.push({ text });
+    if (state.exploitLog.length > MAX_EXPLOIT_LOG) state.exploitLog.shift();
+  }
+}
+
+/** Pool of techno-babble for exploit_runner. */
+const EXPLOIT_POOL = [
+  '0x4A2F >> INJECT 0xDEADBEEF...',
+  'PORT 443 OPEN — TLS 1.2 HANDSHAKE',
+  'BRUTE md5:a1b2c3... MATCH AT 0x7F',
+  'TUNNEL ESTABLISHED 10.0.0.1:8080',
+  'nmap -sV -p 1-65535 192.168.1.1',
+  'CVE-2024-1337 — PAYLOAD READY',
+  'ssh -D 9050 proxy@darknet.onion',
+  'DUMP /etc/shadow... 47 entries',
+  'ARP SPOOF 192.168.1.1 -> FF:FF:FF',
+  'KEYLOG BUFFER FLUSH — 2048 bytes',
+  'CRACK WPA2: 847291/s... 23% done',
+  'MITM ACTIVE — INTERCEPTING TLS',
+  'sqlmap --dbs --batch target.com',
+  'REVERSE SHELL CONNECTED :4444',
+  'chmod 777 /tmp/.exploit && exec',
+];
+
+/** Generate a fake timestamp. */
 function fakeTimestamp(hits) {
-  const h = 12;
   const m = Math.floor(hits / 60) % 60;
   const s = hits % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `12:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }

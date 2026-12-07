@@ -71,8 +71,9 @@ export function createStateV2() {
     // Target
     target: { name: 'MAIL_SERVER_01' },
 
-    // Log (tail -f)
-    hackLog: [],         // { text, time } — most recent last
+    // Log windows
+    hackLog: [],         // { text } — activity_log window
+    exploitLog: [],      // { text } — exploit_runner window (flavour)
 
     // Admin
     paused: false,

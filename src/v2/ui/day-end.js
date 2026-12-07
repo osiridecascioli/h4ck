@@ -1,7 +1,6 @@
 /**
  * Day-end report screen.
- * Clean hierarchy: title → big earnings → secondary stats → prompt.
- * Aesthetic: Midnight Protocol — white primary, size for hierarchy.
+ * Green = money/success. White = everything else. Gray = decorative only.
  */
 import { COLORS, FONT, CANVAS } from '../../utils/constants.js';
 
@@ -21,40 +20,40 @@ export function drawDayEnd(state, ctx) {
   const cx = CW / 2;
   const startY = CH / 2 - 110;
 
-  // Day title (small, secondary)
+  // Day title (white, medium)
   ctx.textAlign = 'center';
-  ctx.font = FONT.size(14);
-  ctx.fillStyle = COLORS.grayLight;
+  ctx.font = FONT.bold(20);
+  ctx.fillStyle = COLORS.text;
   ctx.fillText(`DAY ${state.day}`, cx, startY);
 
   // Divider
   ctx.strokeStyle = COLORS.grayDark;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(cx - 100, startY + 12);
-  ctx.lineTo(cx + 100, startY + 12);
+  ctx.moveTo(cx - 120, startY + 14);
+  ctx.lineTo(cx + 120, startY + 14);
   ctx.stroke();
 
-  // Big earnings (the hero number)
-  ctx.font = FONT.bold(42);
+  // Earnings — GREEN, big, hero number
+  ctx.font = FONT.bold(44);
+  ctx.fillStyle = COLORS.green;
+  ctx.fillText(`+$${state.dayMoney}`, cx, startY + 70);
+
+  // Hack count (white, medium)
+  ctx.font = FONT.size(16);
   ctx.fillStyle = COLORS.text;
-  ctx.fillText(`+$${state.dayMoney}`, cx, startY + 65);
+  ctx.fillText(`${state.dayHits} hacks completed`, cx, startY + 105);
 
-  // Hack count (smaller, dimmer)
-  ctx.font = FONT.size(15);
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.fillText(`${state.dayHits} hacks`, cx, startY + 100);
-
-  // Total (secondary info)
+  // Total (white, smaller)
   ctx.font = FONT.size(13);
-  ctx.fillStyle = COLORS.gray;
-  ctx.fillText(`TOTAL  $${state.money}`, cx, startY + 135);
+  ctx.fillStyle = COLORS.textDim;
+  ctx.fillText(`TOTAL  $${state.money}`, cx, startY + 138);
 
-  // Continue prompt (blinking, well separated)
+  // Continue prompt (white, blinking, clearly visible)
   const blink = Math.floor(Date.now() / 500) % 2 === 0;
   if (blink) {
-    ctx.font = FONT.size(12);
-    ctx.fillStyle = COLORS.grayDark;
-    ctx.fillText('press any key', cx, startY + 195);
+    ctx.font = FONT.size(14);
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText('[ PRESS ANY KEY ]', cx, startY + 195);
   }
 }

@@ -1,75 +1,52 @@
 /**
- * Hack screen: symbol prompt, response buttons, operation text, log.
- * Drawn inside the laptop screen area.
+ * Hack screen: 3 overlapping terminal windows + symbol prompt + buttons.
+ * Back-to-front: exploit_runner → activity_log → hack_session.
  */
 import { COLORS, FONT } from '../../utils/constants.js';
-import { LAPTOP } from './laptop.js';
 import { KEY_MAP } from '../state.js';
+import {
+  WINS, drawTerminalFrame, drawExploitWindow,
+  drawLogWindow, TITLE_BAR_H,
+} from './terminal-win.js';
 
 const BTN_W = 100;
 const BTN_H = 70;
 const BTN_GAP = 24;
-const LOG_LINE_H = 16;
-
-/** Terminal window geometry. */
-export const TERM = {
-  x: 0, y: 0, w: 0, h: 0,
-};
-
-function computeTerm() {
-  const L = LAPTOP;
-  TERM.x = L.screenX + 120;
-  TERM.y = L.screenY + 80;
-  TERM.w = L.screenW - 240;
-  TERM.h = L.screenH - 120;
-}
 
 /**
- * Draw the rhythm-hack area.
+ * Draw the full hack screen (all 3 windows).
  * @param {object} state
  * @param {CanvasRenderingContext2D} ctx
  */
 export function drawHackScreen(state, ctx) {
-  computeTerm();
-  const cx = LAPTOP.screenX + LAPTOP.screenW / 2;
+  // Window 3 (back): exploit runner
+  drawExploitWindow(state, ctx);
 
-  // Terminal window
-  ctx.fillStyle = 'rgba(0, 10, 5, 0.85)';
-  ctx.fillRect(TERM.x, TERM.y, TERM.w, TERM.h);
-  ctx.strokeStyle = COLORS.greenDim;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(TERM.x, TERM.y, TERM.w, TERM.h);
+  // Window 2 (mid): activity log
+  drawLogWindow(state, ctx);
 
-  // Title bar
-  ctx.fillStyle = '#0a1a0a';
-  ctx.fillRect(TERM.x, TERM.y, TERM.w, 24);
-  ctx.font = FONT.size(11);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = COLORS.greenDim;
-  ctx.fillText('hack_session — bash', TERM.x + 8, TERM.y + 16);
+  // Window 1 (front): main hack session
+  const w = WINS.main;
+  drawTerminalFrame(ctx, w, COLORS.greenDim);
 
   // Hack operation text (below title bar)
   if (state.hackOp) {
     ctx.font = FONT.size(12);
     ctx.fillStyle = COLORS.grayLight;
     ctx.textAlign = 'center';
-    ctx.fillText(state.hackOp, cx, TERM.y + 50);
+    ctx.fillText(state.hackOp, w.x + w.w / 2, w.y + TITLE_BAR_H + 24);
   }
 
-  // Current symbol
-  const symbolY = TERM.y + TERM.h / 2 - 40;
+  // Current symbol (centered in main window)
+  const cx = w.x + w.w / 2;
+  const symbolY = w.y + w.h / 2 - 30;
   if (state.currentSymbol) {
     drawCurrentSymbol(state, ctx, cx, symbolY);
   }
 
-  // Buttons (vertically centered in bottom area)
-  const btnAreaTop = symbolY + 60;
-  const btnAreaBot = TERM.y + TERM.h - 10;
-  const btnY = btnAreaTop + (btnAreaBot - btnAreaTop - BTN_H) / 2;
+  // Buttons (bottom of main window)
+  const btnY = w.y + w.h - BTN_H - 20;
   drawButtons(state, ctx, cx, btnY);
-
-  // Log window (behind terminal, bottom-left of screen)
-  drawLog(state, ctx);
 }
 
 /** Draw the main symbol with optional flash effect. */
@@ -87,7 +64,7 @@ function drawCurrentSymbol(state, ctx, cx, cy) {
   ctx.fillStyle = hasFlash ? COLORS.green : COLORS.text;
   ctx.fillText(state.currentSymbol, cx, cy);
 
-  // Money flash (variable reward)
+  // Money flash
   if (hasFlash && state.flash.reward) {
     ctx.font = FONT.bold(22);
     ctx.fillStyle = COLORS.green;
@@ -98,7 +75,7 @@ function drawCurrentSymbol(state, ctx, cx, cy) {
   ctx.textBaseline = 'alphabetic';
 }
 
-/** Draw the 4 input buttons — all identical until pressed. */
+/** Draw the 4 input buttons with visible key labels. */
 function drawButtons(state, ctx, cx, y) {
   const totalW = KEY_MAP.length * BTN_W + (KEY_MAP.length - 1) * BTN_GAP;
   const startX = cx - totalW / 2;
@@ -112,40 +89,24 @@ function drawButtons(state, ctx, cx, y) {
     const bx = startX + i * (BTN_W + BTN_GAP);
     const isHint = i === hintIdx;
 
-    // All buttons look the same (fix #2) — only hint differs
+    // Button background
     ctx.fillStyle = isHint ? 'rgba(0,255,65,0.12)' : 'rgba(255,255,255,0.04)';
     ctx.fillRect(bx, y, BTN_W, BTN_H);
     ctx.strokeStyle = isHint ? COLORS.green : COLORS.grayDark;
     ctx.lineWidth = 1;
     ctx.strokeRect(bx, y, BTN_W, BTN_H);
 
-    // Symbol
+    // Symbol (top half)
     ctx.textAlign = 'center';
-    ctx.font = FONT.bold(28);
+    ctx.font = FONT.bold(26);
     ctx.fillStyle = isHint ? COLORS.green : COLORS.textDim;
-    ctx.fillText(km.symbol, bx + BTN_W / 2, y + 32);
+    ctx.fillText(km.symbol, bx + BTN_W / 2, y + 28);
 
-    // Key label
-    ctx.font = FONT.size(12);
-    ctx.fillStyle = COLORS.gray;
+    // Key label (bottom half — bigger, brighter, clearly readable)
+    ctx.font = FONT.bold(16);
+    ctx.fillStyle = COLORS.text;
     ctx.fillText(km.label, bx + BTN_W / 2, y + 56);
 
     state.buttons.push({ x: bx, y, w: BTN_W, h: BTN_H });
-  });
-}
-
-/** Draw the scrolling log (tail -f). */
-function drawLog(state, ctx) {
-  const L = LAPTOP;
-  const logX = L.screenX + 16;
-  const logY = L.screenY + L.screenH - 10 - LOG_LINE_H * 4;
-  const lines = state.hackLog.slice(-4);
-
-  ctx.font = FONT.size(10);
-  ctx.textAlign = 'left';
-  lines.forEach((entry, i) => {
-    const alpha = 0.3 + (i / lines.length) * 0.4;
-    ctx.fillStyle = `rgba(0,204,51,${alpha})`;
-    ctx.fillText(entry.text, logX, logY + i * LOG_LINE_H);
   });
 }
