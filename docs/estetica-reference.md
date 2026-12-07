@@ -51,6 +51,13 @@ Guardare giochi mirati per le parti specifiche di HACK_RIG. Estrarre cosa funzio
 
 **Fullscreen**: il gioco su MacBook occupa una parte piccola del browser. Da capire se e come andare fullscreen o almeno usare più spazio.
 
+### Exapunks
+- **Guardato per**: altro Zachtronics, tema hacker, estetica zine anni '90
+- **Pro**: l'incipit è interessante — un minigioco che non c'entra niente e ti dice "così morirai povero". Come hook narrativo funziona, anche se verboso.
+- **Contro**: mattone. La finestra di codice occupa 1/12 dello schermo — programmazione anni '70 come esperienza. Gli overlay tip con trasparenza sono discutibili come leggibilità. Gioco che funziona per un target molto specifico (15-20 anni, nerd puri), non per un pubblico più ampio.
+- **Da prendere**: l'idea dell'incipit/hook narrativo che rompe le aspettative. Un momento iniziale che non è il gameplay vero ma ti aggancia.
+- **Da evitare**: tutto il resto. La densità visiva, la finestra microscopica, la curva di apprendimento che dà per scontato che ti piace programmare.
+
 ### SHENZHEN I/O
 - **Guardato per**: UI densa ma leggibile, Zachtronics
 - **Pro**: molto ordinato e chiaro nonostante tante informazioni. Ha elementi grafici veri e propri — esce dal "solo testo". Sembra un videogioco, non un progetto di un programmatore.
@@ -88,6 +95,14 @@ Guardare giochi mirati per le parti specifiche di HACK_RIG. Estrarre cosa funzio
 **Overbuilding vs pressione**: il giocatore vorrebbe grindare e over-levellare per poi distruggere tutto (placa le ansie), ma la detection accelerata non te lo permette. Tensione tra "voglio essere pronto" e "devo andare". Questo è buono per il tipo sfida, meno per il tipo casual. Altro dato per la decisione casual vs hacker.
 
 **Durata fissa**: Inscryption non ti fa temporeggiare — il percorso è quei N scontri. Noi abbiamo la detection che fa da timer implicito. Da capire se basta o se serve un hard cap (max giorni).
+
+### Midnight Protocol
+- **Guardato per**: hacking game con palette alternativa al verde
+- **Reazione: innamorato.**
+- **Pro**: bianco usato al posto del verde è grandioso — più leggibile, più elegante, meno cliché. Sembra la versione bella di quello che stiamo facendo. Estetica terminale ma curata, non respingente.
+- **Contro**: nessuno rilevante.
+- **Da prendere**: il bianco come colore primario al posto del verde. L'estetica terminale che esce dal cliché senza smettere di essere hacker. La cura generale.
+- **Da evitare**: nulla.
 
 ## Canvas vs DOM
 
