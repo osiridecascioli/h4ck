@@ -9,7 +9,14 @@ import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 import { startFinale, selectFinaleOption } from './finale.js';
 import { getOptionsCap } from './day-config.js';
+import { pushTickerNews } from '../ui/render-ticker.js';
+import { makeDynamicNews } from '../ui/ticker-news.js';
 
+/** Inietta una notizia dinamica nel ticker dopo un hack riuscito. */
+function injectNews(state, job) {
+  const vid = job.variant && job.variant.id;
+  if (vid) { const n = makeDynamicNews(vid, job.name); if (n) pushTickerNews(state, n); }
+}
 /** Logga un hack nel hackLog. */
 function logHack(s, job, result) {
   if (!s.hackLog) return;
@@ -24,13 +31,7 @@ export function startHack(state, jobIndex) {
   const job = state.jobs[jobIndex];
   if (!job) return;
 
-  // Finale job — logica separata
-  if (job.isFinale) {
-    startFinale(state, jobIndex);
-    return;
-  }
-
-  // Day Job — reward immediato, no pattern, no combo, no detection
+  if (job.isFinale) { startFinale(state, jobIndex); return; }
   if (job.isDayJob) {
     if (state.actionsLeft < (job.variant.actionCost || 1)) return;
     executeDayJob(state, job);
@@ -103,10 +104,8 @@ export function skipHack(state) {
 export function skipMemorize(state) {
   const h = state.hack;
   if (!h || h.phase !== 'memorize') return;
-  h.memorizeTimer = 0;
-  h.phase = 'choose';
+  h.memorizeTimer = 0; h.phase = 'choose';
 }
-
 /** Dopo il feedback, risolvi l'esito. */
 export function finishFeedback(state) {
   const h = state.hack;
@@ -128,6 +127,7 @@ export function finishFeedback(state) {
     h.job.status = 'hacked';
     if (state.stats) { state.stats.hacked += 1; state.stats.earned += reward; }
     logHack(state, h.job, 'success');
+    injectNews(state, h.job);
     state.hack = null;
     checkDayEnd(state);
   } else {

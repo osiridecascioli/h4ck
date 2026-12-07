@@ -6,7 +6,7 @@ import { generateJobs } from '../systems/jobs.js';
 import { resetGame } from '../game.js';
 
 const BAR_H = 28;
-const BAR_Y = CANVAS.height - BAR_H;
+const BAR_Y = 0;
 
 /** Admin abilitato solo su localhost / 127.0.0.1 / file:// */
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', ''];
@@ -80,7 +80,7 @@ export function renderAdmin(state, ctx) {
   ctx.fillStyle = 'rgba(0,0,0,0.85)';
   ctx.fillRect(0, BAR_Y, CANVAS.width, BAR_H);
   ctx.strokeStyle = '#ff6600'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, BAR_Y); ctx.lineTo(CANVAS.width, BAR_Y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, BAR_Y + BAR_H); ctx.lineTo(CANVAS.width, BAR_Y + BAR_H); ctx.stroke();
 
   admin.buttons = [];
   ctx.font = FONT.size(10);

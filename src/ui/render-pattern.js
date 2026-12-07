@@ -85,7 +85,7 @@ function drawMemorize(state, ctx, h, cx) {
   ctx.fillText(t('hack.memorize'), cx, 100);
 
   const symCount = round.key.length;
-  const fontSize = symCount >= 6 ? 32 : 42;
+  const fontSize = symCount >= 6 ? 28 : 42;
   const spacing = symCount >= 6 ? '  ' : '   ';
   ctx.fillStyle = COLORS.white;
   ctx.font = FONT.bold(fontSize);

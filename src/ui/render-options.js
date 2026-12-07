@@ -5,6 +5,12 @@ import { t } from '../config/i18n/i18n.js';
 
 function isHovered(state, box) { return state.mouse && hitTest(state.mouse.x, state.mouse.y, box); }
 
+/** Scale font size and spacing so pattern fits within card. */
+function fitPattern(symCount) {
+  if (symCount <= 4) return { fSize: 32, sp: '   ' };
+  if (symCount === 5) return { fSize: 28, sp: '  ' };
+  return { fSize: symCount === 6 ? 22 : 18, sp: ' ' };
+}
 /** Dimensioni opzioni in base al numero. */
 function optLayout(count) {
   const many = count > 4;
@@ -22,7 +28,7 @@ export function drawChoose(state, ctx, h, cx) {
   ctx.fillText(t('hack.keyHidden'), cx, 100);
 
   const keyLen = round.key.length;
-  const hiddenSize = keyLen >= 6 ? 32 : 42;
+  const hiddenSize = keyLen >= 6 ? 28 : 42;
   const hiddenSpace = keyLen >= 6 ? '  ' : '   ';
   ctx.font = FONT.bold(hiddenSize);
   ctx.fillText(round.key.map(() => '?').join(hiddenSpace), cx, 170);
@@ -86,14 +92,13 @@ function drawOptions(state, ctx, h, cx) {
     ctx.textAlign = 'left';
     ctx.fillText(`${i + 1}`, x + 14, y + optH / 2 + 5);
 
-    // Pattern — scala font se troppi simboli
+    // Pattern — scala font per stare dentro la card
     const symCount = round.options[i].length;
-    const fontSize = symCount >= 6 ? 24 : 32;
-    const spacing = symCount >= 6 ? '  ' : '   ';
+    const { fSize, sp } = fitPattern(symCount);
     ctx.fillStyle = colors.txt;
-    ctx.font = FONT.bold(fontSize);
+    ctx.font = FONT.bold(fSize);
     ctx.textAlign = 'center';
-    ctx.fillText(round.options[i].join(spacing), cx + 8, y + optH / 2 + 8);
+    ctx.fillText(round.options[i].join(sp), cx + 8, y + optH / 2 + 8);
 
     state.optionBoxes.push({ x, y, w: optW, h: optH, index: i });
   }
@@ -124,21 +129,16 @@ function drawSkipButton(state, ctx, h, cx) {
   if (h.feedback) { state.buttons.skip = null; return; }
 
   const { optH, gap, startY } = optLayout(h.round.options.length);
-  const skipW = 150;
-  const skipH = 36;
+  const skipW = 150, skipH = 36;
   const skipX = cx - skipW / 2;
   const skipY = startY + h.round.options.length * (optH + gap) + 10;
   const skipBox = { x: skipX, y: skipY, w: skipW, h: skipH };
   const skipHover = isHovered(state, skipBox);
 
   ctx.fillStyle = skipHover ? 'rgba(136,136,136,0.1)' : 'transparent';
-  roundRect(ctx, skipX, skipY, skipW, skipH, 4);
-  ctx.fill();
-  ctx.strokeStyle = COLORS.gray;
-  ctx.lineWidth = 1;
-  roundRect(ctx, skipX, skipY, skipW, skipH, 4);
-  ctx.stroke();
-
+  roundRect(ctx, skipX, skipY, skipW, skipH, 4); ctx.fill();
+  ctx.strokeStyle = COLORS.gray; ctx.lineWidth = 1;
+  roundRect(ctx, skipX, skipY, skipW, skipH, 4); ctx.stroke();
   ctx.fillStyle = COLORS.textDim;
   ctx.font = FONT.size(13);
   ctx.textAlign = 'center';

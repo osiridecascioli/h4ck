@@ -6,6 +6,7 @@ import { generateJobs } from './systems/jobs.js';
 import { getMemorizeBonusMs } from './systems/upgrades.js';
 import { TIMING } from './utils/constants.js';
 import { createSplashState, updateSplash } from './ui/render-splash.js';
+import { createTickerState, updateTicker } from './ui/render-ticker.js';
 
 // Re-export so existing imports from game.js don't break
 export { startHack, selectOption, skipHack, skipMemorize, finishFeedback } from './systems/hack.js';
@@ -27,54 +28,28 @@ export function createState() {
     detGainedToday: 0,
     jobs: generateJobs(1, getJobsForDay(1)),
 
-    // Upgrade comprati
     upgrades: new Set(),
-
-    // Hack attivo
     hack: null,
-
-    // Rig aperto
     showRig: false,
-
-    // Splash screen (boot sequence)
     phase: 'splash',
     splash: createSplashState(),
-
-    // Game over
     gameOver: false,
-
-    // Effetti visivi
     effects: [],
     shakeTime: 0,
     flash: null,
 
-    // Job list scroll offset (pixels)
     jobScroll: 0,
-
-    // Day end overlay
     showDayEnd: false,
-
-    // Input
     mouse: null,
-
-    // Demo mode / auto-solve (admin toggles)
     demoMode: false,
     autoSolve: false,
 
-    // Stats per report card
     stats: { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 },
-
-    // Log per report dettagliato
     upgradeLog: [],  // { id, day, cost }
     hackLog: [],     // { day, job, tier, variant, result }
-
-    // Finale completato
     finaleComplete: false,
-
-    // Timestamp inizio partita (per playtime nel report)
     startTime: Date.now(),
-
-    // Hitbox (populate during render)
+    ticker: createTickerState(),
     jobBoxes: [],
     optionBoxes: [],
     buttons: {},
@@ -100,6 +75,7 @@ export function resetGame(state) {
   state.hackLog = [];
   state.jobScroll = 0;
   state.startTime = Date.now();
+  state.ticker = createTickerState();
 }
 
 /** Tempo memorize corrente in ms (variante base + bonus CPU). */
@@ -146,4 +122,5 @@ export function update(state, dt) {
     e.alpha = Math.max(0, e.time / TIMING.flyDuration);
     if (e.time <= 0) state.effects.splice(i, 1);
   }
+  updateTicker(state.ticker, dt);
 }

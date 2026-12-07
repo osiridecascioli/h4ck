@@ -12,6 +12,7 @@ import { drawDayEndOverlay, drawGameOver } from './render-day-end.js';
 import { drawEnding } from './render-ending.js';
 import { showReportButton, hideReportButton } from './report.js';
 import { drawSplash } from './render-splash.js';
+import { drawTicker } from './render-ticker.js';
 import { getCurrentLang } from '../config/i18n/i18n.js';
 import { hitTest } from './render-utils.js';
 
@@ -72,11 +73,12 @@ export function render(state, ctx) {
   // Language button — angolo alto destra
   drawLangButton(state, ctx, W);
 
-  // Version tag — angolo basso destra
-  ctx.fillStyle = COLORS.grayLight;
-  ctx.font = FONT.size(11);
+  // Ticker newsfeed + version
+  drawTicker(state, ctx);
+  ctx.fillStyle = COLORS.grayDark;
+  ctx.font = FONT.size(9);
   ctx.textAlign = 'right';
-  ctx.fillText(VERSION, W - 10, H - 10);
+  ctx.fillText(VERSION, W - 6, H - 34);
 
   renderAdmin(state, ctx);
 
