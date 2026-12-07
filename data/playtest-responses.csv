@@ -1,0 +1,81 @@
+"Timestamp","Di solito preferisci:","Momento peggiore","Momento peggiore: perché?","Quando la detection saliva, cosa provavi?","C'è stato un giorno in cui volevi comprare qualcosa ma non potevi?","Qual è stato il momento più soddisfacente?","Incolla qui il report di fine partita del gioco"
+"2026/12/07 1:27:20 pm CET","Giochi dove ti rilassi e vedi i numeri salire","dopo il giorno 11","Facevo sempre tutti i lavori, per cui la scelta dei lavori era diventata indifferente, e la metà erano automatici perché avevo tolto tutte le opzioni false. ","Indifferenza (non ci facevo caso)","Mai, compravo sempre qualcosa","Nessuno in particolare, il memory era particolarmente facile, tra le opzioni cancellate e il fatto che bastava memorizzare solo i primi 3/4 elementi per trovare quelli giusti era decisamente troppo facile. In tutta la run ho fatto un solo errore. ","HACK_RIG v0.1
+Giorni: 12 | Soldi: $160200 | Spesi: $89600
+Hack: 46✓ 0✗ 0↷ | Detection: 6/17
+Esito: MEGACORP BREACHED
+
+Build:
+  Day 3: Scanner v1 ($1500), Decoder v2 ($900)
+  Day 4: RAM 16GB ($1200), RAM 32GB ($3000)
+  Day 5: RAM 64GB ($7200), VPN v1 ($1200)
+  Day 6: Scanner v2 ($4200), Decoder v3 ($2400)
+  Day 7: Script v1 ($1500), Exploit v1 ($2100), Decoder v4 ($4800)
+  Day 8: Scanner v3 ($9600), Exploit v2 ($6000)
+  Day 9: Proxy v1 ($3000), OC v1 ($2400), Proxy v2 ($9000)
+  Day 10: Script v2 ($3600), Script v3 ($8400), OC v2 ($7200), VPN v2 ($3200)
+  Day 11: VPN v3 ($7200)
+
+Hack log:
+  Day 1: dns_server_53 T1 ✓
+  Day 2: mail_server_54 T1 ✓, web_server_98 T1 ✓
+  Day 3: dns_server_11 T1 ✓, dns_server_03 T1 ✓, dns_server_68 T1 ✓
+  Day 4: Day Job ✓, dns_server_73 T1 ✓, mail_server_34 T1 ✓, web_server_25 T1 ✓, dns_server_42 T1 ✓
+  Day 5: dns_server_83 T2 ✓, mail_server_45 T1 ✓, mail_server_71 T1 ✓, dns_server_05 T1 ✓, dns_server_54 T1 ✓, Day Job ✓
+  Day 6: dns_server_14 T2 ✓, mail_server_50 T1 ✓, mail_server_87 T1 ✓, web_server_66 T1 ✓, mail_server_48 T1 ✓, Day Job ✓
+  Day 7: mail_server_47 T2 ✓, dns_server_69 T1 ✓, web_server_00 T1 ✓, web_server_92 T1 ✓, dns_server_46 T1 ✓, web_server_43 T1 ✓
+  Day 8: web_server_65 T3 ✓, dns_server_98 T2 ✓, dns_server_79 T1 ✓, mail_server_97 T1 ✓
+  Day 9: dns_server_32 T3 ✓, mail_server_55 T2 ✓, mail_server_41 T1 ✓, web_server_40 T1 ✓
+  Day 10: dns_server_78 T3 ✓, web_server_94 T2 ✓, mail_server_22 T1 ✓, mail_server_38 T1 ✓
+  Day 11: dns_server_43 T3 ✓, mail_server_92 T2 ✓, web_server_03 T1 ✓, dns_server_43 T1 ✓"
+"2026/12/07 1:48:40 pm CET","Giochi dove devi pensare e puoi perdere","tra i giorni 2 - 4","Non mi sembrava incrementasse","Indifferenza (non ci facevo caso)","Sì, 1 - 2 giorni di attesa","quando ho comprato tutti gli upgrade","HACK_RIG v0.1
+Giorni: 12 | Soldi: $173950 | Spesi: $89600
+Hack: 32✓ 0✗ 0↷ | Detection: 4/17
+Esito: MEGACORP BREACHED
+
+Build:
+  Day 3: Scanner v1 ($1500), Decoder v2 ($900)
+  Day 5: RAM 16GB ($1200), VPN v1 ($1200)
+  Day 7: Exploit v2 ($6000), Exploit v1 ($2100), RAM 32GB ($3000), VPN v2 ($3200)
+  Day 9: OC v1 ($2400), Proxy v1 ($3000), OC v2 ($7200)
+  Day 10: RAM 64GB ($7200), Proxy v2 ($9000), VPN v3 ($7200), Script v1 ($1500), Script v2 ($3600)
+  Day 11: Script v3 ($8400), Scanner v2 ($4200), Scanner v3 ($9600), Decoder v3 ($2400), Decoder v4 ($4800)
+
+Hack log:
+  Day 1: mail_server_58 T1 ✓
+  Day 2: mail_server_44 T1 ✓, dns_server_28 T1 ✓
+  Day 3: mail_server_91 T1 ✓, mail_server_60 T1 ✓, dns_server_90 T1 ✓
+  Day 4: web_server_30 T1 ✓, web_server_66 T1 ✓, web_server_80 T1 ✓
+  Day 5: mail_server_92 T2 ✓, web_server_49 T1 ✓, dns_server_65 T1 ✓
+  Day 6: dns_server_13 T2 ✓, web_server_65 T1 ✓, dns_server_07 T1 ✓
+  Day 7: dns_server_20 T2 ✓, web_server_56 T1 ✓, mail_server_34 T1 ✓, web_server_65 T1 ✓
+  Day 8: dns_server_59 T3 ✓, web_server_67 T2 ✓
+  Day 9: web_server_39 T3 ✓, dns_server_77 T2 ✓
+  Day 10: web_server_89 T3 ✓, web_server_97 T2 ✓, dns_server_99 T1 ✓, web_server_85 T1 ✓
+  Day 11: mail_server_52 T3 ✓, web_server_98 T2 ✓, dns_server_86 T1 ✓, mail_server_12 T1 ✓"
+"2026/12/07 2:10:18 pm CET","Giochi dove ti rilassi e vedi i numeri salire","tra i giorni 2 - 4","All'inizio, prima di capire la meccanica","Indifferenza (non ci facevo caso)","Mai, compravo sempre qualcosa","Job automatici","HACK_RIG v0.261207.1336
+Giorni: 14 | Soldi: $169450 | Spesi: $89600
+Hack: 34✓ 3✗ 0↷ | Detection: 10/17
+Esito: MEGACORP BREACHED
+
+Build:
+  Day 2: Decoder v2 ($900)
+  Day 4: RAM 16GB ($1200)
+  Day 5: VPN v1 ($1200), Scanner v1 ($1500), RAM 32GB ($3000)
+  Day 6: Script v1 ($1500), Script v2 ($3600)
+  Day 7: Scanner v2 ($4200), Exploit v1 ($2100), Script v3 ($8400)
+  Day 8: VPN v2 ($3200), RAM 64GB ($7200), OC v1 ($2400)
+  Day 9: Proxy v1 ($3000), VPN v3 ($7200), Proxy v2 ($9000), Exploit v2 ($6000)
+  Day 10: OC v2 ($7200), Scanner v3 ($9600), Decoder v3 ($2400), Decoder v4 ($4800)
+
+Hack log:
+  Day 1: mail_server_44 T1 ✓
+  Day 2: dns_server_25 T1 ✓, dns_server_57 T1 ✓
+  Day 3: web_server_44 T1 ✗, dns_server_51 T1 ✓, dns_server_64 T1 ✓
+  Day 4: mail_server_20 T1 ✓, dns_server_56 T1 ✓, mail_server_53 T1 ✓
+  Day 5: dns_server_78 T1 ✓, web_server_23 T1 ✓, web_server_49 T2 ✓
+  Day 6: mail_server_26 T2 ✓, mail_server_20 T1 ✓, mail_server_39 T1 ✓, web_server_22 T1 ✓
+  Day 7: mail_server_85 T2 ✓, dns_server_62 T1 ✓, dns_server_34 T1 ✓, mail_server_44 T1 ✓
+  Day 8: mail_server_14 T3 ✓, web_server_03 T2 ✓
+  Day 9: dns_server_92 T3 ✓, mail_server_72 T2 ✓, dns_server_31 T1 ✓, mail_server_40 T1 ✓
+  Day 10: mail_server_67 T3 ✓, mail_server_02 T2 ✓, web_server_04 T1 ✓, dns_server_27 T1 ✓
+  Day 11: mail_server_65 T3 ✓, web_server_72 T2 ✓, web_server_78 T1 ✓, web_server_48 T1 ✓"
