@@ -15,3 +15,9 @@ export function getJobsForDay(day) {
   const jpd = getConfig().days.jobsPerDay;
   return jpd[String(day)] ?? jpd.default;
 }
+
+/** Cap opzioni per tutorial (null = nessun cap). */
+export function getOptionsCap(day) {
+  const opd = getConfig().days.optionsPerDay;
+  return opd[String(day)] ?? opd.default;
+}

@@ -2,6 +2,7 @@
  * Report clipboard: genera report testuale e gestisce il bottone DOM.
  */
 import { getDetectionMax, UPGRADE_DEFS } from '../systems/upgrades.js';
+import { VERSION } from '../version.js';
 
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe64WCqslGXRysj9S_RMDZjcoWjtq0keGFgX2nAw94kKmvDyw/viewform?usp=header';
 let reportBtn = null;
@@ -64,7 +65,7 @@ export function buildReport(state) {
   else if (state.gameOver) esito = 'GAME OVER';
 
   const lines = [
-    'HACK_RIG v0.1',
+    `HACK_RIG ${VERSION}`,
     `Giorni: ${state.day} | Soldi: $${s.earned || 0} | Spesi: $${s.spent || 0}`,
     `Hack: ${s.hacked || 0}✓ ${s.failed || 0}✗ ${s.skipped || 0}↷ | Detection: ${state.detection}/${detMax}`,
     `Esito: ${esito}`,

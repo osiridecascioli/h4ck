@@ -8,6 +8,7 @@ import { checkDayEnd, checkGameOver } from './day.js';
 import { TIMING } from '../utils/constants.js';
 import { getMemorizeTime, addFlyingText } from '../game.js';
 import { startFinale, selectFinaleOption } from './finale.js';
+import { getOptionsCap } from './day-config.js';
 
 /** Logga un hack nel hackLog. */
 function logHack(s, job, result) {
@@ -39,7 +40,11 @@ export function startHack(state, jobIndex) {
   if (job.status !== 'available' && job.status !== 'skipped') return;
   const actionCost = (job.variant && job.variant.actionCost) || 1;
   if (state.actionsLeft < actionCost) return;
-  const round = generateRound(job.variant);
+  const cap = getOptionsCap(state.day);
+  const roundOpts = cap != null
+    ? { ...job.variant, optionCount: Math.min(job.variant.optionCount || 3, cap) }
+    : job.variant;
+  const round = generateRound(roundOpts);
   const markedWrong = computeMarkedWrong(state, round);
   const hiddenOptions = computeHiddenOptions(state, round, markedWrong);
   state.hack = {

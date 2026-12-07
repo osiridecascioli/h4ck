@@ -1,6 +1,6 @@
 /**
  * Finale hack: multi-round escalating difficulty.
- * MEGACORP_MAINFRAME — 4 round, errore = +1 det ma si continua.
+ * MEGACORP_MAINFRAME — 4 round, errore = +1 det e hack fallito.
  */
 import { getConfig } from '../config/config.js';
 import { t } from '../config/i18n/i18n.js';
@@ -57,7 +57,7 @@ export function startFinale(state, jobIndex) {
 /**
  * Gestisce il feedback di un round finale.
  * Corretto → prossimo round o vittoria.
- * Sbagliato → detection +1, continua (se non game over).
+ * Sbagliato → detection +1, hack terminato (torna IDLE).
  */
 export function finishFinaleFeedback(state) {
   const h = state.hack;
@@ -92,23 +92,16 @@ export function finishFinaleFeedback(state) {
     h.phase = 'memorize';
     h.memorizeTimer = getMemorizeTime(state, roundDef);
   } else {
-    // Sbagliato — detection +1 ma si continua
+    // Sbagliato — detection +1, hack finito, torna in IDLE
     state.detection += 1;
     h.finaleErrors += 1;
     state.shakeTime = TIMING.shakeDecay;
     state.flash = { color: 'magenta', time: TIMING.flashDuration };
-    addFlyingText(state, t('feedback.detUp'), 'magenta');
-
-    if (checkGameOver(state)) {
-      // Detection max → fallito, ritenta domani
-      h.job.status = 'available';
-      state.hack = null;
-      return;
-    }
-
-    // Continua lo stesso round
-    h.phase = 'memorize';
-    h.memorizeTimer = getMemorizeTime(state, getFinaleRounds()[h.finaleRound]);
+    addFlyingText(state, t('feedback.failed'), 'magenta');
+    if (state.stats) state.stats.failed += 1;
+    h.job.status = 'available'; // può ritentare
+    state.hack = null;
+    checkGameOver(state);
   }
 }
 

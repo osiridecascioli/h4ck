@@ -15,8 +15,8 @@ function makeState(overrides) {
 }
 
 describe('buildReport', () => {
-  it('contiene header HACK_RIG v0.1', () => {
-    assert.ok(buildReport(makeState()).startsWith('HACK_RIG v0.1'));
+  it('contiene header HACK_RIG con versione', () => {
+    assert.ok(buildReport(makeState()).startsWith('HACK_RIG v'));
   });
 
   it('mostra giorni e soldi', () => {

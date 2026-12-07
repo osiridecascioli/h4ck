@@ -70,6 +70,7 @@ export function createState() {
     optionBoxes: [],
     buttons: {},
     rigBoxes: [],
+    rigCursor: null, // { cat: index, node: index } for arrow nav
   };
 }
 

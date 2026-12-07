@@ -32,20 +32,29 @@ export function drawHud(state, ctx) {
   ctx.textAlign = 'left';
   ctx.fillText(`$${state.money}`, x0, 70);
 
-  // Actions — quadratini pieni/vuoti
+  // Actions — quadratini pieni/vuoti + conteggio se 5+
   ctx.font = FONT.bold(11);
   ctx.textAlign = 'right';
   ctx.fillStyle = COLORS.grayLight;
   ctx.fillText(t('hud.actions'), L.leftW - 15, 60);
   const blockSize = 14;
   const blockGap = 4;
-  const totalBlocksW = state.actionsPerDay * (blockSize + blockGap) - blockGap;
+  const showCount = state.actionsPerDay >= 5;
+  const countText = showCount ? `${state.actionsLeft}/${state.actionsPerDay}` : '';
+  const countW = showCount ? ctx.measureText(countText).width + 6 : 0;
+  const totalBlocksW = state.actionsPerDay * (blockSize + blockGap) - blockGap + countW;
   const blocksX = L.leftW - 15 - totalBlocksW;
   for (let i = 0; i < state.actionsPerDay; i++) {
     const bx = blocksX + i * (blockSize + blockGap);
     const by = 65;
     ctx.fillStyle = i < state.actionsLeft ? COLORS.cyan : COLORS.grayDark;
     ctx.fillRect(bx, by, blockSize, blockSize);
+  }
+  if (showCount) {
+    ctx.fillStyle = COLORS.grayLight;
+    ctx.font = FONT.bold(11);
+    ctx.textAlign = 'left';
+    ctx.fillText(countText, blocksX + totalBlocksW - countW + 6, 77);
   }
 
   // Detection bar — nascosta finché non è rilevante

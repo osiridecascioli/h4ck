@@ -9,7 +9,8 @@
     "finaleDay": 12,
     "maxDays": 15,
     "actionsPerDay": { "1": 1, "2": 2, "default": 3 },
-    "jobsPerDay": { "1": 2, "2": 3, "default": 4 }
+    "jobsPerDay": { "1": 2, "2": 3, "default": 4 },
+    "optionsPerDay": { "1": 2, "2": 3, "default": null }
   },
 
   "tiers": {

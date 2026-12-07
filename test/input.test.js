@@ -10,39 +10,47 @@ function fakeKey(key) {
   return { key, preventDefault: () => {} };
 }
 
-describe('handleKeydown — rig number keys', () => {
-  it('tasto 1 compra il primo upgrade comprabile', () => {
-    const s = createState();
-    s.day = 2; // sblocca CPU
-    s.money = 10000;
-    s.showRig = true;
-    s.rigBuyable = ['decoder_v2', 'decoder_v3'];
-
-    handleKeydown(s, fakeKey('1'));
-
-    assert.ok(s.upgrades.has('decoder_v2'));
-  });
-
-  it('tasto fuori range non compra nulla', () => {
+describe('handleKeydown — rig arrow key navigation', () => {
+  it('Enter compra upgrade selezionato dal cursore', () => {
     const s = createState();
     s.day = 2;
     s.money = 10000;
     s.showRig = true;
-    s.rigBuyable = ['decoder_v2'];
+    s.showDayEnd = true; // shop mode
+    s.rigGrid = [{ cat: { id: 'decoder' }, nodes: [{ id: 'decoder_v2', cost: 900 }] }];
+    s.rigCursor = { cat: 0, node: 0 };
 
-    handleKeydown(s, fakeKey('5'));
+    handleKeydown(s, fakeKey('Enter'));
 
-    assert.equal(s.upgrades.size, 0);
+    assert.ok(s.upgrades.has('decoder_v2'));
   });
 
-  it('Escape chiude la rig', () => {
+  it('frecce spostano il cursore', () => {
     const s = createState();
     s.showRig = true;
-    s.rigBuyable = [];
+    s.rigGrid = [
+      { cat: { id: 'a' }, nodes: [{ id: 'a1' }, { id: 'a2' }] },
+      { cat: { id: 'b' }, nodes: [{ id: 'b1' }] },
+    ];
+    s.rigCursor = { cat: 0, node: 0 };
+
+    handleKeydown(s, fakeKey('ArrowDown'));
+    assert.deepEqual(s.rigCursor, { cat: 0, node: 1 });
+
+    handleKeydown(s, fakeKey('ArrowRight'));
+    assert.equal(s.rigCursor.cat, 1);
+    assert.equal(s.rigCursor.node, 0); // clamped
+  });
+
+  it('Escape chiude la rig e resetta il cursore', () => {
+    const s = createState();
+    s.showRig = true;
+    s.rigCursor = { cat: 1, node: 0 };
 
     handleKeydown(s, fakeKey('Escape'));
 
     assert.equal(s.showRig, false);
+    assert.equal(s.rigCursor, null);
   });
 });
 

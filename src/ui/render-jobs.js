@@ -18,11 +18,12 @@ export function drawJobs(state, ctx, H) {
   const x0 = 15;
   const w = L.leftW - 30;
 
-  // Label
+  // Label — JOBS [1-N] dinamico
+  const jobCount = state.jobs.filter((j) => !j.isDayJob && !j.isFinale).length;
   ctx.fillStyle = COLORS.grayLight;
   ctx.font = FONT.size(11);
   ctx.textAlign = 'center';
-  ctx.fillText(t('jobs.header'), L.leftW / 2, 125);
+  ctx.fillText(`JOBS [1-${jobCount}]`, L.leftW / 2, 125);
 
   // Target cards (scrollable)
   const cardH = 50;

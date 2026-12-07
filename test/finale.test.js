@@ -98,14 +98,14 @@ describe('finishFinaleFeedback', () => {
     assert.equal(s.money, 50000);
   });
 
-  it('round sbagliato → detection +1, continua stesso round', () => {
-    const roundBefore = s.hack.finaleRound;
+  it('round sbagliato → detection +1, hack terminato, torna IDLE', () => {
     s.hack.feedback = { type: 'wrong', index: 1 };
+    s.stats = { earned: 0, spent: 0, hacked: 0, failed: 0, skipped: 0 };
     finishFinaleFeedback(s);
     assert.equal(s.detection, 1);
-    assert.equal(s.hack.finaleRound, roundBefore);
-    assert.equal(s.hack.finaleErrors, 1);
-    assert.equal(s.hack.phase, 'memorize');
+    assert.equal(s.hack, null);
+    assert.equal(s.jobs[0].status, 'available'); // può ritentare
+    assert.equal(s.stats.failed, 1);
   });
 
   it('errore che porta a game over → target resta available', () => {

@@ -119,4 +119,5 @@ export function toggleRig(state) {
   if (!state.showRig && state.day < 3) return;
   if (!state.showRig && getUnlockedCategories(state.day, state.demoMode).length === 0) return;
   state.showRig = !state.showRig;
+  if (!state.showRig) state.rigCursor = null;
 }
