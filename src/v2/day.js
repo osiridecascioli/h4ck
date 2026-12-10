@@ -26,10 +26,12 @@ export function startHack(state) {
   seedLog(state);
   spawnSequence(state);
 
-  // Open windows
+  // Open windows (respect user's choice for activity)
   state.windows.hackSession = true;
   state.windows.exploitRunner = true;
-  state.windows.activityLog = true;
+  if (!state.activityClosedByUser) {
+    state.windows.activityLog = true;
+  }
 
   state.phase = 'hacking';
 }

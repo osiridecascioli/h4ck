@@ -34,6 +34,7 @@ export function initInputV2(state) {
   document.getElementById('icon-activity').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     state.windows.activityLog = true;
+    state.activityClosedByUser = false;
   });
 
   // Window close buttons
@@ -45,6 +46,7 @@ export function initInputV2(state) {
         endHack(state); // closing hack = day ends
       } else if (win === 'activityLog') {
         state.windows.activityLog = false;
+        state.activityClosedByUser = true;
       }
     });
   });
