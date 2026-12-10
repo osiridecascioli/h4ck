@@ -15,6 +15,11 @@
 
 - **Animazione auto-hack**: a inizio giorno, mini animazione per ogni target auto-hackato (testo che scorre, breach completata, reward che appare). Dà peso visivo all'automazione.
 
+## Feedback Lorenzo (2026-12-10, v2)
+
+- **Ticker più vicino al monitor**: la striscia news sembra separata dal laptop, tenerla più attaccata alla cornice
+- **Cheat code nel newsfeed**: inserire codici segreti/easter egg nel ticker che il giocatore può attivare. Collegabile all'admin panel già esistente.
+
 ## Visivo
 
 - **Grafico live hack/soldi**: grafico in tempo reale con andamento guadagni e hack completati

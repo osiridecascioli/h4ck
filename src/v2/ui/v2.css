@@ -167,8 +167,8 @@
 
 /* activity_log */
 #activity-log {
-  left: 700px; top: 100px;
-  width: 170px; height: 350px;
+  left: 700px; top: 75px;
+  width: 170px; height: 375px;
   z-index: 2;
 }
 #activity-log .log-line {
