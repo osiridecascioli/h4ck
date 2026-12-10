@@ -327,9 +327,19 @@
 }
 #day-end-overlay .de-prompt {
   font-size: 14px;
+  font-family: "Courier New", Courier, monospace;
   color: #e0e0e0;
+  background: transparent;
+  border: 1px solid #333;
+  padding: 8px 24px;
   margin-top: 40px;
+  cursor: pointer;
   animation: blink-prompt 1s step-end infinite;
+}
+#day-end-overlay .de-prompt:hover {
+  color: #00ff41;
+  border-color: #00ff41;
+  animation: none;
 }
 @keyframes blink-prompt { 50% { opacity: 0; } }
 
@@ -369,10 +379,20 @@
 #splash-bar .pct-done { color: #00ff41; }
 #splash-prompt {
   font-size: 14px;
+  font-family: "Courier New", Courier, monospace;
   color: #aaa;
+  background: transparent;
+  border: 1px solid #333;
+  padding: 8px 24px;
   margin-top: 30px;
+  cursor: pointer;
   animation: blink-prompt 1s step-end infinite;
   visibility: hidden;
+}
+#splash-prompt:hover {
+  color: #00ff41;
+  border-color: #00ff41;
+  animation: none;
 }
 #splash-prompt.visible { visibility: visible; }
 

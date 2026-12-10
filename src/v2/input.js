@@ -29,18 +29,20 @@ export function initInputV2(state) {
     });
   });
 
-  // Click on v2-root for splash/dayEnd
-  const root = document.getElementById('v2-root');
-  root.addEventListener('click', () => {
-    if (state.phase === 'splash') {
-      if (!state.splash.showPrompt) return;
-      dismissSplash(state);
-      return;
-    }
-    if (state.phase === 'dayEnd') {
-      advanceDay(state);
-      return;
-    }
+  // Splash: only the [ENTER] button dismisses it
+  const splashBtn = document.getElementById('splash-prompt');
+  splashBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.phase !== 'splash' || !state.splash.showPrompt) return;
+    dismissSplash(state);
+  });
+
+  // Day-end: only the [NEXT DAY] button advances
+  const nextBtn = document.getElementById('de-next-btn');
+  nextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.phase !== 'dayEnd') return;
+    advanceDay(state);
   });
 }
 
