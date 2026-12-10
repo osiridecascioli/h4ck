@@ -56,6 +56,9 @@ export function renderEarningsLog(state) {
 
   if (lines.length === prevEarningsCount) return;
 
+  // Check if user is at bottom before adding content
+  const atBottom = isNearBottom(container);
+
   if (Math.abs(lines.length - prevEarningsCount) > 5 || prevEarningsCount < 0) {
     rebuildLog(container, lines, MAX_VISIBLE_EARNINGS);
   } else {
@@ -69,13 +72,19 @@ export function renderEarningsLog(state) {
   }
 
   prevEarningsCount = lines.length;
-  container.scrollTop = container.scrollHeight;
+  // Auto-scroll only if user was already at bottom (or first render)
+  if (atBottom) container.scrollTop = container.scrollHeight;
 }
 
 /** Reset tracked counts (call on day start). */
 export function resetLogCounts() {
   prevExploitCount = -1;
   prevEarningsCount = -1;
+}
+
+/** Check if container is scrolled near bottom (within 20px). */
+function isNearBottom(el) {
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 20;
 }
 
 /** Rebuild a log container from scratch (earnings — supports summary flag). */
