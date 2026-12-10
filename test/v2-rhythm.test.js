@@ -222,6 +222,18 @@ describe('earningsLog', () => {
     assert.ok(s.earningsLog[0].reward > 0, 'reward deve essere > 0');
   });
 
+  it('ogni hit inietta breaking news nel ticker', () => {
+    const s = createStateV2();
+    s.phase = 'hacking';
+    s.currentSymbol = '#';
+    s.sequence = ['#'];
+    checkKey(s, 'ArrowLeft');
+    assert.ok(s.ticker.queue.length >= 1, 'ticker queue vuota');
+    const item = s.ticker.queue[0];
+    assert.equal(item.breaking, true);
+    assert.ok(item.text.includes('MAIL_SERVER_01'));
+  });
+
   it('earningsLog cresce senza cap (persistente tra giorni)', () => {
     const s = createStateV2();
     s.phase = 'hacking';

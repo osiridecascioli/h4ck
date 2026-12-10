@@ -6,6 +6,7 @@ import {
   RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS,
   randomReward, seqLengthForDay, COOLDOWN_MS,
 } from './state.js';
+import { makeDynamicNews } from '../ui/ticker-news.js';
 
 const MAX_LOG = 24;
 
@@ -121,7 +122,16 @@ function applyHit(state) {
   pickHackOp(state);
   addExploitLines(state, reward);
   addEarningsLine(state, reward);
+  pushTickerNews(state);
   spawnSequence(state);
+}
+
+/** Push a breaking news to the ticker queue based on the current job. */
+function pushTickerNews(state) {
+  const news = makeDynamicNews('mail', state.job.name, 'success');
+  if (news && state.ticker) {
+    state.ticker.queue.push({ text: news, breaking: true });
+  }
 }
 
 /** Pick a random operation phrase (avoid repeating). */
