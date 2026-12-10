@@ -93,9 +93,21 @@ function applyCorrectStep(state) {
   }
 }
 
-/** Apply wrong input: start cooldown. */
+/** Error messages for the exploit log (shown on wrong input). */
+const ERROR_LINES = [
+  '⚠ ACCESS DENIED — invalid key sequence',
+  '⚠ AUTHENTICATION FAILED — retrying...',
+  '⚠ HANDSHAKE REJECTED — wrong cipher',
+  '⚠ PACKET DROPPED — checksum mismatch',
+  '⚠ CONNECTION RESET — invalid protocol',
+];
+
+/** Apply wrong input: start cooldown + error line in exploit log. */
 function applyWrongInput(state) {
   state.cooldown = COOLDOWN_MS;
+  const time = fakeTimestamp(state.dayHits);
+  const msg = ERROR_LINES[Math.floor(Math.random() * ERROR_LINES.length)];
+  state.logQueue.push({ text: `[${time}] ${msg}`, error: true });
 }
 
 /** Apply a completed hack: variable reward + flash + log + next. */

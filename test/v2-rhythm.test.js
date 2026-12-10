@@ -103,7 +103,7 @@ describe('checkKey', () => {
     assert.equal(s.flash.type, 'correct');
   });
 
-  it('tasto sbagliato → cooldown, no penalità soldi', () => {
+  it('tasto sbagliato → cooldown + error line in logQueue', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
@@ -113,6 +113,9 @@ describe('checkKey', () => {
     assert.equal(s.money, 0);
     assert.equal(s.cooldown, COOLDOWN_MS);
     assert.equal(s.currentSymbol, '#', 'symbol unchanged');
+    assert.equal(s.logQueue.length, 1, 'one error line queued');
+    assert.equal(s.logQueue[0].error, true, 'flagged as error');
+    assert.ok(s.logQueue[0].text.includes('⚠'));
   });
 
   it('durante cooldown → input ignorato', () => {

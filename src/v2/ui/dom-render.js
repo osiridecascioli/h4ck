@@ -2,7 +2,7 @@
  * DOM-based rendering for v2.
  * Replaces all canvas UI drawing. Called each frame from game loop.
  */
-import { DAY_DURATION_MS } from '../state.js';
+import { DAY_DURATION_MS, seqLengthForDay } from '../state.js';
 
 /** Cache of DOM elements (populated once on init). */
 let el = null;
@@ -11,30 +11,20 @@ let el = null;
 export function initDomRefs() {
   el = {
     root: document.getElementById('v2-root'),
-    // Timer
     timerFill: document.getElementById('timer-fill'),
     timerText: document.getElementById('timer-text'),
-    // Calendar
     calDay: document.getElementById('cal-day'),
-    // Hack session
     hackTitle: document.getElementById('hack-title'),
     hackOp: document.getElementById('hack-op'),
     currentSymbol: document.getElementById('current-symbol'),
     flashReward: document.getElementById('flash-reward'),
+    seqDots: document.getElementById('seq-dots'),
     buttons: [...document.querySelectorAll('.sym-btn')],
-    // Logs
     exploitLog: document.getElementById('exploit-log'),
     earningsLog: document.getElementById('earnings-log'),
-    // Wallet
     walletAmount: document.getElementById('wallet-amount'),
-    // Overlays
     pauseOverlay: document.getElementById('pause-overlay'),
     dayEnd: document.getElementById('day-end-overlay'),
-    deTitle: document.getElementById('de-title'),
-    deEarnings: document.getElementById('de-earnings'),
-    deHacks: document.getElementById('de-hacks'),
-    deTotal: document.getElementById('de-total'),
-    // Admin
     adminBar: document.getElementById('admin-bar'),
     adminPause: document.getElementById('admin-pause'),
     adminHint: document.getElementById('admin-hint'),
@@ -53,13 +43,25 @@ const prev = {};
  */
 export function renderGameplay(state) {
   if (!el) return;
+  renderTimer(state);
+  renderCalendar(state);
+  renderJobTitle(state);
+  renderHackOp(state);
+  renderSeqDots(state);
+  renderSymbol(state);
+  renderFlash(state);
+  renderWallet(state);
+  renderPause(state);
+  renderHint(state);
+}
 
-  // Timer bar
+/** Timer bar + seconds text. White→yellow→red. */
+function renderTimer(state) {
   const pct = Math.max(0, state.dayTimer / DAY_DURATION_MS);
   const pctStr = `${(pct * 100).toFixed(1)}%`;
   if (prev.pct !== pctStr) {
     el.timerFill.style.width = pctStr;
-    const color = pct > 0.5 ? '#00ff41' : pct > 0.2 ? '#ffdd00' : '#ff0040';
+    const color = pct > 0.5 ? '#e0e0e0' : pct > 0.2 ? '#ffdd00' : '#ff0040';
     if (prev.timerColor !== color) {
       el.timerFill.style.background = color;
       el.timerText.style.color = color;
@@ -67,57 +69,55 @@ export function renderGameplay(state) {
     }
     prev.pct = pctStr;
   }
-
-  // ceil during gameplay: shows 10s→1s, never 0s (day ends at 0)
   const secs = Math.ceil(state.dayTimer / 1000);
   if (prev.secs !== secs) {
     el.timerText.textContent = `${secs}s`;
     prev.secs = secs;
   }
+}
 
-  // Calendar
+function renderCalendar(state) {
   if (prev.day !== state.day) {
     el.calDay.textContent = `DAY ${state.day}`;
     prev.day = state.day;
   }
+}
 
-  // Job title
+function renderJobTitle(state) {
   const title = `hack_session — ${state.job.name}`;
   if (prev.title !== title) {
     el.hackTitle.textContent = title;
     prev.title = title;
   }
+}
 
-  // Hack operation text
+function renderHackOp(state) {
   if (prev.hackOp !== state.hackOp) {
     el.hackOp.textContent = state.hackOp || '';
     prev.hackOp = state.hackOp;
   }
-
-  // Current symbol
-  renderSymbol(state);
-
-  // Flash effect
-  renderFlash(state);
-
-  // Wallet
-  if (prev.money !== state.money) {
-    el.walletAmount.textContent = `$${state.money}`;
-    prev.money = state.money;
-  }
-
-  // Pause overlay
-  const paused = state.paused;
-  if (prev.paused !== paused) {
-    el.pauseOverlay.classList.toggle('visible', paused);
-    prev.paused = paused;
-  }
-
-  // Hint buttons
-  renderHint(state);
 }
 
-/** Update the current symbol display. */
+/** Sequence progress dots: ○ ○ → ● ○ → ● ● */
+function renderSeqDots(state) {
+  const len = seqLengthForDay(state.day);
+  const idx = state.seqIndex;
+  const key = `${len}:${idx}`;
+  if (prev.seqKey === key) return;
+  prev.seqKey = key;
+
+  if (len <= 1) {
+    el.seqDots.innerHTML = '';
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < len; i++) {
+    const done = i < idx ? ' done' : '';
+    html += `<span class="dot${done}"></span>`;
+  }
+  el.seqDots.innerHTML = html;
+}
+
 function renderSymbol(state) {
   if (prev.symbol !== state.currentSymbol) {
     el.currentSymbol.textContent = state.currentSymbol || '';
@@ -125,7 +125,6 @@ function renderSymbol(state) {
   }
 }
 
-/** Manage flash class and reward text. */
 function renderFlash(state) {
   const hasFlash = state.flash && state.flash.timer > 0;
   if (prev.hasFlash !== hasFlash) {
@@ -145,7 +144,20 @@ function renderFlash(state) {
   }
 }
 
-/** Highlight the correct button in hint mode. */
+function renderWallet(state) {
+  if (prev.money !== state.money) {
+    el.walletAmount.textContent = `$${state.money}`;
+    prev.money = state.money;
+  }
+}
+
+function renderPause(state) {
+  if (prev.paused !== state.paused) {
+    el.pauseOverlay.classList.toggle('visible', state.paused);
+    prev.paused = state.paused;
+  }
+}
+
 function renderHint(state) {
   const hintKey = state.hintActive ? state.currentSymbol : null;
   if (prev.hintKey !== hintKey) {

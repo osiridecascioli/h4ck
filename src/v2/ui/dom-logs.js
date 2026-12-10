@@ -27,12 +27,12 @@ export function renderExploitLog(state) {
 
   // If we're way behind, rebuild entirely
   if (Math.abs(lines.length - prevExploitCount) > 5 || prevExploitCount < 0) {
-    rebuildLog(container, lines, MAX_VISIBLE_EXPLOIT);
+    rebuildExploit(container, lines, MAX_VISIBLE_EXPLOIT);
   } else {
     // Append new lines
     const newCount = lines.length - prevExploitCount;
     for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
-      appendLogLine(container, lines[i].text);
+      appendLogLine(container, lines[i].text, lines[i].error);
     }
     // Trim old lines
     while (container.children.length > MAX_VISIBLE_EXPLOIT) {
@@ -78,19 +78,28 @@ export function resetLogCounts() {
   prevEarningsCount = -1;
 }
 
-/** Rebuild a log container from scratch. */
+/** Rebuild a log container from scratch (earnings — no error flag). */
 function rebuildLog(container, lines, max) {
   container.innerHTML = '';
   const visible = lines.slice(-max);
   for (const entry of visible) {
-    appendLogLine(container, entry.text);
+    appendLogLine(container, entry.text, false);
+  }
+}
+
+/** Rebuild exploit log (preserves error flag). */
+function rebuildExploit(container, lines, max) {
+  container.innerHTML = '';
+  const visible = lines.slice(-max);
+  for (const entry of visible) {
+    appendLogLine(container, entry.text, entry.error);
   }
 }
 
 /** Append a single log line div. */
-function appendLogLine(container, text) {
+function appendLogLine(container, text, isError) {
   const div = document.createElement('div');
-  div.className = 'log-line';
+  div.className = isError ? 'log-line error' : 'log-line';
   div.textContent = text;
   container.appendChild(div);
 }

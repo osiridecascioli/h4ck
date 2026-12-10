@@ -1,4 +1,5 @@
 /* V2 DOM UI — terminal windows on a laptop frame */
+/* Color hierarchy: green=money, white/gray=structure+gameplay, red=errors */
 
 #v2-root {
   position: relative;
@@ -61,7 +62,7 @@
 #timer-fill {
   height: 100%;
   width: 100%;
-  background: #00ff41;
+  background: #e0e0e0;
   transition: background-color 0.3s;
 }
 #timer-text {
@@ -69,7 +70,7 @@
   top: 13px; left: 8px;
   font-size: 14px;
   font-weight: bold;
-  color: #00ff41;
+  color: #e0e0e0;
   z-index: 10;
 }
 
@@ -79,14 +80,14 @@
   top: 22px; right: 12px;
   width: 90px; height: 44px;
   background: rgba(8,12,8,0.9);
-  border: 1px solid #2a4a2a;
+  border: 1px solid #444;
   z-index: 10;
 }
 #cal-widget .cal-bar {
-  background: #1a2a1a;
+  background: #1a1a1a;
   height: 14px;
   font-size: 9px;
-  color: #00cc33;
+  color: #888;
   padding: 2px 4px;
   line-height: 10px;
 }
@@ -102,13 +103,13 @@
 .terminal-window {
   position: absolute;
   background: rgba(2,8,4,0.92);
-  border: 1px solid #1a3a1a;
+  border: 1px solid #444;
   overflow: hidden;
 }
 .terminal-window .title-bar {
   height: 22px;
-  background: #0a1a0a;
-  border-bottom: 1px solid #1a3a1a;
+  background: #111;
+  border-bottom: 1px solid #444;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -116,7 +117,7 @@
 }
 .terminal-window .title-bar .title-text {
   font-size: 10px;
-  color: #00cc33;
+  color: #888;
 }
 .terminal-window .title-bar .dots {
   display: flex;
@@ -137,7 +138,6 @@
 #exploit-runner {
   left: 46px; top: 146px;
   width: 260px; height: 330px;
-  border-color: #1a3020;
   z-index: 1;
 }
 #exploit-runner .log-line {
@@ -147,17 +147,19 @@
   white-space: nowrap;
   overflow: hidden;
 }
+#exploit-runner .log-line.error {
+  color: rgba(220,80,40,0.7);
+}
 
 /* activity_log — back right */
 #activity-log {
   left: 700px; top: 100px;
   width: 170px; height: 350px;
-  border-color: #1a3020;
   z-index: 2;
 }
 #activity-log .log-line {
   font-size: 10px;
-  color: #00ff41;
+  color: rgba(0,190,55,0.55);
   line-height: 14px;
   white-space: nowrap;
   overflow: hidden;
@@ -181,7 +183,6 @@
 #hack-session {
   left: 125px; top: 45px;
   width: 630px; height: 395px;
-  border-color: #00cc33;
   z-index: 4;
 }
 
@@ -189,9 +190,28 @@
 #hack-op {
   text-align: center;
   font-size: 12px;
-  color: #999;
+  color: #666;
   padding: 6px 0 0;
   height: 24px;
+}
+
+/* Sequence indicator (dots above symbol) */
+#seq-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 20px;
+  align-items: center;
+}
+#seq-dots .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1px solid #555;
+  background: transparent;
+}
+#seq-dots .dot.done {
+  background: #00ff41;
+  border-color: #00ff41;
 }
 
 #symbol-display {
@@ -235,7 +255,7 @@
 .sym-btn {
   width: 100px; height: 70px;
   background: rgba(255,255,255,0.04);
-  border: 1px solid #333;
+  border: 1px solid #444;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -244,16 +264,16 @@
   gap: 4px;
 }
 .sym-btn:hover {
-  background: rgba(0,255,65,0.08);
-  border-color: #00cc33;
+  background: rgba(255,255,255,0.08);
+  border-color: #888;
 }
 .sym-btn:active {
-  background: rgba(0,255,65,0.15);
+  background: rgba(255,255,255,0.12);
 }
 .sym-btn .sym {
   font-size: 26px;
   font-weight: bold;
-  color: #aaa;
+  color: #ccc;
 }
 .sym-btn .key-label {
   font-size: 16px;
@@ -330,7 +350,7 @@
   font-family: "Courier New", Courier, monospace;
   color: #e0e0e0;
   background: transparent;
-  border: 1px solid #333;
+  border: 1px solid #444;
   padding: 8px 24px;
   margin-top: 40px;
   cursor: pointer;
@@ -387,7 +407,7 @@
   font-family: "Courier New", Courier, monospace;
   color: #aaa;
   background: transparent;
-  border: 1px solid #333;
+  border: 1px solid #444;
   padding: 8px 24px;
   margin-top: 30px;
   cursor: pointer;
