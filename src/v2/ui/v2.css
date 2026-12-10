@@ -170,6 +170,13 @@
   left: 700px; top: 75px;
   width: 170px; height: 375px;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+#activity-log .win-body {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 #activity-log .log-line {
   font-size: 10px;
@@ -187,6 +194,9 @@
   justify-content: space-between;
   gap: 4px;
 }
+#activity-log .win-body::-webkit-scrollbar { width: 4px; }
+#activity-log .win-body::-webkit-scrollbar-thumb { background: #333; }
+#activity-log .win-body::-webkit-scrollbar-track { background: transparent; }
 #activity-log .earn-verb {
   overflow: hidden;
   text-overflow: ellipsis;
