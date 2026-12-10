@@ -59,13 +59,12 @@
 }
 #icon-hack .icon-label { color: #ccc; }
 
-/* === Timer bar (hidden on desktop) === */
+/* === Timer bar (inside hack_session) === */
 #timer-bar {
   position: absolute;
-  top: 8px; left: 8px;
-  right: 8px; height: 5px;
+  top: 80px; left: 135px;
+  right: 130px; height: 5px;
   background: rgba(255,255,255,0.06);
-  z-index: 10;
 }
 #timer-fill {
   height: 100%;
@@ -75,11 +74,10 @@
 }
 #timer-text {
   position: absolute;
-  top: 13px; left: 8px;
+  top: 86px; left: 135px;
   font-size: 14px;
   font-weight: bold;
   color: #e0e0e0;
-  z-index: 10;
 }
 
 /* === Calendar widget === */

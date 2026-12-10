@@ -56,15 +56,7 @@ export function syncWindows(state) {
     prev.day = state.day;
   }
 
-  // Timer visibility (only during hacking)
-  const timerVisible = state.phase === 'hacking';
-  if (prev.timerVisible !== timerVisible) {
-    const bar = document.getElementById('timer-bar');
-    const txt = document.getElementById('timer-text');
-    if (bar) bar.classList.toggle('hidden', !timerVisible);
-    if (txt) txt.classList.toggle('hidden', !timerVisible);
-    prev.timerVisible = timerVisible;
-  }
+  // Timer lives inside hack_session — no separate visibility sync needed
 
   // Unlockable desktop icons
   syncIcon('icon-activity', state.icons.activityLog);

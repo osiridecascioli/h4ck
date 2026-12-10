@@ -48,9 +48,6 @@
           <div id="splash-bar"></div>
           <!-- Auto-closes after boot sequence completes -->
         </div>
-        <!-- Timer bar (hidden on desktop, visible during hack) -->
-        <div id="timer-bar" class="hidden"><div id="timer-fill"></div></div>
-        <div id="timer-text" class="hidden">10s</div>
 
         <!-- Desktop icons (left column, top→bottom) -->
         <div class="desktop-icon" id="icon-hack" style="top:30px" data-action="hack">
@@ -103,6 +100,9 @@
             <span class="win-close" data-win="hackSession">×</span>
           </div>
           <div class="win-body">
+            <!-- Timer (lives inside hack_session) -->
+            <div id="timer-bar"><div id="timer-fill"></div></div>
+            <div id="timer-text">10s</div>
             <div id="hack-op"></div>
             <div id="seq-dots"></div>
             <div id="symbol-display">
