@@ -28,7 +28,6 @@ export function initSplashDom() {
     overlay: document.getElementById('splash-overlay'),
     lines: document.getElementById('splash-lines'),
     bar: document.getElementById('splash-bar'),
-    prompt: document.getElementById('splash-prompt'),
   };
 }
 
@@ -44,7 +43,7 @@ export function updateSplashDom(splash, dt) {
     LINES.length,
     Math.floor(splash.elapsed / STEP_MS) + 1,
   );
-  splash.showPrompt = splash.elapsed >= TOTAL_MS + DONE_PAUSE;
+  splash.ready = splash.elapsed >= TOTAL_MS + DONE_PAUSE;
 }
 
 /**
@@ -77,8 +76,6 @@ export function renderSplashDom(splash) {
   const pctClass = pct >= 1 ? ' pct-done' : '';
   el.bar.innerHTML = `[${bar}] <span class="${pctClass}">${percent}</span>`;
 
-  // Prompt
-  el.prompt.classList.toggle('visible', splash.showPrompt);
 }
 
 /** Hide the splash overlay. */

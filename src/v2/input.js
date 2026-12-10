@@ -2,11 +2,9 @@
  * V2 input handling: keyboard + DOM clicks.
  * Desktop hub: icons open apps, X closes windows.
  */
-import { initAudio, playBootSequence } from '../audio.js';
 import { checkKey, checkButton } from './rhythm.js';
 import { startHack, endHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
-import { hideSplash } from './ui/dom-splash.js';
 import { resetLogCounts } from './ui/dom-logs.js';
 
 /**
@@ -23,13 +21,6 @@ export function initInputV2(state) {
       if (state.phase !== 'hacking' || state.paused) return;
       checkButton(state, parseInt(btn.dataset.idx, 10));
     });
-  });
-
-  // Splash button
-  document.getElementById('splash-prompt').addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (state.phase !== 'splash' || !state.splash.showPrompt) return;
-    dismissSplash(state);
   });
 
   // Desktop icon: hack
@@ -55,7 +46,6 @@ export function initInputV2(state) {
       } else if (win === 'activityLog') {
         state.windows.activityLog = false;
       }
-      // exploitRunner close not needed (covered by hack)
     });
   });
 }
@@ -72,11 +62,7 @@ export function handleKeydownV2(state, e) {
     return;
   }
 
-  if (state.phase === 'splash') {
-    if (e.key !== 'Enter' || !state.splash.showPrompt) return;
-    dismissSplash(state);
-    return;
-  }
+  // Splash: no keyboard input (auto-closes)
 
   if (state.phase === 'hacking') {
     if (state.paused) return;
@@ -86,13 +72,4 @@ export function handleKeydownV2(state, e) {
     }
     return;
   }
-  // Desktop phase: no keyboard shortcuts needed
-}
-
-/** Dismiss splash → desktop. */
-function dismissSplash(state) {
-  initAudio();
-  playBootSequence();
-  hideSplash();
-  state.phase = 'desktop';
 }
