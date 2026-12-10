@@ -333,9 +333,63 @@ Niente più azioni come risorsa. Il giorno dura **10 secondi reali** (base). Il 
 - Upgrade "tempo" (ex-CPU) allunga la durata del giorno
 - 13 giorni × 10 secondi = ~130 secondi di gameplay puro + report/transizioni = ~5 minuti totale
 
-### Da ragionare prima di implementare
+### Desktop come hub (DECISO, 2026-12-10)
 
-- Detection: ha ancora senso? O diventa solo flavour nel ticker?
-- Upgrade system: le 7 categorie attuali vanno ripensate per il rhythm-hack + giorno a tempo
-- Come si visualizzano i 4 step di rig? Canvas puro o serve qualcosa di nuovo?
-- Quanto cambia del codice attuale? (Probabilmente tanto — il pattern system è il cuore)
+Non esiste più una schermata "day-end". Il desktop è l'hub:
+- Splash → desktop → click hack → gameplay → timer scade → desktop
+- Il "giorno" avanza quando il giocatore clicca hack
+- Il giocatore decide quando ripartire (tempo per guardare, comprare, esplorare)
+- Icone placeholder sul desktop (cestino, note, music, settings) per dare vita
+- Finestre trascinabili con X chiudibile
+- exploit_runner: esiste solo durante l'hack, si apre/chiude con hack_session
+- activity_log: si apre col primo hack, resta aperta, rispetta la chiusura utente
+
+### Job random con tier (DECISO, 2026-12-10)
+
+I job vengono estratti random dal pool sbloccato. Il giocatore non sceglie.
+
+| Job | Simboli | Reward |
+|-----|---------|--------|
+| MAIL T1 | 1 | $50 |
+| MAIL T2 | 2 | $200 |
+| WEB 2-sym | 2 | $350 |
+| WEB 3-sym | 3 | $600 |
+| DNS 3-sym | 3 | $700 |
+| DNS 4-sym | 4 | $1,000 |
+
+Pool iniziale: {MAIL T1}. MAIL T2 si aggiunge al giorno 2. WEB e DNS si sbloccano comprando "access" nello shop.
+
+### Upgrade system v2 (DECISO, 2026-12-10)
+
+9 categorie, ~20 upgrade:
+
+**Hardware:**
+- CPU (i3→i5→i7→Xeon): +tempo giorno
+- RAM (4→8→16→64GB): prerequisito per automazione
+
+**Network:**
+- Web access ($1,200), DNS access ($3,000): sbloccano job
+
+**Software:**
+- Macro v1-v3: bot assist durante l'hack (preme simboli per te)
+- Cryptominer v1-v3: passive income sul desktop ($/s)
+- Botnet v1: full auto-hack
+- VPN v1-v2: reward bonus +20%/+40%
+- Decoder v1: -1 simbolo per hack
+- Overclock v1-v2: velocizza automazione
+
+**Visual trigger (non acquisto separato):**
+- CPU ≥ i5 + RAM ≥ 8GB → desktop cambia da laptop a PC automaticamente
+
+**Ritmo acquisti target:**
+- Dopo giorno 2: compra 1 cosa (~$1,200)
+- Dopo giorno 3: compra 1 cosa (~$1,000)
+- Giorno 4-5: accumula → compra 1 cosa grossa (~$2,500)
+- Dopo giorno 6: compra 1 cosa (~$1,500)
+- Giorno 7-8: accumula → compra 1 cosa grossa (~$3,000+)
+
+### Da ragionare
+
+- Detection: solo flavour nel ticker? O meccanica leggera?
+- Finale: cosa succede al giorno 13?
+- PC multipli e Server room: trigger visivi e meccanici
