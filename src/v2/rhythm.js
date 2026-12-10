@@ -104,7 +104,8 @@ const ERROR_LINES = [
 /** Apply wrong input: start cooldown + error line in exploit log. */
 function applyWrongInput(state) {
   state.cooldown = COOLDOWN_MS;
-  const time = fakeTimestamp(state.dayHits);
+  advanceClock(state);
+  const time = formatClock(state.hackClock);
   const msg = ERROR_LINES[Math.floor(Math.random() * ERROR_LINES.length)];
   state.logQueue.push({ text: `[${time}] ${msg}`, error: true });
 }
@@ -135,9 +136,10 @@ function pickHackOp(state) {
 
 /** Add 3-4 exploit runner lines per hack (techno-babble). */
 function addExploitLines(state, _reward) {
-  const time = fakeTimestamp(state.dayHits);
   const count = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < count; i++) {
+    advanceClock(state);
+    const time = formatClock(state.hackClock);
     const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];
     state.logQueue.push({ text: `[${time}] ${line}` });
   }
@@ -159,14 +161,27 @@ export function flushLogLine(state) {
   if (state.exploitLog.length > MAX_LOG) state.exploitLog.shift();
 }
 
-/** Seed initial exploit log lines (so the window is never empty). */
+/**
+ * Seed initial exploit log lines + init session clock.
+ * Each hack session starts at a random time between 00:00–06:00.
+ * @param {object} state
+ */
 export function seedLog(state) {
-  const seeds = [
-    '[00:00:01] initializing exploit framework...',
-    '[00:00:01] loading payload modules... OK',
-    '[00:00:02] scanning target range...',
-  ];
-  seeds.forEach((text) => state.exploitLog.push({ text }));
+  // Random start time: 0–6h, random minutes and seconds
+  const h = Math.floor(Math.random() * 6);
+  const m = Math.floor(Math.random() * 60);
+  const s = Math.floor(Math.random() * 60);
+  state.hackClock = h * 3600 + m * 60 + s;
+
+  const t0 = formatClock(state.hackClock);
+  advanceClock(state);
+  const t1 = formatClock(state.hackClock);
+  advanceClock(state);
+  const t2 = formatClock(state.hackClock);
+
+  state.exploitLog.push({ text: `[${t0}] initializing exploit framework...` });
+  state.exploitLog.push({ text: `[${t1}] loading payload modules... OK` });
+  state.exploitLog.push({ text: `[${t2}] scanning target range...` });
 }
 
 /** Techno-babble lines (flavour). */
@@ -193,9 +208,15 @@ const RESULT_VERBS = [
   'DUMPING RECORDS', 'INJECTING PAYLOAD', 'EXFIL COMPLETE',
 ];
 
-/** Generate a fake timestamp. */
-function fakeTimestamp(hits) {
-  const m = Math.floor(hits / 60) % 60;
-  const s = hits % 60;
-  return `12:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+/** Format hackClock (seconds since midnight) as HH:MM:SS. */
+function formatClock(totalSec) {
+  const h = Math.floor(totalSec / 3600) % 24;
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/** Advance the hack clock by 1–3 seconds (realistic variation). */
+function advanceClock(state) {
+  state.hackClock += 1 + Math.floor(Math.random() * 3);
 }

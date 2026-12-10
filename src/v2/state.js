@@ -98,6 +98,7 @@ export function createStateV2() {
     cooldown: 0,
     flash: null,
     hackOp: null,
+    hackClock: 0,          // session clock (seconds since midnight)
 
     // Job
     job: { name: 'MAIL_SERVER_01' },
