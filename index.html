@@ -49,34 +49,52 @@
     <!-- Laptop frame -->
     <div id="laptop-frame">
       <div id="desktop">
-        <!-- Timer bar -->
-        <div id="timer-bar"><div id="timer-fill"></div></div>
-        <div id="timer-text">10s</div>
+        <!-- Timer bar (hidden on desktop, visible during hack) -->
+        <div id="timer-bar" class="hidden"><div id="timer-fill"></div></div>
+        <div id="timer-text" class="hidden">10s</div>
 
-        <!-- Desktop icons -->
-        <div class="desktop-icon" style="top:30px">📁</div>
-        <div class="desktop-icon" style="top:80px">📄</div>
-        <div class="desktop-icon" style="top:130px">🔒</div>
-        <div class="desktop-icon" style="top:180px">📡</div>
+        <!-- Desktop icons (left column) -->
+        <div class="desktop-icon" id="icon-hack" style="top:30px" data-action="hack">
+          <span class="icon-emoji">💀</span><span class="icon-label">hack</span>
+        </div>
+        <div class="desktop-icon" id="icon-trash" style="top:100px">
+          <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
+        </div>
+        <div class="desktop-icon" id="icon-notes" style="top:170px">
+          <span class="icon-emoji">📝</span><span class="icon-label">notes</span>
+        </div>
+        <div class="desktop-icon" id="icon-music" style="top:240px">
+          <span class="icon-emoji">🎵</span><span class="icon-label">music</span>
+        </div>
+        <div class="desktop-icon" id="icon-settings" style="top:310px">
+          <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
+        </div>
+        <!-- Unlockable icons -->
+        <div class="desktop-icon hidden" id="icon-activity" style="top:380px" data-action="activity">
+          <span class="icon-emoji">📊</span><span class="icon-label">activity</span>
+        </div>
+        <div class="desktop-icon hidden" id="icon-shop" style="top:100px;left:80px" data-action="shop">
+          <span class="icon-emoji">🛒</span><span class="icon-label">shop</span>
+        </div>
 
-        <!-- Terminal windows (back to front z-order) -->
-        <div class="terminal-window" id="exploit-runner">
+        <!-- Terminal windows (back to front z-order, all hidden initially) -->
+        <div class="terminal-window hidden" id="exploit-runner">
           <div class="title-bar">
             <span class="title-text">exploit_runner</span>
-            <span class="dots"><span></span><span></span><span></span></span>
+            <span class="win-close" data-win="exploitRunner">×</span>
           </div>
           <div class="win-body" id="exploit-log"></div>
         </div>
 
-        <div class="terminal-window" id="activity-log">
+        <div class="terminal-window hidden" id="activity-log">
           <div class="title-bar">
             <span class="title-text">activity_log</span>
-            <span class="dots"><span></span><span></span><span></span></span>
+            <span class="win-close" data-win="activityLog">×</span>
           </div>
           <div class="win-body" id="earnings-log"></div>
         </div>
 
-        <div class="terminal-window" id="wallet-window">
+        <div class="terminal-window hidden" id="wallet-window">
           <div class="title-bar">
             <span class="title-text">wallet</span>
             <span class="dots"><span></span><span></span><span></span></span>
@@ -84,10 +102,10 @@
           <div id="wallet-amount">$0</div>
         </div>
 
-        <div class="terminal-window" id="hack-session">
+        <div class="terminal-window hidden" id="hack-session">
           <div class="title-bar">
             <span class="title-text" id="hack-title">hack_session</span>
-            <span class="dots"><span></span><span></span><span></span></span>
+            <span class="win-close" data-win="hackSession">×</span>
           </div>
           <div class="win-body">
             <div id="hack-op"></div>
@@ -103,22 +121,12 @@
               <button class="sym-btn" data-idx="3"><span class="sym">%</span><span class="key-label">→</span></button>
             </div>
           </div>
-          <!-- Day-end overlay (inside hack_session, covers all content) -->
-          <div id="day-end-overlay">
-            <div class="de-title" id="de-title">DAY 1</div>
-            <div class="de-divider"></div>
-            <div class="de-earnings" id="de-earnings">+$0</div>
-            <div class="de-hacks" id="de-hacks">0 hacks completed</div>
-            <div class="de-total" id="de-total">TOTAL  $0</div>
-            <button class="de-prompt" id="de-next-btn">[ NEXT DAY ]</button>
-            <div class="de-hint">or press Enter</div>
-          </div>
         </div>
 
         <!-- Calendar widget -->
         <div id="cal-widget">
           <div class="cal-bar">📅 cal</div>
-          <div class="cal-day" id="cal-day">DAY 1</div>
+          <div class="cal-day" id="cal-day">DAY 0</div>
         </div>
 
         <!-- Pause overlay -->

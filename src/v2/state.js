@@ -24,7 +24,6 @@ export const REWARD_STEP = 5;
 
 /**
  * Reward ranges by sequence length. Longer = more than proportional.
- * seqLen 1: $40-$60, seqLen 2: $120-$180, seqLen 3: $300-$400.
  */
 export const REWARD_TABLE = [
   null,                        // index 0 unused
@@ -39,7 +38,6 @@ export const REWARD_MAX = 60;
 
 /**
  * How many symbols per hack for a given day.
- * Day 1 → 1 symbol, Day 2+ → 2 symbols.
  * @param {number} day
  * @returns {number}
  */
@@ -49,7 +47,6 @@ export function seqLengthForDay(day) {
 
 /**
  * Generate a random reward for a given sequence length.
- * Falls back to 1-symbol range if seqLen not in table.
  * @param {number} [seqLen=1]
  * @returns {number}
  */
@@ -80,44 +77,55 @@ export const HACK_OPS = [
  */
 export function createStateV2() {
   return {
-    phase: 'splash',    // 'splash' | 'gameplay' | 'dayEnd'
+    phase: 'splash',    // 'splash' | 'desktop' | 'hacking'
     splash: { elapsed: 0, visibleLines: 0, progress: 0, showPrompt: false },
     ticker: { queue: [], belt: [], offset: 0, lastIdx: -1 },
     mouse: null,
 
     // Economy
     money: 0,
-    dayMoney: 0,        // earned this day
-    dayHits: 0,         // correct hits this day
+    dayMoney: 0,
+    dayHits: 0,
 
     // Day
-    day: 1,
+    day: 0,              // incremented when hack starts (first hack = day 1)
     dayTimer: DAY_DURATION_MS,
 
     // Rhythm
     currentSymbol: null,
-    sequence: [],        // full symbol sequence for current hack
-    seqIndex: 0,         // current position in sequence
-    cooldown: 0,         // ms remaining after wrong input
-    flash: null,         // { type: 'correct'|'step', timer, reward? }
-    hackOp: null,        // current operation phrase
+    sequence: [],
+    seqIndex: 0,
+    cooldown: 0,
+    flash: null,
+    hackOp: null,
 
-    // Job (was "target")
+    // Job
     job: { name: 'MAIL_SERVER_01' },
 
-    // Exploit runner (technobabble, trickle feed)
-    exploitLog: [],      // { text } — visible lines
-    logQueue: [],        // { text } — waiting to appear
-    logTimer: 0,         // ms until next line from queue
+    // Logs (persist across days — not reset)
+    exploitLog: [],
+    logQueue: [],
+    logTimer: 0,
+    earningsLog: [],     // persistent across days
 
-    // Activity log (one line per correct hit — earnings)
-    earningsLog: [],     // { text } — visible lines
+    // Window visibility
+    windows: {
+      hackSession: false,
+      exploitRunner: false,
+      activityLog: false,
+    },
+    walletVisible: false,  // appears after first hack day
+    shopIconVisible: false, // appears after day 2
+
+    // Desktop icons that unlock over time
+    icons: {
+      activityLog: false,  // appears after day 1
+      shop: false,         // appears after day 2
+    },
 
     // Admin
     paused: false,
     hintActive: false,
-
-    // Buttons no longer needed (DOM handles clicks directly)
     buttons: [],
   };
 }

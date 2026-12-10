@@ -1,5 +1,7 @@
-/* V2 DOM UI — terminal windows on a laptop frame */
-/* Color hierarchy: green=money, white/gray=structure+gameplay, red=errors */
+/* V2 DOM UI — desktop hub with terminal windows */
+/* green=money, white/gray=structure+gameplay, red=errors */
+
+.hidden { display: none !important; }
 
 #v2-root {
   position: relative;
@@ -22,15 +24,12 @@
   border: 2px solid #333;
   padding: 12px;
 }
-
 #desktop {
   position: relative;
   width: 100%; height: 100%;
   background: #050510;
   overflow: hidden;
 }
-
-/* Keyboard base (decorative) */
 #keyboard-base {
   position: absolute;
   top: 562px; left: 158px;
@@ -40,18 +39,27 @@
   border: 1px solid #2a2a2a;
 }
 
-/* === Desktop icons === */
+/* === Desktop icons (clickable) === */
 .desktop-icon {
   position: absolute;
-  left: 28px;
-  font-size: 18px;
-  color: #333;
+  left: 20px;
+  width: 50px;
   text-align: center;
-  width: 32px;
-  pointer-events: none;
+  cursor: pointer;
+  padding: 4px 0;
+  border-radius: 4px;
 }
+.desktop-icon:hover { background: rgba(255,255,255,0.06); }
+.desktop-icon .icon-emoji { font-size: 24px; display: block; }
+.desktop-icon .icon-label {
+  font-size: 9px;
+  color: #888;
+  display: block;
+  margin-top: 2px;
+}
+#icon-hack .icon-label { color: #ccc; }
 
-/* === Timer bar === */
+/* === Timer bar (hidden on desktop) === */
 #timer-bar {
   position: absolute;
   top: 8px; left: 8px;
@@ -99,7 +107,7 @@
   padding-top: 4px;
 }
 
-/* === Terminal windows (shared) === */
+/* === Terminal windows === */
 .terminal-window {
   position: absolute;
   background: rgba(2,8,4,0.92);
@@ -114,14 +122,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 8px;
+  cursor: grab;
 }
 .terminal-window .title-bar .title-text {
   font-size: 10px;
   color: #888;
 }
 .terminal-window .title-bar .dots {
-  display: flex;
-  gap: 6px;
+  display: flex; gap: 6px;
 }
 .terminal-window .title-bar .dots span {
   width: 6px; height: 6px;
@@ -129,12 +137,20 @@
   background: #555;
   display: inline-block;
 }
+.win-close {
+  font-size: 14px;
+  color: #666;
+  cursor: pointer;
+  line-height: 22px;
+  padding: 0 2px;
+}
+.win-close:hover { color: #ff4444; }
 .terminal-window .win-body {
   padding: 6px;
   overflow: hidden;
 }
 
-/* exploit_runner — back left */
+/* exploit_runner */
 #exploit-runner {
   left: 46px; top: 146px;
   width: 260px; height: 330px;
@@ -151,7 +167,7 @@
   color: rgba(220,80,40,0.7);
 }
 
-/* activity_log — back right */
+/* activity_log */
 #activity-log {
   left: 700px; top: 100px;
   width: 170px; height: 350px;
@@ -164,8 +180,12 @@
   white-space: nowrap;
   overflow: hidden;
 }
+#activity-log .log-line.summary {
+  color: #00ff41;
+  font-weight: bold;
+}
 
-/* wallet — bottom right, small */
+/* wallet (widget, no close button) */
 #wallet-window {
   left: 710px; top: 434px;
   width: 150px; height: 56px;
@@ -178,8 +198,15 @@
   color: #00ff41;
   padding-top: 4px;
 }
+@keyframes wallet-flash {
+  0%,100% { color: #00ff41; }
+  50% { color: #fff; text-shadow: 0 0 10px #00ff41; }
+}
+#wallet-amount.updating {
+  animation: wallet-flash 0.4s ease 3;
+}
 
-/* hack_session — center, largest, front */
+/* hack_session */
 #hack-session {
   left: 125px; top: 45px;
   width: 630px; height: 395px;
@@ -194,8 +221,6 @@
   padding: 6px 0 0;
   height: 24px;
 }
-
-/* Sequence indicator (dots above symbol) */
 #seq-dots {
   display: flex;
   justify-content: center;
@@ -213,7 +238,6 @@
   background: #00ff41;
   border-color: #00ff41;
 }
-
 #symbol-display {
   display: flex;
   align-items: center;
@@ -238,9 +262,7 @@
   height: 28px;
   visibility: hidden;
 }
-#flash-reward.visible {
-  visibility: visible;
-}
+#flash-reward.visible { visibility: visible; }
 
 /* Symbol buttons */
 #symbol-buttons {
@@ -267,9 +289,7 @@
   background: rgba(255,255,255,0.08);
   border-color: #888;
 }
-.sym-btn:active {
-  background: rgba(255,255,255,0.12);
-}
+.sym-btn:active { background: rgba(255,255,255,0.12); }
 .sym-btn .sym {
   font-size: 26px;
   font-weight: bold;
@@ -304,69 +324,7 @@
   font-size: 12px;
   color: #999;
 }
-#ticker-content .breaking {
-  color: #ffdd00;
-}
-
-/* === Day-end overlay (inside #hack-session) === */
-#day-end-overlay {
-  position: absolute;
-  top: 22px; left: 0; right: 0; bottom: 0;
-  background: rgba(2,8,4,0.98);
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-}
-#day-end-overlay.visible { display: flex; }
-#day-end-overlay .de-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #e0e0e0;
-}
-#day-end-overlay .de-divider {
-  width: 240px;
-  border-top: 1px solid #333;
-  margin: 14px 0;
-}
-#day-end-overlay .de-earnings {
-  font-size: 44px;
-  font-weight: bold;
-  color: #00ff41;
-}
-#day-end-overlay .de-hacks {
-  font-size: 16px;
-  color: #e0e0e0;
-  margin-top: 12px;
-}
-#day-end-overlay .de-total {
-  font-size: 14px;
-  color: #00ff41;
-  margin-top: 12px;
-}
-#day-end-overlay .de-prompt {
-  font-size: 14px;
-  font-family: "Courier New", Courier, monospace;
-  color: #e0e0e0;
-  background: transparent;
-  border: 1px solid #444;
-  padding: 8px 24px;
-  margin-top: 40px;
-  cursor: pointer;
-  animation: blink-prompt 1s step-end infinite;
-}
-#day-end-overlay .de-prompt:hover {
-  color: #00ff41;
-  border-color: #00ff41;
-  animation: none;
-}
-#day-end-overlay .de-hint {
-  font-size: 10px;
-  color: #555;
-  margin-top: 8px;
-}
-@keyframes blink-prompt { 50% { opacity: 0; } }
+#ticker-content .breaking { color: #ffdd00; }
 
 /* === Splash overlay === */
 #splash-overlay {
@@ -420,6 +378,7 @@
   animation: none;
 }
 #splash-prompt.visible { visibility: visible; }
+@keyframes blink-prompt { 50% { opacity: 0; } }
 
 /* === Pause overlay === */
 #pause-overlay {

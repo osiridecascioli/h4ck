@@ -1,11 +1,10 @@
 /**
- * V2 input handling: keyboard arrows + DOM button clicks.
- * Admin panel: F2 toggle, DOM buttons.
- * Splash/dayEnd: Enter or click only (not any key).
+ * V2 input handling: keyboard + DOM clicks.
+ * Desktop hub: icons open apps, X closes windows.
  */
 import { initAudio, playBootSequence } from '../audio.js';
 import { checkKey, checkButton } from './rhythm.js';
-import { startDay, nextDay } from './day.js';
+import { startHack, endHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
 import { hideSplash } from './ui/dom-splash.js';
 import { resetLogCounts } from './ui/dom-logs.js';
@@ -15,34 +14,49 @@ import { resetLogCounts } from './ui/dom-logs.js';
  * @param {object} state
  */
 export function initInputV2(state) {
-  // Keyboard
   window.addEventListener('keydown', (e) => handleKeydownV2(state, e));
 
-  // Symbol buttons (DOM click — no hitTest needed!)
-  const buttons = document.querySelectorAll('.sym-btn');
-  buttons.forEach((btn) => {
+  // Symbol buttons
+  document.querySelectorAll('.sym-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (state.phase !== 'gameplay' || state.paused) return;
-      const idx = parseInt(btn.dataset.idx, 10);
-      checkButton(state, idx);
+      if (state.phase !== 'hacking' || state.paused) return;
+      checkButton(state, parseInt(btn.dataset.idx, 10));
     });
   });
 
-  // Splash: only the [ENTER] button dismisses it
-  const splashBtn = document.getElementById('splash-prompt');
-  splashBtn.addEventListener('click', (e) => {
+  // Splash button
+  document.getElementById('splash-prompt').addEventListener('click', (e) => {
     e.stopPropagation();
     if (state.phase !== 'splash' || !state.splash.showPrompt) return;
     dismissSplash(state);
   });
 
-  // Day-end: only the [NEXT DAY] button advances
-  const nextBtn = document.getElementById('de-next-btn');
-  nextBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (state.phase !== 'dayEnd') return;
-    advanceDay(state);
+  // Desktop icon: hack
+  document.getElementById('icon-hack').addEventListener('click', () => {
+    if (state.phase !== 'desktop') return;
+    resetLogCounts();
+    startHack(state);
+  });
+
+  // Desktop icon: activity log (reopen)
+  document.getElementById('icon-activity').addEventListener('click', () => {
+    if (state.phase !== 'desktop') return;
+    state.windows.activityLog = true;
+  });
+
+  // Window close buttons
+  document.querySelectorAll('.win-close').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const win = btn.dataset.win;
+      if (win === 'hackSession' && state.phase === 'hacking') {
+        endHack(state); // closing hack = day ends
+      } else if (win === 'activityLog') {
+        state.windows.activityLog = false;
+      }
+      // exploitRunner close not needed (covered by hack)
+    });
   });
 }
 
@@ -59,13 +73,12 @@ export function handleKeydownV2(state, e) {
   }
 
   if (state.phase === 'splash') {
-    if (e.key !== 'Enter') return;
-    if (!state.splash.showPrompt) return;
+    if (e.key !== 'Enter' || !state.splash.showPrompt) return;
     dismissSplash(state);
     return;
   }
 
-  if (state.phase === 'gameplay') {
+  if (state.phase === 'hacking') {
     if (state.paused) return;
     if (['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'].includes(e.key)) {
       e.preventDefault();
@@ -73,42 +86,13 @@ export function handleKeydownV2(state, e) {
     }
     return;
   }
-
-  if (state.phase === 'dayEnd') {
-    if (e.key !== 'Enter') return;
-    advanceDay(state);
-    return;
-  }
+  // Desktop phase: no keyboard shortcuts needed
 }
 
-/** Dismiss splash and start the game. */
+/** Dismiss splash → desktop. */
 function dismissSplash(state) {
   initAudio();
   playBootSequence();
   hideSplash();
-  resetLogCounts();
-  startDay(state);
-}
-
-/** Show day-end overlay with current state. */
-export function showDayEnd(state) {
-  if (typeof document === 'undefined') return; // Node.js test safety
-  const el = document.getElementById('day-end-overlay');
-  if (!el) return;
-  document.getElementById('de-title').textContent = `DAY ${state.day}`;
-  document.getElementById('de-earnings').textContent = `+$${state.dayMoney}`;
-  document.getElementById('de-hacks').textContent =
-    `${state.dayHits} hacks completed`;
-  document.getElementById('de-total').textContent = `TOTAL  $${state.money}`;
-  el.classList.add('visible');
-  // Show 0s on timer when day ends
-  const timerText = document.getElementById('timer-text');
-  if (timerText) timerText.textContent = '0s';
-}
-
-/** Hide day-end overlay and advance. */
-function advanceDay(state) {
-  document.getElementById('day-end-overlay').classList.remove('visible');
-  resetLogCounts();
-  nextDay(state);
+  state.phase = 'desktop';
 }

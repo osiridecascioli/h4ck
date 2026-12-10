@@ -1,60 +1,92 @@
 /**
- * Day management: timer countdown, day transitions.
+ * Day management: start/end hack sessions, timer.
+ * Desktop is the hub — no separate day-end screen.
  */
 import { DAY_DURATION_MS } from './state.js';
 import { spawnSequence, seedLog } from './rhythm.js';
 import { playDayChange } from '../audio.js';
-import { showDayEnd } from './input.js';
 
 /**
- * Start a new day: reset timer, spawn first symbol.
+ * Start a new hack session (= new day).
+ * Opens windows, resets timer, increments day.
  * @param {object} state
  */
-export function startDay(state) {
+export function startHack(state) {
+  state.day += 1;
   state.dayTimer = DAY_DURATION_MS;
   state.dayMoney = 0;
   state.dayHits = 0;
   state.exploitLog = [];
-  state.earningsLog = [];
   state.logQueue = [];
   state.logTimer = 0;
   state.hackOp = null;
   state.cooldown = 0;
   state.job = { name: 'MAIL_SERVER_01' };
+
   seedLog(state);
   spawnSequence(state);
-  state.phase = 'gameplay';
+
+  // Open windows
+  state.windows.hackSession = true;
+  state.windows.exploitRunner = true;
+  state.windows.activityLog = true;
+
+  state.phase = 'hacking';
 }
 
 /**
- * Update day timer. Returns true if day ended this tick.
+ * Update day timer. Returns true if hack ended this tick.
  * @param {object} state
- * @param {number} dt - ms since last frame
+ * @param {number} dt
  * @returns {boolean}
  */
 export function updateDay(state, dt) {
-  if (state.phase !== 'gameplay') return false;
+  if (state.phase !== 'hacking') return false;
   state.dayTimer -= dt;
   if (state.dayTimer <= 0) {
     state.dayTimer = 0;
-    endDay(state);
+    endHack(state);
     return true;
   }
   return false;
 }
 
-/** Transition to day-end screen. */
-function endDay(state) {
+/**
+ * End the hack session — close windows, return to desktop.
+ * Called when timer expires or player closes hack_session.
+ * @param {object} state
+ */
+export function endHack(state) {
   state.currentSymbol = null;
   state.sequence = [];
   state.seqIndex = 0;
-  state.phase = 'dayEnd';
+
+  // Close hack + exploit, keep activity_log open
+  state.windows.hackSession = false;
+  state.windows.exploitRunner = false;
+  // activity_log stays open
+
+  // Wallet appears (first time or updates)
+  state.walletVisible = true;
+
+  // Add summary line to earnings log
+  addSummaryLine(state);
+
+  // Unlock desktop icons
+  state.icons.activityLog = true;
+  if (state.day >= 2) {
+    state.icons.shop = true;
+  }
+
+  state.phase = 'desktop';
   playDayChange();
-  showDayEnd(state);
 }
 
-/** Advance to next day. */
-export function nextDay(state) {
-  state.day += 1;
-  startDay(state);
+/** Add a divider + total line to the earnings log. */
+function addSummaryLine(state) {
+  state.earningsLog.push({ text: '─────────────────────', summary: true });
+  state.earningsLog.push({
+    text: `TOTAL: $${state.dayMoney}`,
+    summary: true,
+  });
 }

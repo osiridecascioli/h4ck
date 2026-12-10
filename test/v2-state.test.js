@@ -11,7 +11,7 @@ describe('createStateV2', () => {
     const s = createStateV2();
     assert.equal(s.phase, 'splash');
     assert.equal(s.money, 0);
-    assert.equal(s.day, 1);
+    assert.equal(s.day, 0);
     assert.equal(s.dayTimer, DAY_DURATION_MS);
     assert.equal(s.currentSymbol, null);
     assert.equal(s.dayMoney, 0);
@@ -39,6 +39,16 @@ describe('createStateV2', () => {
     assert.equal(s.logTimer, 0);
     assert.equal(s.paused, false);
     assert.equal(s.hintActive, false);
+  });
+
+  it('ha windows tutte chiuse e icone nascoste', () => {
+    const s = createStateV2();
+    assert.equal(s.windows.hackSession, false);
+    assert.equal(s.windows.exploitRunner, false);
+    assert.equal(s.windows.activityLog, false);
+    assert.equal(s.walletVisible, false);
+    assert.equal(s.icons.activityLog, false);
+    assert.equal(s.icons.shop, false);
   });
 });
 
@@ -116,9 +126,7 @@ describe('randomReward', () => {
     const r1 = REWARD_TABLE[1];
     const r2 = REWARD_TABLE[2];
     const r3 = REWARD_TABLE[3];
-    // 2-symbol min > 2x 1-symbol min
     assert.ok(r2.min > 2 * r1.min, '2-sym should pay >2x 1-sym');
-    // 3-symbol min > 3x 1-symbol min
     assert.ok(r3.min > 3 * r1.min, '3-sym should pay >3x 1-sym');
   });
 });

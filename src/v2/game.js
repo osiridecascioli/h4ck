@@ -1,6 +1,6 @@
 /**
- * V2 game loop logic: update + render dispatcher by phase.
- * DOM-based rendering — no canvas for UI elements.
+ * V2 game loop: update + render by phase.
+ * Phases: splash → desktop ↔ hacking
  */
 import { updateDay } from './day.js';
 import { flushLogLine } from './rhythm.js';
@@ -8,16 +8,16 @@ import { updateSplashDom, renderSplashDom } from './ui/dom-splash.js';
 import { updateTickerDom } from './ui/dom-ticker.js';
 import { renderGameplay } from './ui/dom-render.js';
 import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
+import { syncWindows } from './ui/dom-windows.js';
 
-const LOG_INTERVAL = 250; // ms between log lines
+const LOG_INTERVAL = 250;
 
 /**
  * Update v2 game state.
  * @param {object} state
- * @param {number} dt - ms since last frame
+ * @param {number} dt
  */
 export function updateV2(state, dt) {
-  // Ticker always updates
   updateTickerDom(state.ticker, dt);
 
   if (state.phase === 'splash') {
@@ -25,24 +25,20 @@ export function updateV2(state, dt) {
     return;
   }
 
-  // Pause stops gameplay updates (but not rendering)
   if (state.paused) return;
 
-  if (state.phase === 'gameplay') {
+  if (state.phase === 'hacking') {
     updateDay(state, dt);
 
-    // Flash decay
     if (state.flash) {
       state.flash.timer -= dt;
       if (state.flash.timer <= 0) state.flash = null;
     }
 
-    // Cooldown decay (wrong input penalty)
     if (state.cooldown > 0) {
       state.cooldown = Math.max(0, state.cooldown - dt);
     }
 
-    // Trickle log lines from queue
     if (state.logQueue.length > 0) {
       state.logTimer -= dt;
       if (state.logTimer <= 0) {
@@ -63,11 +59,17 @@ export function renderV2(state) {
     return;
   }
 
-  if (state.phase === 'gameplay') {
+  // Sync window/icon visibility every frame
+  syncWindows(state);
+
+  if (state.phase === 'hacking') {
     renderGameplay(state);
     renderExploitLog(state);
     renderEarningsLog(state);
   }
 
-  // dayEnd rendering is handled by showDayEnd/hideDayEnd in input.js
+  // Desktop phase: earnings log still renders if activity_log is open
+  if (state.phase === 'desktop' && state.windows.activityLog) {
+    renderEarningsLog(state);
+  }
 }

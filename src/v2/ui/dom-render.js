@@ -13,7 +13,6 @@ export function initDomRefs() {
     root: document.getElementById('v2-root'),
     timerFill: document.getElementById('timer-fill'),
     timerText: document.getElementById('timer-text'),
-    calDay: document.getElementById('cal-day'),
     hackTitle: document.getElementById('hack-title'),
     hackOp: document.getElementById('hack-op'),
     currentSymbol: document.getElementById('current-symbol'),
@@ -22,9 +21,7 @@ export function initDomRefs() {
     buttons: [...document.querySelectorAll('.sym-btn')],
     exploitLog: document.getElementById('exploit-log'),
     earningsLog: document.getElementById('earnings-log'),
-    walletAmount: document.getElementById('wallet-amount'),
     pauseOverlay: document.getElementById('pause-overlay'),
-    dayEnd: document.getElementById('day-end-overlay'),
     adminBar: document.getElementById('admin-bar'),
     adminPause: document.getElementById('admin-pause'),
     adminHint: document.getElementById('admin-hint'),
@@ -44,13 +41,11 @@ const prev = {};
 export function renderGameplay(state) {
   if (!el) return;
   renderTimer(state);
-  renderCalendar(state);
   renderJobTitle(state);
   renderHackOp(state);
   renderSeqDots(state);
   renderSymbol(state);
   renderFlash(state);
-  renderWallet(state);
   renderPause(state);
   renderHint(state);
 }
@@ -73,13 +68,6 @@ function renderTimer(state) {
   if (prev.secs !== secs) {
     el.timerText.textContent = `${secs}s`;
     prev.secs = secs;
-  }
-}
-
-function renderCalendar(state) {
-  if (prev.day !== state.day) {
-    el.calDay.textContent = `DAY ${state.day}`;
-    prev.day = state.day;
   }
 }
 
@@ -141,13 +129,6 @@ function renderFlash(state) {
   } else if (!hasFlash && prev.rewardTxt) {
     el.flashReward.classList.remove('visible');
     prev.rewardTxt = null;
-  }
-}
-
-function renderWallet(state) {
-  if (prev.money !== state.money) {
-    el.walletAmount.textContent = `$${state.money}`;
-    prev.money = state.money;
   }
 }
 

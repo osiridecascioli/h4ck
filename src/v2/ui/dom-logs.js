@@ -61,7 +61,7 @@ export function renderEarningsLog(state) {
   } else {
     const newCount = lines.length - prevEarningsCount;
     for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
-      appendLogLine(container, lines[i].text);
+      appendEarningsLine(container, lines[i]);
     }
     while (container.children.length > MAX_VISIBLE_EARNINGS) {
       container.removeChild(container.firstChild);
@@ -78,12 +78,12 @@ export function resetLogCounts() {
   prevEarningsCount = -1;
 }
 
-/** Rebuild a log container from scratch (earnings — no error flag). */
+/** Rebuild a log container from scratch (earnings — supports summary flag). */
 function rebuildLog(container, lines, max) {
   container.innerHTML = '';
   const visible = lines.slice(-max);
   for (const entry of visible) {
-    appendLogLine(container, entry.text, false);
+    appendEarningsLine(container, entry);
   }
 }
 
@@ -96,10 +96,18 @@ function rebuildExploit(container, lines, max) {
   }
 }
 
-/** Append a single log line div. */
+/** Append a single log line div (exploit log — supports error flag). */
 function appendLogLine(container, text, isError) {
   const div = document.createElement('div');
   div.className = isError ? 'log-line error' : 'log-line';
   div.textContent = text;
+  container.appendChild(div);
+}
+
+/** Append an earnings log line (supports summary flag). */
+function appendEarningsLine(container, entry) {
+  const div = document.createElement('div');
+  div.className = entry.summary ? 'log-line summary' : 'log-line';
+  div.textContent = entry.text;
   container.appendChild(div);
 }
