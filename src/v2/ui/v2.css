@@ -168,7 +168,7 @@
 /* activity_log */
 #activity-log {
   left: 700px; top: 75px;
-  width: 170px; height: 375px;
+  width: 170px; height: 350px;
   z-index: 2;
   display: flex;
   flex-direction: column;
