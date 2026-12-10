@@ -38,17 +38,16 @@
 
   <!-- V2 DOM root (hidden unless ?v=2) -->
   <div id="v2-root" style="display:none">
-    <!-- Splash overlay -->
-    <div id="splash-overlay">
-      <div class="scanlines"></div>
-      <div id="splash-lines"></div>
-      <div id="splash-bar"></div>
-      <button id="splash-prompt">[ ENTER ]</button>
-    </div>
-
     <!-- Laptop frame -->
     <div id="laptop-frame">
       <div id="desktop">
+        <!-- Splash overlay (inside laptop screen) -->
+        <div id="splash-overlay">
+          <div class="scanlines"></div>
+          <div id="splash-lines"></div>
+          <div id="splash-bar"></div>
+          <button id="splash-prompt">[ ENTER ]</button>
+        </div>
         <!-- Timer bar (hidden on desktop, visible during hack) -->
         <div id="timer-bar" class="hidden"><div id="timer-fill"></div></div>
         <div id="timer-text" class="hidden">10s</div>
