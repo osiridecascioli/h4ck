@@ -8,7 +8,6 @@ import {
 } from './state.js';
 
 const MAX_LOG = 24;
-const MAX_EARNINGS = 15;
 
 /** Step flash duration (between symbols in a sequence). */
 const STEP_FLASH_MS = 150;
@@ -148,7 +147,6 @@ function addExploitLines(state, _reward) {
 function addEarningsLine(state, reward) {
   const verb = RESULT_VERBS[Math.floor(Math.random() * RESULT_VERBS.length)];
   state.earningsLog.push({ verb, reward });
-  if (state.earningsLog.length > MAX_EARNINGS) state.earningsLog.shift();
 }
 
 /**

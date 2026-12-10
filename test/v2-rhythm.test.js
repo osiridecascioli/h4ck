@@ -222,7 +222,7 @@ describe('earningsLog', () => {
     assert.ok(s.earningsLog[0].reward > 0, 'reward deve essere > 0');
   });
 
-  it('earningsLog non supera max 15', () => {
+  it('earningsLog cresce senza cap (persistente tra giorni)', () => {
     const s = createStateV2();
     s.phase = 'hacking';
     for (let i = 0; i < 20; i++) {
@@ -231,6 +231,6 @@ describe('earningsLog', () => {
       s.seqIndex = 0;
       checkKey(s, KEY_MAP[0].key);
     }
-    assert.ok(s.earningsLog.length <= 15, `earnings: ${s.earningsLog.length}`);
+    assert.equal(s.earningsLog.length, 20);
   });
 });
