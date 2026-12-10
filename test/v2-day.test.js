@@ -35,6 +35,15 @@ describe('startDay', () => {
     startDay(s);
     assert.equal(s.job.name, 'MAIL_SERVER_01');
   });
+
+  it('resetta cooldown e crea sequenza', () => {
+    const s = createStateV2();
+    s.cooldown = 200;
+    startDay(s);
+    assert.equal(s.cooldown, 0);
+    assert.ok(s.sequence.length >= 1);
+    assert.equal(s.seqIndex, 0);
+  });
 });
 
 describe('updateDay', () => {
@@ -53,6 +62,8 @@ describe('updateDay', () => {
     assert.equal(s.phase, 'dayEnd');
     assert.equal(s.dayTimer, 0);
     assert.equal(s.currentSymbol, null);
+    assert.deepEqual(s.sequence, []);
+    assert.equal(s.seqIndex, 0);
   });
 
   it('non fa nulla se non in gameplay', () => {

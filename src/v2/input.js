@@ -101,6 +101,9 @@ export function showDayEnd(state) {
     `${state.dayHits} hacks completed`;
   document.getElementById('de-total').textContent = `TOTAL  $${state.money}`;
   el.classList.add('visible');
+  // Show 0s on timer when day ends
+  const timerText = document.getElementById('timer-text');
+  if (timerText) timerText.textContent = '0s';
 }
 
 /** Hide day-end overlay and advance. */

@@ -16,10 +16,23 @@ export const KEY_MAP = [
 /** Day duration in ms. */
 export const DAY_DURATION_MS = 10_000;
 
+/** Error cooldown in ms (delay after wrong input). */
+export const COOLDOWN_MS = 250;
+
 /** Reward range per correct hit. */
 export const REWARD_MIN = 40;
 export const REWARD_MAX = 60;
 export const REWARD_STEP = 5;
+
+/**
+ * How many symbols per hack for a given day.
+ * Day 1 → 1 symbol, Day 2+ → 2 symbols.
+ * @param {number} day
+ * @returns {number}
+ */
+export function seqLengthForDay(day) {
+  return day >= 2 ? 2 : 1;
+}
 
 /** Generate a random reward in [40..60] step 5. */
 export function randomReward() {
@@ -63,7 +76,10 @@ export function createStateV2() {
 
     // Rhythm
     currentSymbol: null,
-    flash: null,         // { type: 'correct', timer: 0, reward: 0 }
+    sequence: [],        // full symbol sequence for current hack
+    seqIndex: 0,         // current position in sequence
+    cooldown: 0,         // ms remaining after wrong input
+    flash: null,         // { type: 'correct'|'step', timer, reward? }
     hackOp: null,        // current operation phrase
 
     // Job (was "target")

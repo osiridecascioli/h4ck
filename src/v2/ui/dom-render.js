@@ -68,7 +68,8 @@ export function renderGameplay(state) {
     prev.pct = pctStr;
   }
 
-  const secs = Math.max(0, Math.floor(state.dayTimer / 1000));
+  // ceil during gameplay: shows 10s→1s, never 0s (day ends at 0)
+  const secs = Math.ceil(state.dayTimer / 1000);
   if (prev.secs !== secs) {
     el.timerText.textContent = `${secs}s`;
     prev.secs = secs;
@@ -131,7 +132,7 @@ function renderFlash(state) {
     el.currentSymbol.classList.toggle('flash', hasFlash);
     prev.hasFlash = hasFlash;
   }
-  if (hasFlash && state.flash.reward) {
+  if (hasFlash && state.flash.type === 'correct' && state.flash.reward) {
     const txt = `+$${state.flash.reward}`;
     if (prev.rewardTxt !== txt) {
       el.flashReward.textContent = txt;

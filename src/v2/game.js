@@ -37,6 +37,11 @@ export function updateV2(state, dt) {
       if (state.flash.timer <= 0) state.flash = null;
     }
 
+    // Cooldown decay (wrong input penalty)
+    if (state.cooldown > 0) {
+      state.cooldown = Math.max(0, state.cooldown - dt);
+    }
+
     // Trickle log lines from queue
     if (state.logQueue.length > 0) {
       state.logTimer -= dt;

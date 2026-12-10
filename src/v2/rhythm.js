@@ -1,19 +1,49 @@
 /**
- * Rhythm-hack logic: spawn symbols, check answers, activity log.
+ * Rhythm-hack logic: spawn sequences, check answers, activity log.
+ * Day 1: 1 symbol per hack. Day 2+: 2 symbols per hack.
  */
-import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, randomReward } from './state.js';
+import {
+  RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS,
+  randomReward, seqLengthForDay, COOLDOWN_MS,
+} from './state.js';
 
 const MAX_LOG = 24;
 const MAX_EARNINGS = 15;
 
-/** Pick a random symbol (avoids repeating the current one). */
-export function spawnSymbol(state) {
-  const prev = state.currentSymbol;
+/** Step flash duration (between symbols in a sequence). */
+const STEP_FLASH_MS = 150;
+
+/** Pick a random symbol (avoids repeating prev). */
+function pickSymbol(prev) {
   let next;
   do {
     next = RHYTHM_SYMBOLS[Math.floor(Math.random() * RHYTHM_SYMBOLS.length)];
   } while (next === prev && RHYTHM_SYMBOLS.length > 1);
-  state.currentSymbol = next;
+  return next;
+}
+
+/**
+ * Spawn a new sequence of symbols for the current hack.
+ * Sets state.sequence, state.seqIndex, state.currentSymbol.
+ * @param {object} state
+ */
+export function spawnSequence(state) {
+  const len = seqLengthForDay(state.day);
+  const seq = [];
+  let prev = state.currentSymbol;
+  for (let i = 0; i < len; i++) {
+    const sym = pickSymbol(prev);
+    seq.push(sym);
+    prev = sym;
+  }
+  state.sequence = seq;
+  state.seqIndex = 0;
+  state.currentSymbol = seq[0];
+}
+
+/** Legacy alias — still used in day.js seedLog path. */
+export function spawnSymbol(state) {
+  spawnSequence(state);
 }
 
 /**
@@ -23,10 +53,13 @@ export function spawnSymbol(state) {
  * @returns {boolean}
  */
 export function checkKey(state, key) {
-  if (!state.currentSymbol) return false;
+  if (!state.currentSymbol || state.cooldown > 0) return false;
   const entry = KEY_MAP.find((k) => k.symbol === state.currentSymbol);
-  if (!entry || entry.key !== key) return false;
-  applyHit(state);
+  if (!entry || entry.key !== key) {
+    applyWrongInput(state);
+    return false;
+  }
+  applyCorrectStep(state);
   return true;
 }
 
@@ -37,14 +70,35 @@ export function checkKey(state, key) {
  * @returns {boolean}
  */
 export function checkButton(state, btnIndex) {
-  if (!state.currentSymbol) return false;
+  if (!state.currentSymbol || state.cooldown > 0) return false;
   const entry = KEY_MAP[btnIndex];
-  if (!entry || entry.symbol !== state.currentSymbol) return false;
-  applyHit(state);
+  if (!entry || entry.symbol !== state.currentSymbol) {
+    applyWrongInput(state);
+    return false;
+  }
+  applyCorrectStep(state);
   return true;
 }
 
-/** Apply a correct hit: variable reward + flash + log + next symbol. */
+/** Handle a correct step in the sequence. */
+function applyCorrectStep(state) {
+  if (state.seqIndex < state.sequence.length - 1) {
+    // Mid-sequence: brief step flash, advance to next symbol
+    state.flash = { type: 'step', timer: STEP_FLASH_MS };
+    state.seqIndex += 1;
+    state.currentSymbol = state.sequence[state.seqIndex];
+  } else {
+    // Sequence complete: full reward
+    applyHit(state);
+  }
+}
+
+/** Apply wrong input: start cooldown. */
+function applyWrongInput(state) {
+  state.cooldown = COOLDOWN_MS;
+}
+
+/** Apply a completed hack: variable reward + flash + log + next. */
 function applyHit(state) {
   const reward = randomReward();
   state.money += reward;
@@ -55,7 +109,7 @@ function applyHit(state) {
   pickHackOp(state);
   addExploitLines(state, reward);
   addEarningsLine(state, reward);
-  spawnSymbol(state);
+  spawnSequence(state);
 }
 
 /** Pick a random operation phrase (avoid repeating). */
@@ -71,11 +125,10 @@ function pickHackOp(state) {
 /** Add 3-4 exploit runner lines per hack (techno-babble). */
 function addExploitLines(state, _reward) {
   const time = fakeTimestamp(state.dayHits);
-  const count = 3 + Math.floor(Math.random() * 2); // 3-4 lines
-
+  const count = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < count; i++) {
     const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];
-    pushLog(state, `[${time}] ${line}`);
+    state.logQueue.push({ text: `[${time}] ${line}` });
   }
 }
 
@@ -86,11 +139,6 @@ function addEarningsLine(state, reward) {
   const pad = '.'.repeat(Math.max(1, 22 - verb.length));
   state.earningsLog.push({ text: `[${time}] ${verb}${pad} $${reward}` });
   if (state.earningsLog.length > MAX_EARNINGS) state.earningsLog.shift();
-}
-
-/** Queue a line for trickle-feed display. */
-function pushLog(state, text) {
-  state.logQueue.push({ text });
 }
 
 /**

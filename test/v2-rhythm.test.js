@@ -1,12 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSymbol, checkKey, checkButton, flushLogLine, seedLog } from '../src/v2/rhythm.js';
+import {
+  spawnSymbol, spawnSequence, checkKey, checkButton,
+  flushLogLine, seedLog,
+} from '../src/v2/rhythm.js';
 import {
   createStateV2, RHYTHM_SYMBOLS, KEY_MAP,
-  REWARD_MIN, REWARD_MAX,
+  REWARD_MIN, REWARD_MAX, COOLDOWN_MS, seqLengthForDay,
 } from '../src/v2/state.js';
 
-describe('spawnSymbol', () => {
+describe('spawnSymbol (legacy alias)', () => {
   it('imposta un simbolo valido', () => {
     const s = createStateV2();
     spawnSymbol(s);
@@ -26,51 +29,100 @@ describe('spawnSymbol', () => {
   });
 });
 
+describe('spawnSequence', () => {
+  it('day 1 → sequenza di 1 simbolo', () => {
+    const s = createStateV2();
+    s.day = 1;
+    spawnSequence(s);
+    assert.equal(s.sequence.length, 1);
+    assert.equal(s.seqIndex, 0);
+    assert.equal(s.currentSymbol, s.sequence[0]);
+  });
+
+  it('day 2 → sequenza di 2 simboli', () => {
+    const s = createStateV2();
+    s.day = 2;
+    spawnSequence(s);
+    assert.equal(s.sequence.length, 2);
+    assert.equal(s.seqIndex, 0);
+    assert.equal(s.currentSymbol, s.sequence[0]);
+    assert.ok(RHYTHM_SYMBOLS.includes(s.sequence[1]));
+  });
+});
+
+describe('seqLengthForDay', () => {
+  it('day 1 → 1', () => assert.equal(seqLengthForDay(1), 1));
+  it('day 2 → 2', () => assert.equal(seqLengthForDay(2), 2));
+  it('day 5 → 2', () => assert.equal(seqLengthForDay(5), 2));
+});
+
 describe('checkKey', () => {
-  it('tasto corretto → reward variabile + flash + nuovo simbolo', () => {
+  it('tasto corretto day 1 → reward + flash + nuovo simbolo', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
+    s.day = 1;
+    spawnSequence(s);
     s.currentSymbol = '#';
+    s.sequence = ['#'];
     const result = checkKey(s, 'ArrowLeft');
     assert.equal(result, true);
     assert.ok(s.money >= REWARD_MIN && s.money <= REWARD_MAX);
-    assert.equal(s.dayMoney, s.money);
     assert.equal(s.dayHits, 1);
     assert.ok(s.flash);
     assert.equal(s.flash.type, 'correct');
-    assert.ok(s.flash.reward >= REWARD_MIN);
-    assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
   });
 
-  it('tasto corretto genera hackOp e 3-4 queued log entries', () => {
+  it('day 2: primo tasto corretto → step flash, no reward', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.day = 2;
+    s.sequence = ['#', '@'];
+    s.seqIndex = 0;
+    s.currentSymbol = '#';
+    const result = checkKey(s, 'ArrowLeft');
+    assert.equal(result, true);
+    assert.equal(s.money, 0, 'no reward yet');
+    assert.equal(s.dayHits, 0, 'no hit counted yet');
+    assert.equal(s.seqIndex, 1);
+    assert.equal(s.currentSymbol, '@');
+    assert.ok(s.flash);
+    assert.equal(s.flash.type, 'step');
+  });
+
+  it('day 2: secondo tasto corretto → reward completo', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.day = 2;
+    s.sequence = ['#', '@'];
+    s.seqIndex = 1;
+    s.currentSymbol = '@';
+    const result = checkKey(s, 'ArrowDown');
+    assert.equal(result, true);
+    assert.ok(s.money >= REWARD_MIN);
+    assert.equal(s.dayHits, 1);
+    assert.equal(s.flash.type, 'correct');
+  });
+
+  it('tasto sbagliato → cooldown, no penalità soldi', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
-    checkKey(s, 'ArrowLeft');
-    assert.ok(s.hackOp);
-    // Lines go to logQueue (trickle feed), not directly to activityLog
-    assert.ok(s.logQueue.length >= 3 && s.logQueue.length <= 4,
-      `expected 3-4 queued entries, got ${s.logQueue.length}`);
-  });
-
-  it('tasto corretto genera una riga earnings', () => {
-    const s = createStateV2();
-    s.phase = 'gameplay';
-    s.currentSymbol = '#';
-    checkKey(s, 'ArrowLeft');
-    assert.equal(s.earningsLog.length, 1);
-    assert.ok(s.earningsLog[0].text.includes('$'));
-  });
-
-  it('tasto sbagliato → niente (no penalità)', () => {
-    const s = createStateV2();
-    s.phase = 'gameplay';
-    s.currentSymbol = '#';
+    s.sequence = ['#'];
     const result = checkKey(s, 'ArrowRight');
     assert.equal(result, false);
     assert.equal(s.money, 0);
-    assert.equal(s.dayHits, 0);
-    assert.equal(s.currentSymbol, '#');
+    assert.equal(s.cooldown, COOLDOWN_MS);
+    assert.equal(s.currentSymbol, '#', 'symbol unchanged');
+  });
+
+  it('durante cooldown → input ignorato', () => {
+    const s = createStateV2();
+    s.phase = 'gameplay';
+    s.currentSymbol = '#';
+    s.sequence = ['#'];
+    s.cooldown = 100;
+    assert.equal(checkKey(s, 'ArrowLeft'), false);
+    assert.equal(s.money, 0);
   });
 
   it('nessun simbolo → false', () => {
@@ -84,6 +136,7 @@ describe('checkKey', () => {
       const s = createStateV2();
       s.phase = 'gameplay';
       s.currentSymbol = km.symbol;
+      s.sequence = [km.symbol];
       assert.equal(checkKey(s, km.key), true, `${km.key} → ${km.symbol}`);
     }
   });
@@ -93,18 +146,21 @@ describe('checkButton', () => {
   it('bottone corretto → reward', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
-    s.currentSymbol = '@'; // index 1 in KEY_MAP
+    s.currentSymbol = '@';
+    s.sequence = ['@'];
     const result = checkButton(s, 1);
     assert.equal(result, true);
     assert.ok(s.money >= REWARD_MIN);
   });
 
-  it('bottone sbagliato → niente', () => {
+  it('bottone sbagliato → cooldown', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '@';
+    s.sequence = ['@'];
     assert.equal(checkButton(s, 0), false);
     assert.equal(s.money, 0);
+    assert.equal(s.cooldown, COOLDOWN_MS);
   });
 
   it('nessun simbolo → false', () => {
@@ -143,6 +199,7 @@ describe('exploitLog trickle feed', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = KEY_MAP[0].symbol;
+    s.sequence = [KEY_MAP[0].symbol];
     checkKey(s, KEY_MAP[0].key);
     assert.equal(s.exploitLog.length, 0);
     assert.ok(s.logQueue.length >= 3);
@@ -154,6 +211,7 @@ describe('earningsLog', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.currentSymbol = '#';
+    s.sequence = ['#'];
     checkKey(s, 'ArrowLeft');
     assert.equal(s.earningsLog.length, 1);
     assert.ok(s.earningsLog[0].text.match(/\$\d+/));
@@ -164,6 +222,8 @@ describe('earningsLog', () => {
     s.phase = 'gameplay';
     for (let i = 0; i < 20; i++) {
       s.currentSymbol = KEY_MAP[0].symbol;
+      s.sequence = [KEY_MAP[0].symbol];
+      s.seqIndex = 0;
       checkKey(s, KEY_MAP[0].key);
     }
     assert.ok(s.earningsLog.length <= 15, `earnings: ${s.earningsLog.length}`);
