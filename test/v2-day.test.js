@@ -141,7 +141,7 @@ describe('endHack', () => {
     assert.equal(last2[0].summary, true);
     assert.ok(last2[0].text.includes('─'));
     assert.equal(last2[1].summary, true);
-    assert.ok(last2[1].text.includes('$520'));
+    assert.ok(last2[1].text.includes('DAY 1 TOTAL: $520'));
   });
 
   it('torna alla fase desktop', () => {

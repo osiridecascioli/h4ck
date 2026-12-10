@@ -88,7 +88,7 @@ export function endHack(state) {
 function addSummaryLine(state) {
   state.earningsLog.push({ text: '─────────────────────', summary: true });
   state.earningsLog.push({
-    text: `TOTAL: $${state.dayMoney}`,
+    text: `DAY ${state.day} TOTAL: $${state.dayMoney}`,
     summary: true,
   });
 }
