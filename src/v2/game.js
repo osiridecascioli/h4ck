@@ -5,7 +5,6 @@
 import { updateDay } from './day.js';
 import { flushLogLine } from './rhythm.js';
 import { updateSplashDom, renderSplashDom, hideSplash } from './ui/dom-splash.js';
-import { initAudio, playBootSequence } from '../audio.js';
 import { updateTickerDom } from './ui/dom-ticker.js';
 import { renderGameplay } from './ui/dom-render.js';
 import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
@@ -28,8 +27,6 @@ export function updateV2(state, dt) {
     if (state.splash.ready) {
       state.splash.closeTimer = (state.splash.closeTimer || 0) + dt;
       if (state.splash.closeTimer >= SPLASH_AUTO_CLOSE_MS) {
-        initAudio();
-        playBootSequence();
         hideSplash();
         state.phase = 'desktop';
       }

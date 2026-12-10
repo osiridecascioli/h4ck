@@ -2,6 +2,7 @@
  * V2 input handling: keyboard + DOM clicks.
  * Desktop hub: icons open apps, X closes windows.
  */
+import { initAudio } from '../audio.js';
 import { checkKey, checkButton } from './rhythm.js';
 import { startHack, endHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
@@ -23,9 +24,10 @@ export function initInputV2(state) {
     });
   });
 
-  // Desktop icon: hack
+  // Desktop icon: hack (first click also inits audio)
   document.getElementById('icon-hack').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
+    initAudio();
     resetLogCounts();
     startHack(state);
   });
