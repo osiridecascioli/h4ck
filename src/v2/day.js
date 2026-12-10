@@ -68,8 +68,9 @@ export function endHack(state) {
   state.windows.exploitRunner = false;
   // activity_log stays open
 
-  // Wallet appears (first time or updates)
+  // Wallet appears and updates to current total
   state.walletVisible = true;
+  state.walletDisplay = state.money;
 
   // Add summary line to earnings log
   addSummaryLine(state);

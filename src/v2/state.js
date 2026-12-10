@@ -116,6 +116,7 @@ export function createStateV2() {
       activityLog: false,
     },
     walletVisible: false,  // appears after first hack day
+    walletDisplay: 0,      // shown amount (updates only at day end)
     activityClosedByUser: false,  // user manually closed activity
 
     // Desktop icons that unlock over time

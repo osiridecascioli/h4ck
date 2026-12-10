@@ -36,17 +36,16 @@ export function syncWindows(state) {
     prev.walletVisible = state.walletVisible;
   }
 
-  // Wallet amount (with flash animation on change)
-  if (prev.walletMoney !== state.money) {
+  // Wallet amount — only updates at day end (walletDisplay)
+  if (prev.walletMoney !== state.walletDisplay) {
     const el = document.getElementById('wallet-amount');
     if (el) {
-      el.textContent = `$${state.money}`;
+      el.textContent = `$${state.walletDisplay}`;
       el.classList.remove('updating');
-      // Force reflow to restart animation
       void el.offsetWidth;
       el.classList.add('updating');
     }
-    prev.walletMoney = state.money;
+    prev.walletMoney = state.walletDisplay;
   }
 
   // Calendar
