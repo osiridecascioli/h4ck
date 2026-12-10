@@ -52,28 +52,25 @@
         <div id="timer-bar" class="hidden"><div id="timer-fill"></div></div>
         <div id="timer-text" class="hidden">10s</div>
 
-        <!-- Desktop icons (left column) -->
+        <!-- Desktop icons (left column, top→bottom) -->
         <div class="desktop-icon" id="icon-hack" style="top:30px" data-action="hack">
           <span class="icon-emoji">💀</span><span class="icon-label">hack</span>
         </div>
-        <div class="desktop-icon" id="icon-trash" style="top:100px">
-          <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
-        </div>
-        <div class="desktop-icon" id="icon-notes" style="top:170px">
-          <span class="icon-emoji">📝</span><span class="icon-label">notes</span>
-        </div>
-        <div class="desktop-icon" id="icon-music" style="top:240px">
-          <span class="icon-emoji">🎵</span><span class="icon-label">music</span>
-        </div>
-        <div class="desktop-icon" id="icon-settings" style="top:310px">
-          <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
-        </div>
-        <!-- Unlockable icons -->
-        <div class="desktop-icon hidden" id="icon-activity" style="top:380px" data-action="activity">
+        <!-- Unlockable icons (appear between hack and music) -->
+        <div class="desktop-icon hidden" id="icon-activity" style="top:100px" data-action="activity">
           <span class="icon-emoji">📊</span><span class="icon-label">activity</span>
         </div>
-        <div class="desktop-icon hidden" id="icon-shop" style="top:100px;left:80px" data-action="shop">
+        <div class="desktop-icon hidden" id="icon-shop" style="top:170px" data-action="shop">
           <span class="icon-emoji">🛒</span><span class="icon-label">shop</span>
+        </div>
+        <div class="desktop-icon" id="icon-music" style="top:260px">
+          <span class="icon-emoji">🎵</span><span class="icon-label">music</span>
+        </div>
+        <div class="desktop-icon" id="icon-settings" style="top:330px">
+          <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
+        </div>
+        <div class="desktop-icon" id="icon-trash" style="top:400px">
+          <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
         </div>
 
         <!-- Terminal windows (back to front z-order, all hidden initially) -->
