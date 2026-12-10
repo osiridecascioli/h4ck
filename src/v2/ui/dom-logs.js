@@ -104,10 +104,22 @@ function appendLogLine(container, text, isError) {
   container.appendChild(div);
 }
 
-/** Append an earnings log line (supports summary flag). */
+/** Append an earnings log line. Summary lines use text; hack lines use verb+reward. */
 function appendEarningsLine(container, entry) {
   const div = document.createElement('div');
-  div.className = entry.summary ? 'log-line summary' : 'log-line';
-  div.textContent = entry.text;
+  if (entry.summary) {
+    div.className = 'log-line summary';
+    div.textContent = entry.text;
+  } else {
+    div.className = 'log-line earnings-line';
+    const verb = document.createElement('span');
+    verb.className = 'earn-verb';
+    verb.textContent = entry.verb;
+    const reward = document.createElement('span');
+    reward.className = 'earn-reward';
+    reward.textContent = `$${entry.reward}`;
+    div.appendChild(verb);
+    div.appendChild(reward);
+  }
   container.appendChild(div);
 }

@@ -59,7 +59,7 @@ describe('seqLengthForDay', () => {
 describe('checkKey', () => {
   it('tasto corretto day 1 → reward + flash + nuovo simbolo', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.day = 1;
     spawnSequence(s);
     s.currentSymbol = '#';
@@ -74,7 +74,7 @@ describe('checkKey', () => {
 
   it('day 2: primo tasto corretto → step flash, no reward', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.day = 2;
     s.sequence = ['#', '@'];
     s.seqIndex = 0;
@@ -91,7 +91,7 @@ describe('checkKey', () => {
 
   it('day 2: secondo tasto corretto → reward scaled (120-180)', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.day = 2;
     s.sequence = ['#', '@'];
     s.seqIndex = 1;
@@ -106,7 +106,7 @@ describe('checkKey', () => {
 
   it('tasto sbagliato → cooldown + error line in logQueue', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = '#';
     s.sequence = ['#'];
     const result = checkKey(s, 'ArrowRight');
@@ -121,7 +121,7 @@ describe('checkKey', () => {
 
   it('durante cooldown → input ignorato', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = '#';
     s.sequence = ['#'];
     s.cooldown = 100;
@@ -138,7 +138,7 @@ describe('checkKey', () => {
   it('tutti i 4 tasti funzionano col simbolo corrispondente', () => {
     for (const km of KEY_MAP) {
       const s = createStateV2();
-      s.phase = 'gameplay';
+      s.phase = 'hacking';
       s.currentSymbol = km.symbol;
       s.sequence = [km.symbol];
       assert.equal(checkKey(s, km.key), true, `${km.key} → ${km.symbol}`);
@@ -149,7 +149,7 @@ describe('checkKey', () => {
 describe('checkButton', () => {
   it('bottone corretto → reward', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = '@';
     s.sequence = ['@'];
     const result = checkButton(s, 1);
@@ -159,7 +159,7 @@ describe('checkButton', () => {
 
   it('bottone sbagliato → cooldown', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = '@';
     s.sequence = ['@'];
     assert.equal(checkButton(s, 0), false);
@@ -201,7 +201,7 @@ describe('exploitLog trickle feed', () => {
 
   it('checkKey manda le righe alla queue, non al log diretto', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = KEY_MAP[0].symbol;
     s.sequence = [KEY_MAP[0].symbol];
     checkKey(s, KEY_MAP[0].key);
@@ -211,19 +211,20 @@ describe('exploitLog trickle feed', () => {
 });
 
 describe('earningsLog', () => {
-  it('ogni hit aggiunge una riga con il reward', () => {
+  it('ogni hit aggiunge una riga con verb e reward', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     s.currentSymbol = '#';
     s.sequence = ['#'];
     checkKey(s, 'ArrowLeft');
     assert.equal(s.earningsLog.length, 1);
-    assert.ok(s.earningsLog[0].text.match(/\$\d+/));
+    assert.ok(s.earningsLog[0].verb, 'manca verb');
+    assert.ok(s.earningsLog[0].reward > 0, 'reward deve essere > 0');
   });
 
   it('earningsLog non supera max 15', () => {
     const s = createStateV2();
-    s.phase = 'gameplay';
+    s.phase = 'hacking';
     for (let i = 0; i < 20; i++) {
       s.currentSymbol = KEY_MAP[0].symbol;
       s.sequence = [KEY_MAP[0].symbol];

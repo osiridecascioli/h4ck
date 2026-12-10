@@ -184,6 +184,21 @@
   color: #00ff41;
   font-weight: bold;
 }
+#activity-log .earnings-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+#activity-log .earn-verb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+#activity-log .earn-reward {
+  flex-shrink: 0;
+  color: #00ff41;
+}
 
 /* wallet (widget, no close button) */
 #wallet-window {

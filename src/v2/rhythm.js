@@ -144,12 +144,10 @@ function addExploitLines(state, _reward) {
   }
 }
 
-/** Add one earnings line per correct hit. */
+/** Add one earnings line per completed sequence. */
 function addEarningsLine(state, reward) {
-  const time = fakeTimestamp(state.dayHits);
   const verb = RESULT_VERBS[Math.floor(Math.random() * RESULT_VERBS.length)];
-  const pad = '.'.repeat(Math.max(1, 22 - verb.length));
-  state.earningsLog.push({ text: `[${time}] ${verb}${pad} $${reward}` });
+  state.earningsLog.push({ verb, reward });
   if (state.earningsLog.length > MAX_EARNINGS) state.earningsLog.shift();
 }
 

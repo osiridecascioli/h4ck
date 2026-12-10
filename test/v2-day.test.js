@@ -34,7 +34,7 @@ describe('startHack', () => {
   it('NON resetta earningsLog (è persistente)', () => {
     const s = createStateV2();
     s.phase = 'desktop';
-    s.earningsLog = [{ text: 'old earnings' }];
+    s.earningsLog = [{ verb: 'OLD', reward: 50 }];
     startHack(s);
     assert.ok(s.earningsLog.length >= 1);
   });
