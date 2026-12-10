@@ -68,7 +68,7 @@ export function renderGameplay(state) {
     prev.pct = pctStr;
   }
 
-  const secs = Math.ceil(state.dayTimer / 1000);
+  const secs = Math.max(0, Math.floor(state.dayTimer / 1000));
   if (prev.secs !== secs) {
     el.timerText.textContent = `${secs}s`;
     prev.secs = secs;
