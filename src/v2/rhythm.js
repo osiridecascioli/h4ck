@@ -112,7 +112,7 @@ function applyWrongInput(state) {
 
 /** Apply a completed hack: variable reward + flash + log + next. */
 function applyHit(state) {
-  const reward = randomReward();
+  const reward = randomReward(state.sequence.length);
   state.money += reward;
   state.dayMoney += reward;
   state.dayHits += 1;

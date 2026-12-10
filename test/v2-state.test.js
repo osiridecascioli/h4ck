@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createStateV2, RHYTHM_SYMBOLS, KEY_MAP, DAY_DURATION_MS,
-  REWARD_MIN, REWARD_MAX, REWARD_STEP, randomReward, HACK_OPS,
+  REWARD_MIN, REWARD_MAX, REWARD_STEP, REWARD_TABLE,
+  randomReward, HACK_OPS,
 } from '../src/v2/state.js';
 
 describe('createStateV2', () => {
@@ -69,23 +70,56 @@ describe('KEY_MAP', () => {
 });
 
 describe('randomReward', () => {
-  it('è nel range [40, 60]', () => {
+  it('seqLen 1: range [40, 60]', () => {
     for (let i = 0; i < 100; i++) {
-      const r = randomReward();
-      assert.ok(r >= REWARD_MIN && r <= REWARD_MAX, `${r} fuori range`);
+      const r = randomReward(1);
+      assert.ok(r >= 40 && r <= 60, `${r} fuori range`);
     }
   });
 
-  it('è multiplo di REWARD_STEP', () => {
+  it('seqLen 2: range [120, 180]', () => {
     for (let i = 0; i < 100; i++) {
-      assert.equal(randomReward() % REWARD_STEP, 0);
+      const r = randomReward(2);
+      assert.ok(r >= 120 && r <= 180, `${r} fuori range`);
+    }
+  });
+
+  it('seqLen 3: range [300, 400]', () => {
+    for (let i = 0; i < 100; i++) {
+      const r = randomReward(3);
+      assert.ok(r >= 300 && r <= 400, `${r} fuori range`);
+    }
+  });
+
+  it('default (no arg) → seqLen 1 range', () => {
+    for (let i = 0; i < 50; i++) {
+      const r = randomReward();
+      assert.ok(r >= 40 && r <= 60, `${r} fuori range`);
+    }
+  });
+
+  it('è multiplo di REWARD_STEP per ogni seqLen', () => {
+    for (let len = 1; len <= 3; len++) {
+      for (let i = 0; i < 50; i++) {
+        assert.equal(randomReward(len) % REWARD_STEP, 0);
+      }
     }
   });
 
   it('genera valori diversi (non sempre uguale)', () => {
     const seen = new Set();
-    for (let i = 0; i < 100; i++) seen.add(randomReward());
+    for (let i = 0; i < 100; i++) seen.add(randomReward(1));
     assert.ok(seen.size > 1);
+  });
+
+  it('reward scala più che proporzionalmente', () => {
+    const r1 = REWARD_TABLE[1];
+    const r2 = REWARD_TABLE[2];
+    const r3 = REWARD_TABLE[3];
+    // 2-symbol min > 2x 1-symbol min
+    assert.ok(r2.min > 2 * r1.min, '2-sym should pay >2x 1-sym');
+    // 3-symbol min > 3x 1-symbol min
+    assert.ok(r3.min > 3 * r1.min, '3-sym should pay >3x 1-sym');
   });
 });
 

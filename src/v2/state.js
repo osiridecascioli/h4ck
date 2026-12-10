@@ -19,10 +19,23 @@ export const DAY_DURATION_MS = 10_000;
 /** Error cooldown in ms (delay after wrong input). */
 export const COOLDOWN_MS = 250;
 
-/** Reward range per correct hit. */
+/** Reward step for random variance within a range. */
+export const REWARD_STEP = 5;
+
+/**
+ * Reward ranges by sequence length. Longer = more than proportional.
+ * seqLen 1: $40-$60, seqLen 2: $120-$180, seqLen 3: $300-$400.
+ */
+export const REWARD_TABLE = [
+  null,                        // index 0 unused
+  { min: 40,  max: 60 },      // 1 symbol
+  { min: 120, max: 180 },     // 2 symbols
+  { min: 300, max: 400 },     // 3 symbols
+];
+
+/** Legacy constants for backward compat (1-symbol range). */
 export const REWARD_MIN = 40;
 export const REWARD_MAX = 60;
-export const REWARD_STEP = 5;
 
 /**
  * How many symbols per hack for a given day.
@@ -34,10 +47,17 @@ export function seqLengthForDay(day) {
   return day >= 2 ? 2 : 1;
 }
 
-/** Generate a random reward in [40..60] step 5. */
-export function randomReward() {
-  const steps = (REWARD_MAX - REWARD_MIN) / REWARD_STEP;
-  return REWARD_MIN + Math.floor(Math.random() * (steps + 1)) * REWARD_STEP;
+/**
+ * Generate a random reward for a given sequence length.
+ * Falls back to 1-symbol range if seqLen not in table.
+ * @param {number} [seqLen=1]
+ * @returns {number}
+ */
+export function randomReward(seqLen = 1) {
+  const idx = Math.min(seqLen, REWARD_TABLE.length - 1);
+  const range = REWARD_TABLE[idx] || REWARD_TABLE[1];
+  const steps = (range.max - range.min) / REWARD_STEP;
+  return range.min + Math.floor(Math.random() * (steps + 1)) * REWARD_STEP;
 }
 
 /** Hacker operation phrases (decorative, cycle on each hit). */

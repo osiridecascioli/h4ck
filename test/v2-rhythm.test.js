@@ -89,7 +89,7 @@ describe('checkKey', () => {
     assert.equal(s.flash.type, 'step');
   });
 
-  it('day 2: secondo tasto corretto → reward completo', () => {
+  it('day 2: secondo tasto corretto → reward scaled (120-180)', () => {
     const s = createStateV2();
     s.phase = 'gameplay';
     s.day = 2;
@@ -98,7 +98,8 @@ describe('checkKey', () => {
     s.currentSymbol = '@';
     const result = checkKey(s, 'ArrowDown');
     assert.equal(result, true);
-    assert.ok(s.money >= REWARD_MIN);
+    assert.ok(s.money >= 120 && s.money <= 180,
+      `expected 120-180, got ${s.money}`);
     assert.equal(s.dayHits, 1);
     assert.equal(s.flash.type, 'correct');
   });
