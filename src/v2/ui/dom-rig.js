@@ -63,8 +63,19 @@ export function renderRig(state) {
   const visible = getVisibleNodes(state);
   const visibleIds = new Set(visible.map((u) => u.id));
 
+  // Compute content bounds
+  let maxX = 0;
+  let maxY = 0;
+  for (const upg of visible) {
+    const pos = RIG_LAYOUT[upg.id];
+    if (!pos) continue;
+    maxX = Math.max(maxX, pos.x + 110);
+    maxY = Math.max(maxY, pos.y + 56);
+  }
+  graph.style.minHeight = `${maxY + 10}px`;
+
   // Draw connector lines first (SVG overlay)
-  const svg = buildConnectors(visible, visibleIds);
+  const svg = buildConnectors(visible, visibleIds, maxX, maxY);
   graph.appendChild(svg);
 
   // Draw nodes
@@ -114,9 +125,11 @@ function onBuy(upg, state) {
 }
 
 /** Build SVG connector lines between prerequisite nodes. */
-function buildConnectors(visible, visibleIds) {
+function buildConnectors(visible, visibleIds, maxX, maxY) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'rig-connectors');
+  svg.setAttribute('width', maxX);
+  svg.setAttribute('height', maxY);
   for (const upg of visible) {
     if (!upg.requires || !visibleIds.has(upg.requires)) continue;
     const from = RIG_LAYOUT[upg.requires];
@@ -124,9 +137,9 @@ function buildConnectors(visible, visibleIds) {
     if (!from || !to) continue;
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     line.setAttribute('x1', from.x + 55);
-    line.setAttribute('y1', from.y + 30);
+    line.setAttribute('y1', from.y + 28);
     line.setAttribute('x2', to.x + 55);
-    line.setAttribute('y2', to.y + 30);
+    line.setAttribute('y2', to.y + 28);
     svg.appendChild(line);
   }
   return svg;

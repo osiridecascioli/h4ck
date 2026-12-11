@@ -359,37 +359,51 @@ I job vengono estratti random dal pool sbloccato. Il giocatore non sceglie.
 
 Pool iniziale: {MAIL T1}. MAIL T2 si aggiunge al giorno 2. WEB e DNS si sbloccano comprando "access" nello shop.
 
-### Upgrade system v2 (DECISO, 2026-12-10)
+### Upgrade system v2 (AGGIORNATO, 2026-12-11)
 
-9 categorie, ~20 upgrade:
+8 categorie, ~20 upgrade. Macro eliminato, fuso in Decoder.
 
-**Hardware:**
-- CPU (i3→i5→i7→Xeon): +tempo giorno
-- RAM (4→8→16→64GB): prerequisito per automazione
+**Hardware (naming realistico, prezzi plausibili):**
+- CPU (i3-12100→i5-13600K→i9-14900K): +tempo giorno. ~$150/$500/$1,200
+- RAM (8GB DDR4→16GB DDR5→64GB DDR5): prerequisito per software. ~$100/$300/$800
 
 **Network:**
-- Web access ($1,200), DNS access ($3,000): sbloccano job
+- HTTP Exploit Kit (~$1,200): sblocca web jobs
+- DNS Spoof Toolkit (~$3,000): sblocca dns jobs
 
 **Software:**
-- Macro v1-v3: bot assist durante l'hack (preme simboli per te)
-- Cryptominer v1-v3: passive income sul desktop ($/s)
-- Botnet v1: full auto-hack
+- Decoder v1-v3: toglie simboli dalla sequenza PRIMA del gameplay. v1=-1, v2=-2, v3=-3. Se simboli rimasti=0, job auto-completato. Req: RAM 8/16/64GB
+- Cryptominer v1-v3: passive income sul desktop ($/s). Req: RAM 16GB
+- Botnet v1: full auto-hack. Req: RAM 64GB
 - VPN v1-v2: reward bonus +20%/+40%
-- Decoder v1: -1 simbolo per hack
 - Overclock v1-v2: velocizza automazione
 
 **Visual trigger (non acquisto separato):**
-- CPU ≥ i5 + RAM ≥ 8GB → desktop cambia da laptop a PC automaticamente
+- CPU ≥ i5 + RAM ≥ 8GB → mini reboot sequence → desktop cambia da laptop a PC
 
-**Ritmo acquisti target:**
-- Dopo giorno 2: compra 1 cosa (~$1,200)
-- Dopo giorno 3: compra 1 cosa (~$1,000)
-- Giorno 4-5: accumula → compra 1 cosa grossa (~$2,500)
-- Dopo giorno 6: compra 1 cosa (~$1,500)
-- Giorno 7-8: accumula → compra 1 cosa grossa (~$3,000+)
+**Upgrade data centralizzata**: tutto in `src/v2/data/upgrades.js` — nome, icona, costo, desc, tooltip, prerequisiti, effetti. Un solo file, traducibile.
+
+**Shop progressive disclosure (2→2→3→4):**
+- Giorno 1: CPU, RAM (2 — il giocatore impara lo shop)
+- Giorno 2: Network, Decoder (2 — sblocca job + automazione)
+- Giorno 3: VPN, Overclock, Cryptominer (3 — il giocatore sa comprare)
+- Giorno 4+: Botnet, livelli avanzati (4 — tutto aperto)
+
+**Decoder visual (opzione C scelta, A/B fallback):**
+- Auto-complete: simboli appaiono e si risolvono da soli (verde in sequenza, ~150ms/simbolo)
+- Parziale: simboli risolti mostrati come ✓ verde, il resto lo fa il giocatore
+
+**Palette colori v2:**
+- Verde #00ff41: solo soldi/guadagni
+- Cyan #00e5ff: UI, titoli finestra, HUD info, hover
+- Rosso #ff4444: errori, troppo caro
+- Giallo #ffaa00: spese/acquisti, breaking news
+- Verde scuro #2a7a2a: owned (conquista)
+- Bianco #e0e0e0: testo normale
 
 ### Da ragionare
 
 - Detection: solo flavour nel ticker? O meccanica leggera?
 - Finale: cosa succede al giorno 13?
 - PC multipli e Server room: trigger visivi e meccanici
+- Upgrade mancante: servono nuove categorie per compensare Macro rimosso?
