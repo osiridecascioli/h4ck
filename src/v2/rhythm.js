@@ -105,10 +105,8 @@ const ERROR_LINES = [
 /** Apply wrong input: start cooldown + error line in exploit log. */
 function applyWrongInput(state) {
   state.cooldown = COOLDOWN_MS;
-  advanceClock(state);
-  const time = formatClock(state.hackClock);
   const msg = ERROR_LINES[Math.floor(Math.random() * ERROR_LINES.length)];
-  state.logQueue.push({ text: `[${time}] ${msg}`, error: true });
+  state.logQueue.push({ text: msg, error: true });
 }
 
 /** Apply a completed hack: variable reward + flash + log + next. */
@@ -148,10 +146,8 @@ function pickHackOp(state) {
 function addExploitLines(state, _reward) {
   const count = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < count; i++) {
-    advanceClock(state);
-    const time = formatClock(state.hackClock);
     const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];
-    state.logQueue.push({ text: `[${time}] ${line}` });
+    state.logQueue.push({ text: line });
   }
 }
 
@@ -177,21 +173,9 @@ export function flushLogLine(state) {
  * @param {object} state
  */
 export function seedLog(state) {
-  // Random start time: 0–6h, random minutes and seconds
-  const h = Math.floor(Math.random() * 6);
-  const m = Math.floor(Math.random() * 60);
-  const s = Math.floor(Math.random() * 60);
-  state.hackClock = h * 3600 + m * 60 + s;
-
-  const t0 = formatClock(state.hackClock);
-  advanceClock(state);
-  const t1 = formatClock(state.hackClock);
-  advanceClock(state);
-  const t2 = formatClock(state.hackClock);
-
-  state.exploitLog.push({ text: `[${t0}] initializing exploit framework...` });
-  state.exploitLog.push({ text: `[${t1}] loading payload modules... OK` });
-  state.exploitLog.push({ text: `[${t2}] scanning target range...` });
+  state.exploitLog.push({ text: 'initializing exploit framework...' });
+  state.exploitLog.push({ text: 'loading payload modules... OK' });
+  state.exploitLog.push({ text: 'scanning target range...' });
 }
 
 /** Techno-babble lines (flavour). */
@@ -218,15 +202,3 @@ const RESULT_VERBS = [
   'DUMPING RECORDS', 'INJECTING PAYLOAD', 'EXFIL COMPLETE',
 ];
 
-/** Format hackClock (seconds since midnight) as HH:MM:SS. */
-function formatClock(totalSec) {
-  const h = Math.floor(totalSec / 3600) % 24;
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-/** Advance the hack clock by 1–3 seconds (realistic variation). */
-function advanceClock(state) {
-  state.hackClock += 1 + Math.floor(Math.random() * 3);
-}
