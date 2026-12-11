@@ -39,14 +39,18 @@ export function syncWindows(state) {
     prev.walletVisible = state.walletVisible;
   }
 
-  // Wallet amount — only updates at day end (walletDisplay)
+  // Wallet amount — update text, flash only on day end
   if (prev.walletMoney !== state.walletDisplay) {
     const el = document.getElementById('wallet-amount');
     if (el) {
       el.textContent = `$${state.walletDisplay}`;
-      el.classList.remove('updating');
-      void el.offsetWidth;
-      el.classList.add('updating');
+      // Flash only when explicitly flagged (day end)
+      if (state.walletFlash) {
+        el.classList.remove('updating');
+        void el.offsetWidth;
+        el.classList.add('updating');
+        state.walletFlash = false;
+      }
     }
     prev.walletMoney = state.walletDisplay;
   }

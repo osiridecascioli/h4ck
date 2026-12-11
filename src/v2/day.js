@@ -76,9 +76,10 @@ export function endHack(state) {
   state.windows.hackSession = false;
   state.windows.exploitRunner = false;
 
-  // Wallet appears and updates to current total
+  // Wallet appears and updates to current total (with flash)
   state.walletVisible = true;
   state.walletDisplay = state.money;
+  state.walletFlash = true;
 
   // Add summary line to earnings log
   addSummaryLine(state);
