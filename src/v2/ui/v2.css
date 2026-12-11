@@ -476,6 +476,25 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 }
 .sym-btn.hint .sym { color: #00ff41; }
 
+/* === Tooltip === */
+#tooltip {
+  position: absolute;
+  background: rgba(10,10,10,0.95);
+  border: 1px solid #333;
+  padding: 8px 12px;
+  max-width: 280px;
+  z-index: 50;
+  font-size: 11px;
+  color: #e0e0e0;
+  pointer-events: none;
+}
+.tt-title { color: #00e5ff; font-weight: bold; margin-bottom: 2px; }
+.tt-cost { font-weight: bold; margin-bottom: 4px; }
+.tt-sep { border-top: 1px solid #333; margin: 4px 0; }
+.tt-desc { line-height: 1.4; margin-bottom: 4px; }
+.tt-req { color: #888; font-size: 10px; }
+.tt-unlocks { color: #00e5ff; font-size: 10px; }
+
 /* === Ticker === */
 #ticker {
   position: absolute;

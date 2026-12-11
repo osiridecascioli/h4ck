@@ -6,6 +6,7 @@ import {
   UPGRADES, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
 } from '../upgrades.js';
 import { playUpgradeBuy } from '../../audio.js';
+import { attachTooltip } from './tooltip.js';
 
 let container = null;
 let prevHash = '';
@@ -78,6 +79,7 @@ export function renderShop(state) {
     }
 
     container.appendChild(row);
+    attachTooltip(row, upg, state);
   }
 }
 
