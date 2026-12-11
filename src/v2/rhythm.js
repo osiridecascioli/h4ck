@@ -3,7 +3,7 @@
  * Job system: sequence length and reward come from current job.
  */
 import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, COOLDOWN_MS } from './state.js';
-import { pickRandomJob } from './jobs.js';
+import { pickRandomJob, rollReward } from './jobs.js';
 import { makeDynamicNews } from '../ui/ticker-news.js';
 
 const MAX_LOG = 24;
@@ -114,7 +114,7 @@ const VPN_BONUS = [1.0, 1.2, 1.4];
 
 /** Apply a completed hack: job-based reward + flash + log + next job. */
 function applyHit(state) {
-  const baseReward = state.job ? state.job.type.reward : 50;
+  const baseReward = state.job ? rollReward(state.job.type) : 50;
   const vpnLevel = state.upgrades ? state.upgrades.vpn : 0;
   const reward = Math.round(baseReward * VPN_BONUS[vpnLevel]);
   state.money += reward;

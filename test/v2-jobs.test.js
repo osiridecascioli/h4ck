@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  JOB_TYPES, getJobType, buildJobPool, pickRandomJob,
+  JOB_TYPES, getJobType, buildJobPool, pickRandomJob, rollReward,
 } from '../src/v2/jobs.js';
 
 describe('JOB_TYPES', () => {
@@ -9,12 +9,13 @@ describe('JOB_TYPES', () => {
     assert.equal(JOB_TYPES.length, 6);
   });
 
-  it('ogni job ha id, variant, symbols, reward, prefix', () => {
+  it('ogni job ha id, variant, symbols, rewardMin/Max, prefix', () => {
     for (const j of JOB_TYPES) {
       assert.ok(j.id);
       assert.ok(['mail', 'web', 'dns'].includes(j.variant));
       assert.ok(j.symbols >= 1 && j.symbols <= 4);
-      assert.ok(j.reward > 0);
+      assert.ok(j.rewardMin > 0);
+      assert.ok(j.rewardMax >= j.rewardMin);
       assert.ok(j.prefix);
     }
   });
@@ -22,9 +23,33 @@ describe('JOB_TYPES', () => {
   it('reward cresce con i simboli', () => {
     const sorted = [...JOB_TYPES].sort((a, b) => a.symbols - b.symbols);
     for (let i = 1; i < sorted.length; i++) {
-      assert.ok(sorted[i].reward >= sorted[i - 1].reward,
-        `${sorted[i].id} reward < ${sorted[i - 1].id}`);
+      assert.ok(sorted[i].rewardMin >= sorted[i - 1].rewardMin,
+        `${sorted[i].id} rewardMin < ${sorted[i - 1].id}`);
     }
+  });
+});
+
+describe('rollReward', () => {
+  it('restituisce valore nel range', () => {
+    const j = getJobType('mail_t1');
+    for (let i = 0; i < 50; i++) {
+      const r = rollReward(j);
+      assert.ok(r >= j.rewardMin && r <= j.rewardMax, `${r} fuori range`);
+    }
+  });
+
+  it('è multiplo di 5', () => {
+    const j = getJobType('web_3');
+    for (let i = 0; i < 50; i++) {
+      assert.equal(rollReward(j) % 5, 0);
+    }
+  });
+
+  it('produce varianza (non sempre lo stesso)', () => {
+    const j = getJobType('dns_4');
+    const vals = new Set();
+    for (let i = 0; i < 100; i++) vals.add(rollReward(j));
+    assert.ok(vals.size > 1, 'sempre lo stesso reward');
   });
 });
 

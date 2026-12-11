@@ -1,17 +1,30 @@
 /**
  * Job system: random extraction from unlocked pool.
- * Each job type has symbol count and fixed reward.
+ * Each job type has symbol count and variable reward (±~15%).
  */
 
-/** All job types. Each entry defines one hackable target class. */
+/** Reward step for random variance. */
+const REWARD_STEP = 5;
+
+/** All job types. rewardMin/rewardMax define the range. */
 export const JOB_TYPES = [
-  { id: 'mail_t1', variant: 'mail', label: 'MAIL T1', symbols: 1, reward: 50,   prefix: 'MAIL_SERVER' },
-  { id: 'mail_t2', variant: 'mail', label: 'MAIL T2', symbols: 2, reward: 200,  prefix: 'MAIL_SERVER' },
-  { id: 'web_2',   variant: 'web',  label: 'WEB',     symbols: 2, reward: 350,  prefix: 'WEB_SERVER' },
-  { id: 'web_3',   variant: 'web',  label: 'WEB',     symbols: 3, reward: 600,  prefix: 'WEB_SERVER' },
-  { id: 'dns_3',   variant: 'dns',  label: 'DNS',     symbols: 3, reward: 700,  prefix: 'DNS_SERVER' },
-  { id: 'dns_4',   variant: 'dns',  label: 'DNS',     symbols: 4, reward: 1000, prefix: 'DNS_SERVER' },
+  { id: 'mail_t1', variant: 'mail', label: 'MAIL T1', symbols: 1, rewardMin: 40,  rewardMax: 60,   prefix: 'MAIL_SERVER' },
+  { id: 'mail_t2', variant: 'mail', label: 'MAIL T2', symbols: 2, rewardMin: 170, rewardMax: 230,  prefix: 'MAIL_SERVER' },
+  { id: 'web_2',   variant: 'web',  label: 'WEB',     symbols: 2, rewardMin: 300, rewardMax: 400,  prefix: 'WEB_SERVER' },
+  { id: 'web_3',   variant: 'web',  label: 'WEB',     symbols: 3, rewardMin: 520, rewardMax: 680,  prefix: 'WEB_SERVER' },
+  { id: 'dns_3',   variant: 'dns',  label: 'DNS',     symbols: 3, rewardMin: 610, rewardMax: 790,  prefix: 'DNS_SERVER' },
+  { id: 'dns_4',   variant: 'dns',  label: 'DNS',     symbols: 4, rewardMin: 870, rewardMax: 1130, prefix: 'DNS_SERVER' },
 ];
+
+/**
+ * Roll a random reward for a job type (stepped by REWARD_STEP).
+ * @param {object} jobType
+ * @returns {number}
+ */
+export function rollReward(jobType) {
+  const steps = (jobType.rewardMax - jobType.rewardMin) / REWARD_STEP;
+  return jobType.rewardMin + Math.floor(Math.random() * (steps + 1)) * REWARD_STEP;
+}
 
 /** Lookup a job type by id. */
 export function getJobType(id) {

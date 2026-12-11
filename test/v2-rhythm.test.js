@@ -80,7 +80,7 @@ describe('checkKey', () => {
     s.sequence = ['#'];
     const result = checkKey(s, 'ArrowLeft');
     assert.equal(result, true);
-    assert.equal(s.money, 50, 'mail_t1 reward = $50');
+    assert.ok(s.money >= 40 && s.money <= 60, `mail_t1 reward in range: ${s.money}`);
     assert.equal(s.dayHits, 1);
     assert.ok(s.flash);
     assert.equal(s.flash.type, 'correct');
@@ -100,7 +100,7 @@ describe('checkKey', () => {
     assert.equal(s.flash.type, 'step');
   });
 
-  it('2-sym job: secondo tasto → reward $200 (mail_t2)', () => {
+  it('2-sym job: secondo tasto → reward in range mail_t2', () => {
     const s = hackState();
     s.job.type = getJobType('mail_t2');
     s.jobPool = [getJobType('mail_t1'), getJobType('mail_t2')];
@@ -109,7 +109,7 @@ describe('checkKey', () => {
     s.currentSymbol = '@';
     const result = checkKey(s, 'ArrowDown');
     assert.equal(result, true);
-    assert.equal(s.money, 200);
+    assert.ok(s.money >= 170 && s.money <= 230, `mail_t2 reward: ${s.money}`);
     assert.equal(s.dayHits, 1);
   });
 
@@ -119,7 +119,8 @@ describe('checkKey', () => {
     s.currentSymbol = '#';
     s.sequence = ['#'];
     checkKey(s, 'ArrowLeft');
-    assert.equal(s.money, 60, '50 * 1.2 = 60');
+    // base 40-60 * 1.2 → 48-72
+    assert.ok(s.money >= 48 && s.money <= 72, `VPN reward: ${s.money}`);
   });
 
   it('tasto sbagliato → cooldown + error line', () => {
@@ -226,7 +227,7 @@ describe('earningsLog', () => {
     checkKey(s, 'ArrowLeft');
     assert.equal(s.earningsLog.length, 1);
     assert.ok(s.earningsLog[0].verb);
-    assert.equal(s.earningsLog[0].reward, 50);
+    assert.ok(s.earningsLog[0].reward >= 40 && s.earningsLog[0].reward <= 60);
   });
 
   it('ogni hit inietta breaking news nel ticker', () => {

@@ -38,8 +38,8 @@ export function renderJobs(state) {
     const icon = VARIANT_ICON[variant] || '?';
     const symMin = Math.min(...jobs.map((j) => j.symbols));
     const symMax = Math.max(...jobs.map((j) => j.symbols));
-    const rewMin = Math.min(...jobs.map((j) => j.reward));
-    const rewMax = Math.max(...jobs.map((j) => j.reward));
+    const rewMin = Math.min(...jobs.map((j) => j.rewardMin));
+    const rewMax = Math.max(...jobs.map((j) => j.rewardMax));
     const symStr = symMin === symMax ? `${symMin} sym` : `${symMin}-${symMax} sym`;
     const rewStr = rewMin === rewMax ? `$${rewMin}` : `$${rewMin}-${rewMax}`;
     html += `<tr>`
