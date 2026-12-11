@@ -16,6 +16,16 @@ describe('startHack', () => {
     assert.equal(s.dayHits, 0);
   });
 
+  it('assegna un job random dal pool', () => {
+    const s = createStateV2();
+    s.phase = 'desktop';
+    startHack(s);
+    assert.ok(s.job, 'job mancante');
+    assert.ok(s.job.type, 'job.type mancante');
+    assert.ok(s.job.name.startsWith('MAIL_SERVER_'));
+    assert.equal(s.job.type.variant, 'mail');
+  });
+
   it('resetta exploitLog (con seed), logQueue, e hackOp', () => {
     const s = createStateV2();
     s.phase = 'desktop';
@@ -23,7 +33,6 @@ describe('startHack', () => {
     s.logQueue = [{ text: 'queued' }];
     s.hackOp = 'OLD OP';
     startHack(s);
-    // exploitLog is reset then seeded (3 lines)
     assert.equal(s.exploitLog.length, 3);
     assert.ok(s.exploitLog[0].text.includes('initializing'));
     assert.deepEqual(s.logQueue, []);
@@ -56,6 +65,35 @@ describe('startHack', () => {
     assert.equal(s.cooldown, 0);
     assert.ok(s.sequence.length >= 1);
     assert.equal(s.seqIndex, 0);
+  });
+
+  it('day 1 pool = solo MAIL T1 (1 simbolo)', () => {
+    const s = createStateV2();
+    s.phase = 'desktop';
+    startHack(s);
+    assert.equal(s.job.type.id, 'mail_t1');
+    assert.equal(s.sequence.length, 1);
+  });
+
+  it('day 2 pool include MAIL T2', () => {
+    const s = createStateV2();
+    s.phase = 'desktop';
+    startHack(s); // day 1
+    s.phase = 'desktop';
+    startHack(s); // day 2
+    assert.ok(s.jobPool.length >= 2);
+    assert.ok(s.jobPool.some((j) => j.id === 'mail_t2'));
+  });
+
+  it('con webAccess, pool include WEB', () => {
+    const s = createStateV2();
+    s.phase = 'desktop';
+    s.upgrades.webAccess = true;
+    startHack(s);
+    s.phase = 'desktop';
+    startHack(s); // day 2 for mail_t2
+    assert.ok(s.jobPool.some((j) => j.id === 'web_2'));
+    assert.ok(s.jobPool.some((j) => j.id === 'web_3'));
   });
 
   it('incrementa day ad ogni chiamata', () => {
@@ -122,11 +160,10 @@ describe('endHack', () => {
   it('sblocca icona shop dopo day 2', () => {
     const s = createStateV2();
     s.phase = 'desktop';
-    startHack(s); // day 1
+    startHack(s);
     endHack(s);
     assert.equal(s.icons.shop, false);
-
-    startHack(s); // day 2
+    startHack(s);
     endHack(s);
     assert.equal(s.icons.shop, true);
   });

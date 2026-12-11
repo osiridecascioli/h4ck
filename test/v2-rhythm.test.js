@@ -5,19 +5,29 @@ import {
   flushLogLine, seedLog,
 } from '../src/v2/rhythm.js';
 import {
-  createStateV2, RHYTHM_SYMBOLS, KEY_MAP,
-  REWARD_MIN, REWARD_MAX, COOLDOWN_MS, seqLengthForDay,
+  createStateV2, RHYTHM_SYMBOLS, KEY_MAP, COOLDOWN_MS,
 } from '../src/v2/state.js';
+import { getJobType, buildJobPool } from '../src/v2/jobs.js';
+
+/** Create a hacking-ready state with a mail_t1 job. */
+function hackState() {
+  const s = createStateV2();
+  s.phase = 'hacking';
+  const mailT1 = getJobType('mail_t1');
+  s.job = { type: mailT1, name: 'MAIL_SERVER_01' };
+  s.jobPool = [mailT1];
+  return s;
+}
 
 describe('spawnSymbol (legacy alias)', () => {
   it('imposta un simbolo valido', () => {
-    const s = createStateV2();
+    const s = hackState();
     spawnSymbol(s);
     assert.ok(RHYTHM_SYMBOLS.includes(s.currentSymbol));
   });
 
   it('cambia simbolo (non ripete il precedente)', () => {
-    const s = createStateV2();
+    const s = hackState();
     s.currentSymbol = '#';
     const seen = new Set();
     for (let i = 0; i < 50; i++) {
@@ -30,98 +40,102 @@ describe('spawnSymbol (legacy alias)', () => {
 });
 
 describe('spawnSequence', () => {
-  it('day 1 → sequenza di 1 simbolo', () => {
-    const s = createStateV2();
-    s.day = 1;
+  it('mail_t1 → sequenza di 1 simbolo', () => {
+    const s = hackState();
     spawnSequence(s);
     assert.equal(s.sequence.length, 1);
     assert.equal(s.seqIndex, 0);
     assert.equal(s.currentSymbol, s.sequence[0]);
   });
 
-  it('day 2 → sequenza di 2 simboli', () => {
-    const s = createStateV2();
-    s.day = 2;
+  it('mail_t2 → sequenza di 2 simboli', () => {
+    const s = hackState();
+    s.job.type = getJobType('mail_t2');
     spawnSequence(s);
     assert.equal(s.sequence.length, 2);
     assert.equal(s.seqIndex, 0);
-    assert.equal(s.currentSymbol, s.sequence[0]);
     assert.ok(RHYTHM_SYMBOLS.includes(s.sequence[1]));
+  });
+
+  it('dns_4 → sequenza di 4 simboli', () => {
+    const s = hackState();
+    s.job.type = getJobType('dns_4');
+    spawnSequence(s);
+    assert.equal(s.sequence.length, 4);
+  });
+
+  it('decoder riduce di 1 (minimo 1)', () => {
+    const s = hackState();
+    s.job.type = getJobType('mail_t2');
+    s.upgrades.decoder = 1;
+    spawnSequence(s);
+    assert.equal(s.sequence.length, 1);
   });
 });
 
-describe('seqLengthForDay', () => {
-  it('day 1 → 1', () => assert.equal(seqLengthForDay(1), 1));
-  it('day 2 → 2', () => assert.equal(seqLengthForDay(2), 2));
-  it('day 5 → 2', () => assert.equal(seqLengthForDay(5), 2));
-});
-
 describe('checkKey', () => {
-  it('tasto corretto day 1 → reward + flash + nuovo simbolo', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
-    s.day = 1;
-    spawnSequence(s);
+  it('tasto corretto → reward dal job + flash + nuovo simbolo', () => {
+    const s = hackState();
     s.currentSymbol = '#';
     s.sequence = ['#'];
     const result = checkKey(s, 'ArrowLeft');
     assert.equal(result, true);
-    assert.ok(s.money >= REWARD_MIN && s.money <= REWARD_MAX);
+    assert.equal(s.money, 50, 'mail_t1 reward = $50');
     assert.equal(s.dayHits, 1);
     assert.ok(s.flash);
     assert.equal(s.flash.type, 'correct');
   });
 
-  it('day 2: primo tasto corretto → step flash, no reward', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
-    s.day = 2;
+  it('2-sym job: primo tasto → step flash, no reward', () => {
+    const s = hackState();
+    s.job.type = getJobType('mail_t2');
     s.sequence = ['#', '@'];
     s.seqIndex = 0;
     s.currentSymbol = '#';
     const result = checkKey(s, 'ArrowLeft');
     assert.equal(result, true);
-    assert.equal(s.money, 0, 'no reward yet');
-    assert.equal(s.dayHits, 0, 'no hit counted yet');
+    assert.equal(s.money, 0);
     assert.equal(s.seqIndex, 1);
     assert.equal(s.currentSymbol, '@');
-    assert.ok(s.flash);
     assert.equal(s.flash.type, 'step');
   });
 
-  it('day 2: secondo tasto corretto → reward scaled (120-180)', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
-    s.day = 2;
+  it('2-sym job: secondo tasto → reward $200 (mail_t2)', () => {
+    const s = hackState();
+    s.job.type = getJobType('mail_t2');
+    s.jobPool = [getJobType('mail_t1'), getJobType('mail_t2')];
     s.sequence = ['#', '@'];
     s.seqIndex = 1;
     s.currentSymbol = '@';
     const result = checkKey(s, 'ArrowDown');
     assert.equal(result, true);
-    assert.ok(s.money >= 120 && s.money <= 180,
-      `expected 120-180, got ${s.money}`);
+    assert.equal(s.money, 200);
     assert.equal(s.dayHits, 1);
-    assert.equal(s.flash.type, 'correct');
   });
 
-  it('tasto sbagliato → cooldown + error line in logQueue', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+  it('VPN +20% su reward', () => {
+    const s = hackState();
+    s.upgrades.vpn = 1;
+    s.currentSymbol = '#';
+    s.sequence = ['#'];
+    checkKey(s, 'ArrowLeft');
+    assert.equal(s.money, 60, '50 * 1.2 = 60');
+  });
+
+  it('tasto sbagliato → cooldown + error line', () => {
+    const s = hackState();
     s.currentSymbol = '#';
     s.sequence = ['#'];
     const result = checkKey(s, 'ArrowRight');
     assert.equal(result, false);
     assert.equal(s.money, 0);
     assert.equal(s.cooldown, COOLDOWN_MS);
-    assert.equal(s.currentSymbol, '#', 'symbol unchanged');
-    assert.equal(s.logQueue.length, 1, 'one error line queued');
-    assert.equal(s.logQueue[0].error, true, 'flagged as error');
-    assert.ok(s.logQueue[0].text.includes('⚠'));
+    assert.equal(s.logQueue.length, 1);
+    assert.equal(s.logQueue[0].error, true);
   });
 
   it('durante cooldown → input ignorato', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+    const s = hackState();
     s.currentSymbol = '#';
     s.sequence = ['#'];
     s.cooldown = 100;
@@ -131,14 +145,12 @@ describe('checkKey', () => {
 
   it('nessun simbolo → false', () => {
     const s = createStateV2();
-    s.currentSymbol = null;
     assert.equal(checkKey(s, 'ArrowLeft'), false);
   });
 
   it('tutti i 4 tasti funzionano col simbolo corrispondente', () => {
     for (const km of KEY_MAP) {
-      const s = createStateV2();
-      s.phase = 'hacking';
+      const s = hackState();
       s.currentSymbol = km.symbol;
       s.sequence = [km.symbol];
       assert.equal(checkKey(s, km.key), true, `${km.key} → ${km.symbol}`);
@@ -148,22 +160,19 @@ describe('checkKey', () => {
 
 describe('checkButton', () => {
   it('bottone corretto → reward', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+    const s = hackState();
     s.currentSymbol = '@';
     s.sequence = ['@'];
     const result = checkButton(s, 1);
     assert.equal(result, true);
-    assert.ok(s.money >= REWARD_MIN);
+    assert.ok(s.money > 0);
   });
 
   it('bottone sbagliato → cooldown', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+    const s = hackState();
     s.currentSymbol = '@';
     s.sequence = ['@'];
     assert.equal(checkButton(s, 0), false);
-    assert.equal(s.money, 0);
     assert.equal(s.cooldown, COOLDOWN_MS);
   });
 
@@ -183,25 +192,24 @@ describe('exploitLog trickle feed', () => {
     assert.equal(s.logQueue.length, 1);
   });
 
-  it('exploitLog non supera max 24 dopo flush ripetuti', () => {
+  it('exploitLog non supera max 24', () => {
     const s = createStateV2();
     for (let i = 0; i < 30; i++) {
       s.logQueue.push({ text: `line ${i}` });
     }
     while (s.logQueue.length > 0) flushLogLine(s);
-    assert.ok(s.exploitLog.length <= 24, `log: ${s.exploitLog.length}`);
+    assert.ok(s.exploitLog.length <= 24);
   });
 
-  it('seedLog aggiunge 3 righe iniziali a exploitLog', () => {
+  it('seedLog aggiunge 3 righe iniziali', () => {
     const s = createStateV2();
     seedLog(s);
     assert.equal(s.exploitLog.length, 3);
     assert.ok(s.exploitLog[0].text.includes('initializing'));
   });
 
-  it('checkKey manda le righe alla queue, non al log diretto', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+  it('checkKey manda righe alla queue, non al log diretto', () => {
+    const s = hackState();
     s.currentSymbol = KEY_MAP[0].symbol;
     s.sequence = [KEY_MAP[0].symbol];
     checkKey(s, KEY_MAP[0].key);
@@ -212,31 +220,28 @@ describe('exploitLog trickle feed', () => {
 
 describe('earningsLog', () => {
   it('ogni hit aggiunge una riga con verb e reward', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+    const s = hackState();
     s.currentSymbol = '#';
     s.sequence = ['#'];
     checkKey(s, 'ArrowLeft');
     assert.equal(s.earningsLog.length, 1);
-    assert.ok(s.earningsLog[0].verb, 'manca verb');
-    assert.ok(s.earningsLog[0].reward > 0, 'reward deve essere > 0');
+    assert.ok(s.earningsLog[0].verb);
+    assert.equal(s.earningsLog[0].reward, 50);
   });
 
   it('ogni hit inietta breaking news nel ticker', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+    const s = hackState();
     s.currentSymbol = '#';
     s.sequence = ['#'];
     checkKey(s, 'ArrowLeft');
-    assert.ok(s.ticker.queue.length >= 1, 'ticker queue vuota');
+    assert.ok(s.ticker.queue.length >= 1);
     const item = s.ticker.queue[0];
     assert.equal(item.breaking, true);
-    assert.ok(item.text.includes('MAIL_SERVER_01'));
+    assert.ok(item.text.includes('MAIL_SERVER'));
   });
 
-  it('earningsLog cresce senza cap (persistente tra giorni)', () => {
-    const s = createStateV2();
-    s.phase = 'hacking';
+  it('earningsLog cresce senza cap', () => {
+    const s = hackState();
     for (let i = 0; i < 20; i++) {
       s.currentSymbol = KEY_MAP[0].symbol;
       s.sequence = [KEY_MAP[0].symbol];

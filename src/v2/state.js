@@ -13,8 +13,20 @@ export const KEY_MAP = [
   { symbol: '%', key: 'ArrowRight', label: '→' },
 ];
 
-/** Day duration in ms. */
+/** Base day duration in ms. */
 export const DAY_DURATION_MS = 10_000;
+
+/** Day duration by CPU level (ms). */
+export const CPU_DURATION = [10_000, 13_000, 16_000, 20_000];
+
+/**
+ * Get day duration based on CPU upgrade level.
+ * @param {number} cpuLevel
+ * @returns {number} Duration in ms
+ */
+export function getDayDuration(cpuLevel) {
+  return CPU_DURATION[cpuLevel] || DAY_DURATION_MS;
+}
 
 /** Error cooldown in ms (delay after wrong input). */
 export const COOLDOWN_MS = 250;
@@ -99,8 +111,22 @@ export function createStateV2() {
     flash: null,
     hackOp: null,
 
-    // Job
-    job: { name: 'MAIL_SERVER_01' },
+    // Job (set by pickRandomJob each sequence)
+    job: null,
+
+    // Upgrades purchased
+    upgrades: {
+      cpu: 0,          // 0=i3(10s), 1=i5(13s), 2=i7(16s), 3=Xeon(20s)
+      ram: 0,          // 0=4GB, 1=8GB, 2=16GB, 3=64GB
+      webAccess: false,
+      dnsAccess: false,
+      macro: 0,        // 0=none, 1=3s, 2=2s, 3=1s
+      cryptominer: 0,  // 0=none, 1=$50/s, 2=$150/s, 3=$400/s
+      botnet: 0,       // 0=none, 1=auto-hack
+      vpn: 0,          // 0=none, 1=+20%, 2=+40%
+      decoder: 0,      // 0=none, 1=-1 symbol
+      overclock: 0,    // 0=none, 1=50% faster, 2=100% faster
+    },
 
     // Logs (persist across days — not reset)
     exploitLog: [],

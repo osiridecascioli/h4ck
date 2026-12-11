@@ -1,11 +1,9 @@
 /**
  * Rhythm-hack logic: spawn sequences, check answers, activity log.
- * Day 1: 1 symbol per hack. Day 2+: 2 symbols per hack.
+ * Job system: sequence length and reward come from current job.
  */
-import {
-  RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS,
-  randomReward, seqLengthForDay, COOLDOWN_MS,
-} from './state.js';
+import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, COOLDOWN_MS } from './state.js';
+import { pickRandomJob } from './jobs.js';
 import { makeDynamicNews } from '../ui/ticker-news.js';
 
 const MAX_LOG = 24;
@@ -28,7 +26,9 @@ function pickSymbol(prev) {
  * @param {object} state
  */
 export function spawnSequence(state) {
-  const len = seqLengthForDay(state.day);
+  const symbols = state.job ? state.job.type.symbols : 1;
+  const decoder = state.upgrades ? state.upgrades.decoder : 0;
+  const len = Math.max(1, symbols - decoder);
   const seq = [];
   let prev = state.currentSymbol;
   for (let i = 0; i < len; i++) {
@@ -109,25 +109,38 @@ function applyWrongInput(state) {
   state.logQueue.push({ text: msg, error: true });
 }
 
-/** Apply a completed hack: variable reward + flash + log + next. */
+/** VPN reward multipliers by level. */
+const VPN_BONUS = [1.0, 1.2, 1.4];
+
+/** Apply a completed hack: job-based reward + flash + log + next job. */
 function applyHit(state) {
-  const reward = randomReward(state.sequence.length);
+  const baseReward = state.job ? state.job.type.reward : 50;
+  const vpnLevel = state.upgrades ? state.upgrades.vpn : 0;
+  const reward = Math.round(baseReward * VPN_BONUS[vpnLevel]);
   state.money += reward;
   state.dayMoney += reward;
   state.dayHits += 1;
   state.flash = { type: 'correct', timer: 300, reward };
 
   pickHackOp(state);
-  addExploitLines(state, reward);
+  addExploitLines(state);
   addEarningsLine(state, reward);
   pushTickerNews(state);
+
+  // Pick next job and spawn new sequence
+  const prevId = state.job ? state.job.type.id : null;
+  if (state.jobPool) {
+    state.job = pickRandomJob(state.jobPool, prevId);
+  }
   spawnSequence(state);
 }
 
 /** Push a breaking news to the ticker queue based on the current job. */
 function pushTickerNews(state) {
-  const news = makeDynamicNews('mail', state.job.name, 'success');
-  if (news && state.ticker) {
+  if (!state.job || !state.ticker) return;
+  const variant = state.job.type.variant;
+  const news = makeDynamicNews(variant, state.job.name, 'success');
+  if (news) {
     state.ticker.queue.push({ text: news, breaking: true });
   }
 }
@@ -143,7 +156,7 @@ function pickHackOp(state) {
 }
 
 /** Add 3-4 exploit runner lines per hack (techno-babble). */
-function addExploitLines(state, _reward) {
+function addExploitLines(state) {
   const count = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < count; i++) {
     const line = TECHNO_LINES[Math.floor(Math.random() * TECHNO_LINES.length)];

@@ -2,8 +2,9 @@
  * Day management: start/end hack sessions, timer.
  * Desktop is the hub — no separate day-end screen.
  */
-import { DAY_DURATION_MS } from './state.js';
+import { getDayDuration } from './state.js';
 import { spawnSequence, seedLog } from './rhythm.js';
+import { buildJobPool, pickRandomJob } from './jobs.js';
 import { playDayChange } from '../audio.js';
 
 /**
@@ -13,7 +14,7 @@ import { playDayChange } from '../audio.js';
  */
 export function startHack(state) {
   state.day += 1;
-  state.dayTimer = DAY_DURATION_MS;
+  state.dayTimer = getDayDuration(state.upgrades.cpu);
   state.dayMoney = 0;
   state.dayHits = 0;
   state.exploitLog = [];
@@ -21,7 +22,11 @@ export function startHack(state) {
   state.logTimer = 0;
   state.hackOp = null;
   state.cooldown = 0;
-  state.job = { name: 'MAIL_SERVER_01' };
+
+  // Pick first job from pool
+  const pool = buildJobPool(state.day, state.upgrades);
+  state.jobPool = pool;
+  state.job = pickRandomJob(pool);
 
   seedLog(state);
   spawnSequence(state);
@@ -66,7 +71,6 @@ export function endHack(state) {
   // Close hack + exploit, keep activity_log open
   state.windows.hackSession = false;
   state.windows.exploitRunner = false;
-  // activity_log stays open
 
   // Wallet appears and updates to current total
   state.walletVisible = true;

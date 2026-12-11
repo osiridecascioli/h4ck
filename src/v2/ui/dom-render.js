@@ -2,7 +2,7 @@
  * DOM-based rendering for v2.
  * Replaces all canvas UI drawing. Called each frame from game loop.
  */
-import { DAY_DURATION_MS, seqLengthForDay } from '../state.js';
+import { getDayDuration } from '../state.js';
 
 /** Cache of DOM elements (populated once on init). */
 let el = null;
@@ -52,7 +52,8 @@ export function renderGameplay(state) {
 
 /** Timer bar + seconds text. White→yellow→red. */
 function renderTimer(state) {
-  const pct = Math.max(0, state.dayTimer / DAY_DURATION_MS);
+  const duration = getDayDuration(state.upgrades ? state.upgrades.cpu : 0);
+  const pct = Math.max(0, state.dayTimer / duration);
   const pctStr = `${(pct * 100).toFixed(1)}%`;
   if (prev.pct !== pctStr) {
     el.timerFill.style.width = pctStr;
@@ -72,7 +73,8 @@ function renderTimer(state) {
 }
 
 function renderJobTitle(state) {
-  const title = `hack_session — ${state.job.name}`;
+  const jobName = state.job ? state.job.name : 'hack_session';
+  const title = `hack_session — ${jobName}`;
   if (prev.title !== title) {
     el.hackTitle.textContent = title;
     prev.title = title;
@@ -88,7 +90,7 @@ function renderHackOp(state) {
 
 /** Sequence progress dots: ○ ○ → ● ○ → ● ● */
 function renderSeqDots(state) {
-  const len = seqLengthForDay(state.day);
+  const len = state.sequence ? state.sequence.length : 0;
   const idx = state.seqIndex;
   const key = `${len}:${idx}`;
   if (prev.seqKey === key) return;
