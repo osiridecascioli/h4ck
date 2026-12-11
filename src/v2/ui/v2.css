@@ -46,6 +46,9 @@
   border-width: 3px;
   border-color: #444;
 }
+/* Reposition windows for wider PC screen */
+.pc-frame #activity-log { left: 820px; }
+.pc-frame #wallet-window { left: 830px; }
 
 /* === Desktop icons (clickable) === */
 .desktop-icon {
