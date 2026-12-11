@@ -14,6 +14,7 @@ export function initDomRefs() {
     timerFill: document.getElementById('timer-fill'),
     timerText: document.getElementById('timer-text'),
     hackTitle: document.getElementById('hack-title'),
+    jobName: document.getElementById('job-name'),
     hackOp: document.getElementById('hack-op'),
     currentSymbol: document.getElementById('current-symbol'),
     flashReward: document.getElementById('flash-reward'),
@@ -74,11 +75,10 @@ function renderTimer(state) {
 }
 
 function renderJobTitle(state) {
-  const jobName = state.job ? state.job.name : 'hack_session';
-  const title = `hack_session — ${jobName}`;
-  if (prev.title !== title) {
-    el.hackTitle.textContent = title;
-    prev.title = title;
+  const name = state.job ? state.job.name : '';
+  if (prev.jobName !== name) {
+    el.jobName.textContent = name;
+    prev.jobName = name;
   }
 }
 
