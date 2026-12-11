@@ -3,7 +3,7 @@
  * Category separators, 4 visual states, icons from upgrade data.
  */
 import {
-  UPGRADES, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
+  UPGRADES, getUpgradeStatus, getVisibleUpgrades, filterNextLevel, buyUpgrade,
 } from '../upgrades.js';
 import { playUpgradeBuy } from '../../audio.js';
 import { attachTooltip } from './tooltip.js';
@@ -32,7 +32,7 @@ export function renderShop(state) {
   prevHash = hash;
   container.innerHTML = '';
 
-  const visible = getVisibleUpgrades(state.day);
+  const visible = filterNextLevel(getVisibleUpgrades(state.day), state.upgrades);
   let lastCat = '';
 
   for (const upg of visible) {

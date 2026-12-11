@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  UPGRADES, isOwned, reqMet, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
+  UPGRADES, isOwned, reqMet, getUpgradeStatus, getVisibleUpgrades,
+  filterNextLevel, buyUpgrade,
 } from '../src/v2/upgrades.js';
 import { createStateV2 } from '../src/v2/state.js';
 
@@ -165,5 +166,46 @@ describe('buyUpgrade', () => {
     const s = createStateV2();
     s.money = 100;
     assert.equal(buyUpgrade(s, UPGRADES.find((u) => u.id === 'cpu_1')), false);
+  });
+});
+
+describe('filterNextLevel', () => {
+  it('senza upgrade, mostra solo livello 1 per ogni catena', () => {
+    const s = createStateV2();
+    const visible = getVisibleUpgrades(4); // all upgrades
+    const filtered = filterNextLevel(visible, s.upgrades);
+    // CPU chain: only cpu_1 (not cpu_2, cpu_3)
+    assert.ok(filtered.some((u) => u.id === 'cpu_1'));
+    assert.ok(!filtered.some((u) => u.id === 'cpu_2'));
+    assert.ok(!filtered.some((u) => u.id === 'cpu_3'));
+  });
+
+  it('con cpu_1 owned, mostra cpu_2 (non cpu_1 né cpu_3)', () => {
+    const s = createStateV2();
+    s.upgrades.cpu = 1;
+    const filtered = filterNextLevel(getVisibleUpgrades(4), s.upgrades);
+    assert.ok(!filtered.some((u) => u.id === 'cpu_1'));
+    assert.ok(filtered.some((u) => u.id === 'cpu_2'));
+    assert.ok(!filtered.some((u) => u.id === 'cpu_3'));
+  });
+
+  it('flag upgrade (webAccess) visibile se non owned', () => {
+    const s = createStateV2();
+    const filtered = filterNextLevel(getVisibleUpgrades(4), s.upgrades);
+    assert.ok(filtered.some((u) => u.id === 'web'));
+  });
+
+  it('flag upgrade (webAccess) nascosto se owned', () => {
+    const s = createStateV2();
+    s.upgrades.webAccess = true;
+    const filtered = filterNextLevel(getVisibleUpgrades(4), s.upgrades);
+    assert.ok(!filtered.some((u) => u.id === 'web'));
+  });
+
+  it('catena completa (cpu 3) → nessun cpu visibile', () => {
+    const s = createStateV2();
+    s.upgrades.cpu = 3;
+    const filtered = filterNextLevel(getVisibleUpgrades(4), s.upgrades);
+    assert.ok(!filtered.some((u) => u.key === 'cpu'));
   });
 });

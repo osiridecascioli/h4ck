@@ -53,6 +53,24 @@ export function getVisibleUpgrades(day) {
 }
 
 /**
+ * Filter to show only the next purchasable level per upgrade chain.
+ * Owned upgrades are hidden; for each key only the lowest unowned level shows.
+ * @param {object[]} visible - from getVisibleUpgrades
+ * @param {object} upgrades - state.upgrades
+ * @returns {object[]}
+ */
+export function filterNextLevel(visible, upgrades) {
+  const shown = new Set();
+  return visible.filter((upg) => {
+    if (isOwned(upgrades, upg)) return false;
+    if (upg.flag) return true; // flags are one-off, always show if unowned
+    if (shown.has(upg.key)) return false;
+    shown.add(upg.key);
+    return true;
+  });
+}
+
+/**
  * Purchase an upgrade (mutates state).
  * @param {object} state
  * @param {object} upg
