@@ -10,6 +10,7 @@ import { initSplashDom } from './v2/ui/dom-splash.js';
 import { initTickerDom } from './v2/ui/dom-ticker.js';
 import { initAdminDom } from './v2/ui/dom-admin.js';
 import { initShopDom } from './v2/ui/dom-shop.js';
+import { initMinerDom } from './v2/ui/dom-miner.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -43,6 +44,7 @@ initSplashDom();
 initTickerDom();
 initAdminDom(state);
 initShopDom();
+initMinerDom();
 initInputV2(state);
 
 // --- Game Loop (resilient) ---

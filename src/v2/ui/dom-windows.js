@@ -9,6 +9,7 @@ const WIN_MAP = {
   exploitRunner: 'exploit-runner',
   activityLog: 'activity-log',
   shop: 'shop-window',
+  miner: 'miner-window',
 };
 
 /** Previous state for diff-based updates. */

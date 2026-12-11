@@ -57,6 +57,8 @@ export function initInputV2(state) {
         state.activityClosedByUser = true;
       } else if (win === 'shop') {
         state.windows.shop = false;
+      } else if (win === 'miner') {
+        state.windows.miner = false;
       }
     });
   });

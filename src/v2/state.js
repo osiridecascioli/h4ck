@@ -140,6 +140,7 @@ export function createStateV2() {
       exploitRunner: false,
       activityLog: false,
       shop: false,
+      miner: false,
     },
     walletVisible: false,  // appears after first hack day
     walletDisplay: 0,      // shown amount (updates only at day end)

@@ -5,12 +5,14 @@
 import { updateDay } from './day.js';
 import { flushLogLine } from './rhythm.js';
 import { updateMacro } from './macro.js';
+import { updateMiner, getMinerRate } from './cryptominer.js';
 import { updateSplashDom, renderSplashDom, hideSplash } from './ui/dom-splash.js';
 import { updateTickerDom } from './ui/dom-ticker.js';
 import { renderGameplay } from './ui/dom-render.js';
 import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
 import { syncWindows } from './ui/dom-windows.js';
 import { renderShop } from './ui/dom-shop.js';
+import { renderMiner } from './ui/dom-miner.js';
 
 const LOG_INTERVAL = 250;
 const SPLASH_AUTO_CLOSE_MS = 500;
@@ -37,6 +39,15 @@ export function updateV2(state, dt) {
   }
 
   if (state.paused) return;
+
+  // Cryptominer runs on desktop
+  if (state.phase === 'desktop') {
+    updateMiner(state, dt);
+    state.minerRateDisplay = getMinerRate(
+      state.upgrades.cryptominer, state.upgrades.overclock,
+    );
+    state.windows.miner = state.upgrades.cryptominer > 0;
+  }
 
   if (state.phase === 'hacking') {
     updateDay(state, dt);
@@ -86,5 +97,6 @@ export function renderV2(state) {
   if (state.phase === 'desktop') {
     if (state.windows.activityLog) renderEarningsLog(state);
     if (state.windows.shop) renderShop(state);
+    if (state.windows.miner) renderMiner(state);
   }
 }
