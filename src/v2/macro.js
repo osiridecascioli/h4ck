@@ -2,7 +2,7 @@
  * Macro system: auto-presses the correct symbol during hacks.
  * Macro v1=3s, v2=2s, v3=1s. Overclock speeds it up.
  */
-import { KEY_MAP } from './state.js';
+import { KEY_MAP, COOLDOWN_MS } from './state.js';
 import { checkButton } from './rhythm.js';
 
 /** Base interval per macro level (ms). Level 0 = disabled. */
@@ -39,14 +39,18 @@ export function updateMacro(state, dt) {
     return;
   }
 
+  // Don't fire during player cooldown (avoid overlap)
+  if (state.cooldown > 0) return;
+
   state.macroTimer = (state.macroTimer || 0) + dt;
   if (state.macroTimer >= interval) {
     state.macroTimer -= interval;
-    // Find the correct button index
     const idx = KEY_MAP.findIndex((k) => k.symbol === state.currentSymbol);
     if (idx >= 0) {
-      state.macroPressIdx = idx; // visual hint for renderer
+      state.macroPressIdx = idx;
       checkButton(state, idx);
+      // Brief cooldown so player sees the symbol change
+      state.cooldown = COOLDOWN_MS;
     }
   }
 }
