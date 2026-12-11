@@ -38,6 +38,14 @@
   border-radius: 8px;
   border: 1px solid #2a2a2a;
 }
+/* PC upgrade: larger monitor, no keyboard */
+#laptop-frame.pc-frame {
+  top: 20px; left: 128px;
+  width: 1024px; height: 600px;
+  border-radius: 6px;
+  border-width: 3px;
+  border-color: #444;
+}
 
 /* === Desktop icons (clickable) === */
 .desktop-icon {

@@ -62,6 +62,16 @@ export function syncWindows(state) {
   // Unlockable desktop icons
   syncIcon('icon-activity', state.icons.activityLog);
   syncIcon('icon-shop', state.icons.shop);
+
+  // PC upgrade: laptop → desktop monitor
+  const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
+  if (prev.isPc !== isPc) {
+    const frame = document.getElementById('laptop-frame');
+    const kb = document.getElementById('keyboard-base');
+    if (frame) frame.classList.toggle('pc-frame', isPc);
+    if (kb) kb.classList.toggle('hidden', isPc);
+    prev.isPc = isPc;
+  }
 }
 
 /** Toggle a desktop icon's visibility. */
