@@ -35,7 +35,6 @@ describe('createStateV2', () => {
     assert.equal(s.upgrades.ram, 0);
     assert.equal(s.upgrades.webAccess, false);
     assert.equal(s.upgrades.dnsAccess, false);
-    assert.equal(s.upgrades.macro, 0);
     assert.equal(s.upgrades.vpn, 0);
     assert.equal(s.upgrades.decoder, 0);
   });

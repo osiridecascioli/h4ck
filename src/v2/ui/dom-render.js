@@ -49,7 +49,6 @@ export function renderGameplay(state) {
   renderFlash(state);
   renderPause(state);
   renderHint(state);
-  renderMacroPress(state);
 }
 
 /** Timer bar + seconds text. White→yellow→red. */
@@ -89,22 +88,34 @@ function renderHackOp(state) {
   }
 }
 
-/** Sequence progress dots: ○ ○ → ● ○ → ● ● */
+/** Sequence progress dots: decoded ✓, player ○/● */
 function renderSeqDots(state) {
-  const len = state.sequence ? state.sequence.length : 0;
+  const decoded = state.decodedCount || 0;
+  const total = state.fullSequence ? state.fullSequence.length : 0;
+  const playerLen = state.sequence ? state.sequence.length : 0;
   const idx = state.seqIndex;
-  const key = `${len}:${idx}`;
+  const autoStep = state.autoComplete ? (state.autoCompleteStep || 0) : decoded;
+  const key = `${total}:${decoded}:${idx}:${autoStep}`;
   if (prev.seqKey === key) return;
   prev.seqKey = key;
 
-  if (len <= 1) {
+  if (total <= 1 && decoded === 0) {
     el.seqDots.innerHTML = '';
     return;
   }
   let html = '';
-  for (let i = 0; i < len; i++) {
-    const done = i < idx ? ' done' : '';
-    html += `<span class="dot${done}"></span>`;
+  for (let i = 0; i < total; i++) {
+    if (i < autoStep) {
+      // Decoded or auto-completed: green check
+      html += '<span class="dot decoded">✓</span>';
+    } else if (i < decoded) {
+      // Waiting to be auto-decoded
+      html += '<span class="dot"></span>';
+    } else {
+      const playerIdx = i - decoded;
+      const done = playerIdx < idx ? ' done' : '';
+      html += `<span class="dot${done}"></span>`;
+    }
   }
   el.seqDots.innerHTML = html;
 }
@@ -150,22 +161,6 @@ function renderHint(state) {
       btn.classList.toggle('hint', isHint);
     });
     prev.hintKey = hintKey;
-  }
-}
-
-/** Visual flash when macro auto-presses a button. */
-function renderMacroPress(state) {
-  const idx = state.macroPressIdx;
-  if (idx >= 0 && idx !== prev.macroIdx) {
-    el.buttons.forEach((btn) => btn.classList.remove('macro-flash'));
-    if (el.buttons[idx]) {
-      el.buttons[idx].classList.add('macro-flash');
-      // Remove after animation
-      setTimeout(() => el.buttons[idx]?.classList.remove('macro-flash'), 200);
-    }
-    prev.macroIdx = idx;
-  } else if (idx === -1 && prev.macroIdx !== -1) {
-    prev.macroIdx = -1;
   }
 }
 

@@ -6,7 +6,7 @@
 /** Base income per second by level (0 = disabled). */
 const MINER_RATE = [0, 50, 150, 400];
 
-/** Overclock multipliers (same as macro). */
+/** Overclock speed multipliers. */
 const OVERCLOCK_MULT = [1.0, 1.5, 2.0];
 
 /** Interval between mine ticks (ms). */

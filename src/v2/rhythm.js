@@ -7,6 +7,7 @@ import { pickRandomJob, rollReward } from './jobs.js';
 import { makeDynamicNews } from '../ui/ticker-news.js';
 
 const MAX_LOG = 24;
+const AUTO_STEP_MS = 150;
 
 /** Step flash duration (between symbols in a sequence). */
 const STEP_FLASH_MS = 150;
@@ -22,28 +23,74 @@ function pickSymbol(prev) {
 
 /**
  * Spawn a new sequence of symbols for the current hack.
- * Sets state.sequence, state.seqIndex, state.currentSymbol.
+ * Decoder removes N symbols from the front. If all removed → auto-complete.
  * @param {object} state
  */
 export function spawnSequence(state) {
   const symbols = state.job ? state.job.type.symbols : 1;
   const decoder = state.upgrades ? state.upgrades.decoder : 0;
-  const len = Math.max(1, symbols - decoder);
+  const decoded = Math.min(decoder, symbols);
+  const remaining = symbols - decoded;
+
+  // Generate full sequence (for visual auto-complete)
   const seq = [];
   let prev = state.currentSymbol;
-  for (let i = 0; i < len; i++) {
+  for (let i = 0; i < symbols; i++) {
     const sym = pickSymbol(prev);
     seq.push(sym);
     prev = sym;
   }
-  state.sequence = seq;
+
+  state.fullSequence = seq;        // all symbols (for visual)
+  state.decodedCount = decoded;    // how many the decoder handles
+  state.sequence = seq.slice(decoded); // player's portion
   state.seqIndex = 0;
-  state.currentSymbol = seq[0];
+
+  if (remaining > 0) {
+    state.currentSymbol = state.sequence[0];
+    state.autoComplete = false;
+  } else {
+    // Auto-complete: decoder handles everything
+    state.currentSymbol = null;
+    state.autoComplete = true;
+    scheduleAutoComplete(state);
+  }
+}
+
+/** Auto-complete: resolve each symbol ~150ms apart, then apply reward. */
+function scheduleAutoComplete(state) {
+  state.autoCompleteStep = 0;
+  state.autoCompleteTimer = 0;
 }
 
 /** Legacy alias — still used in day.js seedLog path. */
 export function spawnSymbol(state) {
   spawnSequence(state);
+}
+
+/**
+ * Update auto-complete animation. Call from game loop during hacking.
+ * Steps through each symbol at AUTO_STEP_MS intervals.
+ * @param {object} state
+ * @param {number} dt
+ */
+export function updateAutoComplete(state, dt) {
+  if (!state.autoComplete) return;
+  state.autoCompleteTimer += dt;
+  if (state.autoCompleteTimer < AUTO_STEP_MS) return;
+  state.autoCompleteTimer -= AUTO_STEP_MS;
+
+  const step = state.autoCompleteStep;
+  const seq = state.fullSequence;
+  if (step < seq.length) {
+    state.currentSymbol = seq[step];
+    state.flash = { type: 'step', timer: AUTO_STEP_MS };
+    state.autoCompleteStep += 1;
+  } else {
+    // All symbols resolved → award
+    state.autoComplete = false;
+    applyHit(state);
+  }
 }
 
 /**

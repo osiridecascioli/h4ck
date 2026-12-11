@@ -120,11 +120,10 @@ export function createStateV2() {
       ram: 0,          // 0=4GB, 1=8GB, 2=16GB, 3=64GB
       webAccess: false,
       dnsAccess: false,
-      macro: 0,        // 0=none, 1=3s, 2=2s, 3=1s
       cryptominer: 0,  // 0=none, 1=$50/s, 2=$150/s, 3=$400/s
       botnet: 0,       // 0=none, 1=auto-hack
       vpn: 0,          // 0=none, 1=+20%, 2=+40%
-      decoder: 0,      // 0=none, 1=-1 symbol
+      decoder: 0,      // 0=none, 1=-1sym, 2=-2sym, 3=-3sym
       overclock: 0,    // 0=none, 1=50% faster, 2=100% faster
     },
 

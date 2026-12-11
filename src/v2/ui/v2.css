@@ -389,6 +389,14 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   background: #00ff41;
   border-color: #00ff41;
 }
+#seq-dots .dot.decoded {
+  background: none;
+  border-color: #00ff41;
+  color: #00ff41;
+  font-size: 10px;
+  line-height: 8px;
+  width: auto; height: auto;
+}
 #symbol-display {
   display: flex;
   align-items: center;
@@ -456,11 +464,6 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   border-color: #00ff41;
 }
 .sym-btn.hint .sym { color: #00ff41; }
-.sym-btn.macro-flash {
-  background: rgba(0,255,65,0.2);
-  border-color: #00ff41;
-  transition: background 0.1s, border-color 0.1s;
-}
 
 /* === Ticker === */
 #ticker {

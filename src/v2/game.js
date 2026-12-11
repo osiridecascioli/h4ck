@@ -3,8 +3,7 @@
  * Phases: splash → desktop ↔ hacking
  */
 import { updateDay } from './day.js';
-import { flushLogLine } from './rhythm.js';
-import { updateMacro } from './macro.js';
+import { flushLogLine, updateAutoComplete } from './rhythm.js';
 import { updateMiner, getMinerRate } from './cryptominer.js';
 import { updateSplashDom, renderSplashDom, hideSplash } from './ui/dom-splash.js';
 import { updateTickerDom } from './ui/dom-ticker.js';
@@ -62,8 +61,8 @@ export function updateV2(state, dt) {
       state.cooldown = Math.max(0, state.cooldown - dt);
     }
 
-    // Macro auto-press (after cooldown update so it respects cooldown)
-    updateMacro(state, dt);
+    // Decoder auto-complete animation
+    updateAutoComplete(state, dt);
 
     if (state.logQueue.length > 0) {
       state.logTimer -= dt;
