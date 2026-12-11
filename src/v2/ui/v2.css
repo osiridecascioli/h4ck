@@ -77,7 +77,7 @@
 #timer-fill {
   height: 100%;
   width: 100%;
-  background: #e0e0e0;
+  background: #00e5ff;
   transition: background-color 0.3s;
 }
 #timer-text {
@@ -85,7 +85,7 @@
   top: 86px; left: 135px;
   font-size: 14px;
   font-weight: bold;
-  color: #e0e0e0;
+  color: #00e5ff;
 }
 
 /* === Calendar widget === */
@@ -109,7 +109,7 @@
   text-align: center;
   font-size: 18px;
   font-weight: bold;
-  color: #e0e0e0;
+  color: #00e5ff;
   padding-top: 4px;
 }
 
@@ -132,7 +132,7 @@
 }
 .terminal-window .title-bar .title-text {
   font-size: 10px;
-  color: #888;
+  color: #00e5ff;
 }
 .terminal-window .title-bar .dots {
   display: flex; gap: 6px;
@@ -198,14 +198,17 @@
 }
 #activity-log .log-line {
   font-size: 10px;
-  color: rgba(0,190,55,0.55);
+  color: #bbb;
   line-height: 14px;
   white-space: nowrap;
   overflow: hidden;
 }
 #activity-log .log-line.summary {
-  color: #00ff41;
+  color: #00e5ff;
   font-weight: bold;
+}
+#activity-log .log-line.purchase {
+  color: #ffaa00;
 }
 #activity-log .earnings-line {
   display: flex;
@@ -253,7 +256,7 @@
   cursor: pointer;
 }
 .shop-row.shop-available:hover {
-  background: rgba(0,255,65,0.08);
+  background: rgba(0,229,255,0.08);
 }
 .shop-info { flex: 1; min-width: 0; }
 .shop-name {
@@ -275,10 +278,11 @@
 #shop-list::-webkit-scrollbar { width: 4px; }
 #shop-list::-webkit-scrollbar-thumb { background: #333; }
 #shop-list::-webkit-scrollbar-track { background: transparent; }
-.shop-owned .shop-name { color: #555; }
-.shop-owned .shop-price { color: #555; }
-.shop-locked .shop-name { color: #555; }
-.shop-locked .shop-price { color: #666; font-size: 9px; font-weight: normal; }
+.shop-owned { background: rgba(0,255,65,0.04); }
+.shop-owned .shop-name { color: #2a7a2a; }
+.shop-owned .shop-price { color: #2a7a2a; }
+.shop-locked .shop-name { color: #444; }
+.shop-locked .shop-price { color: #555; font-size: 9px; font-weight: normal; }
 .shop-expensive .shop-price { color: #ff4444; }
 
 /* jobs (available_jobs) */
@@ -360,10 +364,10 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #job-name {
   text-align: center;
   font-size: 11px;
-  color: #00ff41;
+  color: #00e5ff;
   padding: 2px 0 0;
   height: 16px;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 #hack-op {
   text-align: center;
@@ -483,7 +487,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   font-size: 12px;
   color: #999;
 }
-#ticker-content .breaking { color: #ffdd00; }
+#ticker-content .breaking { color: #ffaa00; }
 
 /* === Splash overlay === */
 #splash-overlay {

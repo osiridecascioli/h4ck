@@ -51,14 +51,14 @@ export function renderGameplay(state) {
   renderHint(state);
 }
 
-/** Timer bar + seconds text. White→yellow→red. */
+/** Timer bar + seconds text. Cyan→yellow→red. */
 function renderTimer(state) {
   const duration = getDayDuration(state.upgrades ? state.upgrades.cpu : 0);
   const pct = Math.max(0, state.dayTimer / duration);
   const pctStr = `${(pct * 100).toFixed(1)}%`;
   if (prev.pct !== pctStr) {
     el.timerFill.style.width = pctStr;
-    const color = pct > 0.5 ? '#e0e0e0' : pct > 0.2 ? '#ffdd00' : '#ff0040';
+    const color = pct > 0.5 ? '#00e5ff' : pct > 0.2 ? '#ffdd00' : '#ff0040';
     if (prev.timerColor !== color) {
       el.timerFill.style.background = color;
       el.timerText.style.color = color;
