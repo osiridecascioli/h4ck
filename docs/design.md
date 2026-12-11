@@ -179,18 +179,15 @@ Target auto-hackati appaiono nel pool già completati (verdi, con icona script/b
 | Scanner v2 | 6° target nel pool | $4,200 |
 | Scanner v3 | 7° target nel pool | $9,600 |
 
-### Sblocco categorie per giorno
+### Sblocco upgrade per giorno (v2)
 
-| Giorno | Nuova categoria |
-|--------|----------------|
-| 2 | Decoder |
-| 3 | Scanner |
-| 4 | RAM |
-| 5 | VPN |
-| 6 | Scripts |
-| 7 | Exploit Kit |
-| 8 | Overclock |
-| 9 | Proxy |
+| Giorno | Upgrade sbloccati (day gate) |
+|--------|------------------------------|
+| 2 | CPU (3 livelli), RAM (3 livelli) |
+| 3 | HTTP Exploit Kit |
+| 4 | VPN (2 livelli), DNS Spoof Toolkit |
+
+Decoder, Cryptominer, Overclock e Botnet non hanno day gate — appaiono quando il prerequisito è soddisfatto (es. Decoder v1 richiede RAM 8GB, Overclock v1 richiede Miner v1).
 
 ### UI RIG (upgrade screen)
 - Accessibile con Tab dalla schermata IDLE (dal giorno 3+)
@@ -338,7 +335,7 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 - Grigio (#777) decorativo/disabilitato, grayDark (#333) solo per bordi (mai testo)
 - Font monospace
 - Versione visibile in basso a destra nel canvas (da `src/version.js`, formato `v0.AAMMGG.HHMM`, aggiornata automaticamente dal pre-commit hook)
-- **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto.
+- **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto. Bottoni: Pause, Hint, +$500, +$5K, +$1M, +1 Day, Reset, Report.
 
 ---
 

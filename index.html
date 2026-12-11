@@ -103,7 +103,6 @@
             <span class="title-text">rig_upgrade</span>
             <span class="win-close" data-win="shop">×</span>
           </div>
-          <div id="rig-wallet" class="rig-wallet">$0</div>
           <div class="win-body" id="rig-graph"></div>
         </div>
 
@@ -132,11 +131,12 @@
             <span class="win-close" data-win="hackSession">×</span>
           </div>
           <div class="win-body">
-            <!-- Timer (lives inside hack_session) -->
-            <div id="timer-bar"><div id="timer-fill"></div></div>
-            <div id="timer-text">10s</div>
             <div id="job-name"></div>
             <div id="hack-op"></div>
+            <div id="timer-container">
+              <div id="timer-bar"><div id="timer-fill"></div></div>
+              <div id="timer-text">10s</div>
+            </div>
             <div id="seq-dots"></div>
             <div id="symbol-display">
               <div id="flash-reward"></div>
@@ -173,6 +173,11 @@
       <span class="admin-label">ADMIN</span>
       <button class="admin-btn" id="admin-pause">PAUSE</button>
       <button class="admin-btn" id="admin-hint">HINT</button>
+      <button class="admin-btn" id="admin-money">+$500</button>
+      <button class="admin-btn" id="admin-money5k">+$5K</button>
+      <button class="admin-btn" id="admin-money1m">+$1M</button>
+      <button class="admin-btn" id="admin-day">+1 DAY</button>
+      <button class="admin-btn" id="admin-reset">RESET</button>
       <button class="admin-btn" id="admin-report">📋 REPORT</button>
     </div>
   </div>

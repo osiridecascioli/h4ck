@@ -49,7 +49,7 @@ export function getUpgradeStatus(upgrades, money, upg) {
  * @returns {object[]}
  */
 export function getVisibleUpgrades(day) {
-  return UPGRADES.filter((u) => (u.day || 1) <= day);
+  return UPGRADES.filter((u) => !u.day || u.day <= day);
 }
 
 /**

@@ -9,16 +9,14 @@ import { playUpgradeBuy } from '../../audio.js';
 import { attachTooltip } from './tooltip.js';
 import { logPurchase } from '../data/run-log.js';
 import { runReboot } from './dom-reboot.js';
-import { RIG_LAYOUT } from '../data/rig-layout.js';
+import { computeLayout } from '../data/rig-layout.js';
 
 let graph = null;
-let walletEl = null;
 let prevHash = '';
 
 /** Init rig DOM refs. */
 export function initRigDom() {
   graph = document.getElementById('rig-graph');
-  walletEl = document.getElementById('rig-wallet');
 }
 
 /**
@@ -31,7 +29,7 @@ export function initRigDom() {
 function getVisibleNodes(state) {
   const shown = new Set();
   return UPGRADES.filter((upg) => {
-    if ((upg.day || 1) > state.day) return false;
+    if (upg.day && upg.day > state.day) return false;
     // Prereq must be owned (or absent)
     if (upg.requires && !isOwned(state.upgrades, UPGRADES.find((u) => u.id === upg.requires))) {
       return false;
@@ -56,31 +54,32 @@ export function renderRig(state) {
   if (hash === prevHash) return;
   prevHash = hash;
 
-  // Update wallet
-  if (walletEl) walletEl.textContent = `$${state.money.toLocaleString()}`;
-
   graph.innerHTML = '';
   const visible = getVisibleNodes(state);
   const visibleIds = new Set(visible.map((u) => u.id));
+  const layout = computeLayout(visible.map((u) => u.id));
 
   // Compute content bounds
   let maxX = 0;
   let maxY = 0;
   for (const upg of visible) {
-    const pos = RIG_LAYOUT[upg.id];
+    const pos = layout[upg.id];
     if (!pos) continue;
     maxX = Math.max(maxX, pos.x + 110);
     maxY = Math.max(maxY, pos.y + 56);
   }
-  graph.style.minHeight = `${maxY + 10}px`;
+  // Spacer establishes scrollable height (absolute nodes don't contribute)
+  const spacer = document.createElement('div');
+  spacer.style.height = `${maxY + 12}px`;
+  graph.appendChild(spacer);
 
   // Draw connector lines first (SVG overlay)
-  const svg = buildConnectors(visible, visibleIds, maxX, maxY);
+  const svg = buildConnectors(visible, visibleIds, layout, maxX, maxY);
   graph.appendChild(svg);
 
   // Draw nodes
   for (const upg of visible) {
-    const pos = RIG_LAYOUT[upg.id];
+    const pos = layout[upg.id];
     if (!pos) continue;
     const status = getUpgradeStatus(state.upgrades, state.money, upg);
     const node = createNode(upg, status, state);
@@ -94,7 +93,7 @@ export function renderRig(state) {
 function createNode(upg, status, state) {
   const node = document.createElement('div');
   node.className = `rig-node rig-${status}`;
-  node.innerHTML = `<span class="rig-icon">${upg.icon}</span>`
+  node.innerHTML = `<div class="rig-header"><span class="rig-icon">${upg.icon}</span><span class="rig-short">${upg.short}</span></div>`
     + `<span class="rig-name">${upg.desc}</span>`
     + `<span class="rig-cost">${status === 'owned' ? '✓' : '$' + upg.cost.toLocaleString()}</span>`;
 
@@ -119,21 +118,21 @@ function onBuy(upg, state) {
     const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
     if (isPc && !wasPc) {
       state.paused = true;
-      runReboot(state.upgrades, () => { state.paused = false; });
+      runReboot(state.upgrades, () => { state.paused = false; }, state);
     }
   }
 }
 
 /** Build SVG connector lines between prerequisite nodes. */
-function buildConnectors(visible, visibleIds, maxX, maxY) {
+function buildConnectors(visible, visibleIds, layout, maxX, maxY) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'rig-connectors');
-  svg.setAttribute('width', maxX);
-  svg.setAttribute('height', maxY);
+  svg.setAttribute('width', maxX + 12);
+  svg.setAttribute('height', maxY + 12);
   for (const upg of visible) {
     if (!upg.requires || !visibleIds.has(upg.requires)) continue;
-    const from = RIG_LAYOUT[upg.requires];
-    const to = RIG_LAYOUT[upg.id];
+    const from = layout[upg.requires];
+    const to = layout[upg.id];
     if (!from || !to) continue;
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     line.setAttribute('x1', from.x + 55);

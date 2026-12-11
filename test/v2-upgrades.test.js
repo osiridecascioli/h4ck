@@ -80,28 +80,29 @@ describe('reqMet', () => {
 });
 
 describe('getVisibleUpgrades', () => {
-  it('day 1 → solo hardware (CPU + RAM)', () => {
+  it('day 1 → solo upgrade senza day gate (prereq-only)', () => {
     const vis = getVisibleUpgrades(1);
-    assert.ok(vis.every((u) => u.category === 'hardware'));
-    assert.equal(vis.length, 6);
+    // No day-gated upgrades, only prereq-gated ones (decoder, miner, oc, botnet)
+    assert.ok(vis.every((u) => !u.day));
   });
 
-  it('day 2 → + network + decoder', () => {
+  it('day 2 → + CPU + RAM', () => {
     const vis = getVisibleUpgrades(2);
-    assert.ok(vis.some((u) => u.category === 'network'));
-    assert.ok(vis.some((u) => u.key === 'decoder'));
+    assert.ok(vis.some((u) => u.key === 'cpu'));
+    assert.ok(vis.some((u) => u.key === 'ram'));
   });
 
-  it('day 3 → + VPN, overclock, cryptominer', () => {
+  it('day 3 → + HTTP Kit', () => {
     const vis = getVisibleUpgrades(3);
-    assert.ok(vis.some((u) => u.key === 'vpn'));
-    assert.ok(vis.some((u) => u.key === 'overclock'));
-    assert.ok(vis.some((u) => u.key === 'cryptominer'));
+    assert.ok(vis.some((u) => u.key === 'webAccess'));
+    assert.ok(!vis.some((u) => u.key === 'dnsAccess'));
   });
 
-  it('day 4 → botnet visible', () => {
+  it('day 4 → + VPN + DNS (tutti gli upgrade day-gated)', () => {
     const vis = getVisibleUpgrades(4);
-    assert.ok(vis.some((u) => u.key === 'botnet'));
+    assert.ok(vis.some((u) => u.key === 'vpn'));
+    assert.ok(vis.some((u) => u.key === 'dnsAccess'));
+    // All upgrades visible at day 4
     assert.equal(vis.length, UPGRADES.length);
   });
 });

@@ -1,47 +1,53 @@
 /**
- * Rig node positions (px offsets inside the rig-graph container).
- * Node size: 110×56. Arranged as a dependency graph.
+ * Rig node layout — column-based, computed dynamically.
+ * Each upgrade has a column assignment. Within each column,
+ * visible nodes stack top-to-bottom in definition order.
+ * No gaps: hidden nodes don't take space.
  *
- * Layout (5 columns × variable rows):
- *   Col 0     Col 1     Col 2     Col 3     Col 4
- *   CPU v1 ── CPU v2 ── CPU v3
- *   RAM v1 ── RAM v2 ── RAM v3
- *     │         │         │
- *   Dec v1    Dec v2    Dec v3    Botnet
- *             Miner1    Min v2    Min v3
- *   HTTP      DNS
- *   VPN v1    OC v1
- *   VPN v2    OC v2
+ * Columns:
+ *   0: CPU       1: RAM       2: Decoder    3: Miner+Botnet
+ *   4: Network   5: VPN       6: Overclock
  */
 
-const CW = 124; // column width (node 110 + 14 gap)
-const RH = 66;  // row height (node 56 + 10 gap)
+const PAD = 12;  // margin from container edges
+const CW = 124;  // column width (node 110 + 14 gap)
+const RH = 66;   // row height (node 56 + 10 gap)
 
-/** @type {Record<string, {x: number, y: number}>} */
-export const RIG_LAYOUT = {
-  // Row 0: CPU chain
-  cpu_1:     { x: 0 * CW, y: 0 * RH },
-  cpu_2:     { x: 1 * CW, y: 0 * RH },
-  cpu_3:     { x: 2 * CW, y: 0 * RH },
-  // Row 1: RAM chain
-  ram_1:     { x: 0 * CW, y: 1 * RH },
-  ram_2:     { x: 1 * CW, y: 1 * RH },
-  ram_3:     { x: 2 * CW, y: 1 * RH },
-  // Row 2: Decoder chain (hangs off RAM)
-  decoder_1: { x: 0 * CW, y: 2 * RH },
-  decoder_2: { x: 1 * CW, y: 2 * RH },
-  decoder_3: { x: 2 * CW, y: 2 * RH },
-  // Row 2-3: Botnet (off RAM v3), Miner chain (off RAM v2)
-  botnet:    { x: 3 * CW, y: 2 * RH },
-  miner_1:   { x: 1 * CW, y: 3 * RH },
-  miner_2:   { x: 2 * CW, y: 3 * RH },
-  miner_3:   { x: 3 * CW, y: 3 * RH },
-  // Row 4: Network
-  web:       { x: 0 * CW, y: 4 * RH },
-  dns:       { x: 1 * CW, y: 4 * RH },
-  // Row 5-6: VPN + Overclock
-  vpn_1:     { x: 0 * CW, y: 5 * RH },
-  oc_1:      { x: 1 * CW, y: 5 * RH },
-  vpn_2:     { x: 0 * CW, y: 6 * RH },
-  oc_2:      { x: 1 * CW, y: 6 * RH },
+/** Column assignment per upgrade id. */
+const COL = {
+  cpu_1: 0, cpu_2: 0, cpu_3: 0,
+  ram_1: 1, ram_2: 1, ram_3: 1,
+  decoder_1: 2, decoder_2: 2, decoder_3: 2,
+  miner_1: 3, miner_2: 3, miner_3: 3, botnet: 3,
+  web: 4, dns: 4,
+  vpn_1: 5, vpn_2: 5,
+  oc_1: 6, oc_2: 6,
 };
+
+/**
+ * Compute positions for visible nodes only.
+ * Nodes stack within their column; empty columns are skipped.
+ * @param {string[]} visibleIds - ids of visible upgrades (in definition order)
+ * @returns {Record<string, {x: number, y: number}>}
+ */
+export function computeLayout(visibleIds) {
+  // Find which columns are used and compact them
+  const usedCols = [...new Set(visibleIds.map((id) => COL[id]))].sort((a, b) => a - b);
+  const colIndex = new Map(usedCols.map((c, i) => [c, i]));
+
+  // Track row counter per column
+  const rowCount = new Map();
+
+  const layout = {};
+  for (const id of visibleIds) {
+    const col = COL[id];
+    const ci = colIndex.get(col);
+    const row = rowCount.get(col) || 0;
+    rowCount.set(col, row + 1);
+    layout[id] = {
+      x: PAD + ci * CW,
+      y: PAD + row * RH,
+    };
+  }
+  return layout;
+}

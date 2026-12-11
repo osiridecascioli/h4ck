@@ -49,6 +49,7 @@
 /* Reposition windows for wider PC screen */
 .pc-frame #activity-log { left: 820px; }
 .pc-frame #wallet-window { left: 830px; }
+.pc-frame #shop-window { width: 760px; }
 
 /* === Desktop icons (clickable) === */
 .desktop-icon {
@@ -71,10 +72,11 @@
 #icon-hack .icon-label { color: #ccc; }
 
 /* === Timer bar (inside hack_session) === */
+#timer-container {
+  margin: 0 80px;
+}
 #timer-bar {
-  position: absolute;
-  top: 72px; left: 135px;
-  right: 130px; height: 5px;
+  height: 5px;
   background: rgba(255,255,255,0.06);
 }
 #timer-fill {
@@ -84,8 +86,7 @@
   transition: background-color 0.3s;
 }
 #timer-text {
-  position: absolute;
-  top: 78px; left: 135px;
+  margin-top: 1px;
   font-size: 14px;
   font-weight: bold;
   color: #00e5ff;
@@ -231,8 +232,9 @@
 #activity-log .earn-verb {
   overflow: hidden;
   text-overflow: ellipsis;
-  flex-shrink: 1;
+  flex: 1;
   min-width: 0;
+  text-align: left;
 }
 #activity-log .earn-reward {
   flex-shrink: 0;
@@ -247,23 +249,17 @@
   display: flex;
   flex-direction: column;
 }
-.rig-wallet {
-  font-size: 16px;
-  font-weight: bold;
-  color: #00ff41;
-  padding: 2px 10px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-#rig-graph {
+#shop-window #rig-graph {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px;
+  overflow-x: hidden;
+  padding: 0;
 }
-#rig-graph::-webkit-scrollbar { width: 4px; }
-#rig-graph::-webkit-scrollbar-thumb { background: #333; }
-#rig-graph::-webkit-scrollbar-track { background: transparent; }
+#rig-graph::-webkit-scrollbar { width: 6px; }
+#rig-graph::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+#rig-graph::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
 
 /* SVG connectors */
 .rig-connectors {
@@ -289,15 +285,23 @@
   font-size: 10px;
   box-sizing: border-box;
 }
+.rig-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .rig-icon {
-  display: inline-block;
-  width: 1.4em;
-  text-align: center;
   font-size: 12px;
   flex-shrink: 0;
 }
+.rig-short {
+  color: #ccc;
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+}
 .rig-name {
-  color: #aaa;
+  color: #888;
   font-size: 9px;
   white-space: nowrap;
   overflow: hidden;
@@ -436,6 +440,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   display: flex;
   justify-content: center;
   gap: 8px;
+  margin-top: 25px;
   height: 20px;
   align-items: center;
   margin-top: 4px;
@@ -463,7 +468,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  height: 220px;
+  height: 140px;
 }
 #current-symbol {
   font-size: 72px;
@@ -666,7 +671,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #admin-bar {
   position: absolute;
   top: 0; right: 0;
-  width: 240px; height: 28px;
+  width: 560px; height: 28px;
   background: rgba(0,0,0,0.85);
   border-bottom: 1px solid #ff6600;
   display: none;

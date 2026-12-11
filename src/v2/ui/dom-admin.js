@@ -3,6 +3,10 @@
  * Localhost-only, Pause + Hint + Report buttons.
  */
 import { getReport } from '../data/run-log.js';
+import { startHack, endHack } from '../day.js';
+import { createStateV2 } from '../state.js';
+import { showSplash } from './dom-splash.js';
+import { resetWindowSync } from './dom-windows.js';
 
 /** Admin enabled only on localhost. */
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', ''];
@@ -20,6 +24,11 @@ export function initAdminDom(state) {
     bar: document.getElementById('admin-bar'),
     pause: document.getElementById('admin-pause'),
     hint: document.getElementById('admin-hint'),
+    money: document.getElementById('admin-money'),
+    money5k: document.getElementById('admin-money5k'),
+    money1m: document.getElementById('admin-money1m'),
+    day: document.getElementById('admin-day'),
+    reset: document.getElementById('admin-reset'),
     report: document.getElementById('admin-report'),
   };
 
@@ -33,6 +42,35 @@ export function initAdminDom(state) {
     e.stopPropagation();
     state.hintActive = !state.hintActive;
     syncAdminButtons(state);
+  });
+
+  el.money.addEventListener('click', (e) => {
+    e.stopPropagation();
+    addMoney(state, 500);
+  });
+
+  el.money5k.addEventListener('click', (e) => {
+    e.stopPropagation();
+    addMoney(state, 5000);
+  });
+
+  el.money1m.addEventListener('click', (e) => {
+    e.stopPropagation();
+    addMoney(state, 1_000_000);
+  });
+
+  el.day.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.phase !== 'desktop') return;
+    // Simulate a full day: startHack increments day + sets up,
+    // endHack does all transitions (icons, wallet, summary).
+    startHack(state);
+    endHack(state);
+  });
+
+  el.reset.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetGame(state);
   });
 
   el.report.addEventListener('click', (e) => {
@@ -64,6 +102,22 @@ export function syncAdminButtons(state) {
   el.pause.classList.toggle('active', state.paused);
   el.hint.textContent = state.hintActive ? 'HINT:ON' : 'HINT';
   el.hint.classList.toggle('active', state.hintActive);
+}
+
+/** Reset game to splash — overwrites state in-place. */
+function resetGame(state) {
+  const fresh = createStateV2();
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, fresh);
+  resetWindowSync();
+  showSplash();
+}
+
+/** Add money and update wallet display. */
+function addMoney(state, amount) {
+  state.money += amount;
+  state.walletDisplay = state.money;
+  state.walletVisible = true;
 }
 
 /** Copy run report to clipboard with visual feedback. */

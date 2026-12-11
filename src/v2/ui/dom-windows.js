@@ -17,6 +17,11 @@ const WIN_MAP = {
 /** Previous state for diff-based updates. */
 const prev = {};
 
+/** Reset diff cache (call on game reset). */
+export function resetWindowSync() {
+  for (const key of Object.keys(prev)) delete prev[key];
+}
+
 /**
  * Sync window/icon/widget visibility from state to DOM.
  * Called every frame — uses diffing to avoid DOM thrashing.

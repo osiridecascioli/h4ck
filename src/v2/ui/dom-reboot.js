@@ -6,6 +6,7 @@ import { UPGRADES } from '../data/upgrades.js';
 
 let overlayEl = null;
 let callback = null;
+let stateRef = null;
 
 /** Create overlay element (once). */
 export function initRebootDom() {
@@ -20,9 +21,10 @@ export function initRebootDom() {
  * @param {object} upgrades - state.upgrades (for hardware names)
  * @param {function} onDone
  */
-export function runReboot(upgrades, onDone) {
+export function runReboot(upgrades, onDone, state) {
   if (!overlayEl) return onDone();
   callback = onDone;
+  stateRef = state || null;
   overlayEl.classList.remove('hidden');
   overlayEl.innerHTML = '';
 
@@ -81,7 +83,13 @@ function showReady() {
 }
 
 function finish() {
+  // If paused (admin), wait until unpaused
+  if (stateRef && stateRef.paused) {
+    setTimeout(() => finish(), 100);
+    return;
+  }
   if (overlayEl) overlayEl.classList.add('hidden');
   if (callback) callback();
   callback = null;
+  stateRef = null;
 }

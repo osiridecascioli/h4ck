@@ -383,11 +383,14 @@ Pool iniziale: {MAIL T1}. MAIL T2 si aggiunge al giorno 2. WEB e DNS si sbloccan
 
 **Upgrade data centralizzata**: tutto in `src/v2/data/upgrades.js` — nome, icona, costo, desc, tooltip, prerequisiti, effetti. Un solo file, traducibile.
 
-**Shop progressive disclosure (2→2→3→4):**
-- Giorno 1: CPU, RAM (2 — il giocatore impara lo shop)
-- Giorno 2: Network, Decoder (2 — sblocca job + automazione)
-- Giorno 3: VPN, Overclock, Cryptominer (3 — il giocatore sa comprare)
-- Giorno 4+: Botnet, livelli avanzati (4 — tutto aperto)
+**Shop progressive disclosure (aggiornato 2026-12-11):**
+- Giorno 2: CPU, RAM (il giocatore scopre lo shop)
+- Giorno 3: HTTP Exploit Kit (sblocca web jobs)
+- Giorno 4: VPN, DNS Spoof (tutti i day-gated visibili)
+- Decoder, Cryptominer, Overclock, Botnet: solo prerequisiti, nessun day gate
+
+**Rig layout a colonne (aggiornato 2026-12-11):**
+Layout dinamico per colonne (CPU | RAM | Decoder | Miner+Botnet | Network | VPN | OC). Le colonne vuote (nodi non ancora sbloccati) vengono compattate — niente buchi. I nodi si impilano verticalmente dentro ogni colonna.
 
 **Decoder visual (opzione C scelta, A/B fallback):**
 - Auto-complete: simboli appaiono e si risolvono da soli (verde in sequenza, ~150ms/simbolo)
