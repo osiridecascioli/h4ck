@@ -380,6 +380,11 @@
   border-color: #00ff41;
 }
 .sym-btn.hint .sym { color: #00ff41; }
+.sym-btn.macro-flash {
+  background: rgba(0,255,65,0.2);
+  border-color: #00ff41;
+  transition: background 0.1s, border-color 0.1s;
+}
 
 /* === Ticker === */
 #ticker {

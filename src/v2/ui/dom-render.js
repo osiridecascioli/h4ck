@@ -48,6 +48,7 @@ export function renderGameplay(state) {
   renderFlash(state);
   renderPause(state);
   renderHint(state);
+  renderMacroPress(state);
 }
 
 /** Timer bar + seconds text. White→yellow→red. */
@@ -149,6 +150,22 @@ function renderHint(state) {
       btn.classList.toggle('hint', isHint);
     });
     prev.hintKey = hintKey;
+  }
+}
+
+/** Visual flash when macro auto-presses a button. */
+function renderMacroPress(state) {
+  const idx = state.macroPressIdx;
+  if (idx >= 0 && idx !== prev.macroIdx) {
+    el.buttons.forEach((btn) => btn.classList.remove('macro-flash'));
+    if (el.buttons[idx]) {
+      el.buttons[idx].classList.add('macro-flash');
+      // Remove after animation
+      setTimeout(() => el.buttons[idx]?.classList.remove('macro-flash'), 200);
+    }
+    prev.macroIdx = idx;
+  } else if (idx === -1 && prev.macroIdx !== -1) {
+    prev.macroIdx = -1;
   }
 }
 

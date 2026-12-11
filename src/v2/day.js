@@ -5,6 +5,7 @@
 import { getDayDuration } from './state.js';
 import { spawnSequence, seedLog } from './rhythm.js';
 import { buildJobPool, pickRandomJob } from './jobs.js';
+import { resetMacro } from './macro.js';
 import { playDayChange } from '../audio.js';
 
 /**
@@ -28,6 +29,7 @@ export function startHack(state) {
   state.jobPool = pool;
   state.job = pickRandomJob(pool);
 
+  resetMacro(state);
   seedLog(state);
   spawnSequence(state);
 
