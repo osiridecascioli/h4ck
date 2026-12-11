@@ -34,6 +34,7 @@ export function startHack(state) {
   // Open windows (respect user's choice for activity)
   state.windows.hackSession = true;
   state.windows.exploitRunner = true;
+  state.windows.shop = false; // close shop during hack
   if (!state.activityClosedByUser) {
     state.windows.activityLog = true;
   }

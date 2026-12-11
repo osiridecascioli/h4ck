@@ -39,16 +39,24 @@ export function initInputV2(state) {
     state.activityClosedByUser = false;
   });
 
+  // Desktop icon: shop
+  document.getElementById('icon-shop').addEventListener('click', () => {
+    if (state.phase !== 'desktop') return;
+    state.windows.shop = !state.windows.shop; // toggle
+  });
+
   // Window close buttons
   document.querySelectorAll('.win-close').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const win = btn.dataset.win;
       if (win === 'hackSession' && state.phase === 'hacking') {
-        endHack(state); // closing hack = day ends
+        endHack(state);
       } else if (win === 'activityLog') {
         state.windows.activityLog = false;
         state.activityClosedByUser = true;
+      } else if (win === 'shop') {
+        state.windows.shop = false;
       }
     });
   });

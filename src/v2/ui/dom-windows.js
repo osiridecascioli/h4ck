@@ -8,6 +8,7 @@ const WIN_MAP = {
   hackSession: 'hack-session',
   exploitRunner: 'exploit-runner',
   activityLog: 'activity-log',
+  shop: 'shop-window',
 };
 
 /** Previous state for diff-based updates. */

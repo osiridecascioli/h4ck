@@ -1,0 +1,136 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  UPGRADES, isOwned, reqMet, getUpgradeStatus, buyUpgrade,
+} from '../src/v2/upgrades.js';
+import { createStateV2 } from '../src/v2/state.js';
+
+describe('UPGRADES', () => {
+  it('contiene almeno 15 upgrade', () => {
+    assert.ok(UPGRADES.length >= 15);
+  });
+
+  it('ogni upgrade ha id, name, desc, cost, cat, key', () => {
+    for (const u of UPGRADES) {
+      assert.ok(u.id, `missing id`);
+      assert.ok(u.name, `missing name on ${u.id}`);
+      assert.ok(u.cost > 0, `cost <= 0 on ${u.id}`);
+      assert.ok(u.cat, `missing cat on ${u.id}`);
+      assert.ok(u.key, `missing key on ${u.id}`);
+    }
+  });
+
+  it('id sono univoci', () => {
+    const ids = UPGRADES.map((u) => u.id);
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  it('ogni req punta a un id valido', () => {
+    for (const u of UPGRADES) {
+      if (u.req) {
+        assert.ok(UPGRADES.find((r) => r.id === u.req),
+          `${u.id} req ${u.req} non trovato`);
+      }
+    }
+  });
+});
+
+describe('isOwned', () => {
+  it('CPU 0 → cpu_1 non owned', () => {
+    assert.equal(isOwned({ cpu: 0 }, UPGRADES.find((u) => u.id === 'cpu_1')), false);
+  });
+
+  it('CPU 1 → cpu_1 owned', () => {
+    assert.equal(isOwned({ cpu: 1 }, UPGRADES.find((u) => u.id === 'cpu_1')), true);
+  });
+
+  it('flag: webAccess false → non owned', () => {
+    assert.equal(isOwned({ webAccess: false }, UPGRADES.find((u) => u.id === 'web')), false);
+  });
+
+  it('flag: webAccess true → owned', () => {
+    assert.equal(isOwned({ webAccess: true }, UPGRADES.find((u) => u.id === 'web')), true);
+  });
+});
+
+describe('reqMet', () => {
+  it('no req → sempre true', () => {
+    assert.equal(reqMet({}, UPGRADES.find((u) => u.id === 'cpu_1')), true);
+  });
+
+  it('cpu_2 richiede cpu_1 → false senza', () => {
+    assert.equal(reqMet({ cpu: 0 }, UPGRADES.find((u) => u.id === 'cpu_2')), false);
+  });
+
+  it('cpu_2 richiede cpu_1 → true con cpu ≥ 1', () => {
+    assert.equal(reqMet({ cpu: 1 }, UPGRADES.find((u) => u.id === 'cpu_2')), true);
+  });
+
+  it('macro_1 richiede ram_1', () => {
+    assert.equal(reqMet({ ram: 0 }, UPGRADES.find((u) => u.id === 'macro_1')), false);
+    assert.equal(reqMet({ ram: 1 }, UPGRADES.find((u) => u.id === 'macro_1')), true);
+  });
+});
+
+describe('getUpgradeStatus', () => {
+  it('owned', () => {
+    const s = createStateV2();
+    s.upgrades.cpu = 1;
+    assert.equal(getUpgradeStatus(s.upgrades, 10000, UPGRADES.find((u) => u.id === 'cpu_1')), 'owned');
+  });
+
+  it('locked (req not met)', () => {
+    const s = createStateV2();
+    assert.equal(getUpgradeStatus(s.upgrades, 10000, UPGRADES.find((u) => u.id === 'cpu_2')), 'locked');
+  });
+
+  it('available (req met + enough money)', () => {
+    const s = createStateV2();
+    assert.equal(getUpgradeStatus(s.upgrades, 10000, UPGRADES.find((u) => u.id === 'cpu_1')), 'available');
+  });
+
+  it('expensive (req met, not enough money)', () => {
+    const s = createStateV2();
+    assert.equal(getUpgradeStatus(s.upgrades, 100, UPGRADES.find((u) => u.id === 'cpu_1')), 'expensive');
+  });
+});
+
+describe('buyUpgrade', () => {
+  it('acquisto riuscito: scala money, imposta level', () => {
+    const s = createStateV2();
+    s.money = 5000;
+    const upg = UPGRADES.find((u) => u.id === 'cpu_1');
+    const ok = buyUpgrade(s, upg);
+    assert.equal(ok, true);
+    assert.equal(s.money, 2500);
+    assert.equal(s.upgrades.cpu, 1);
+  });
+
+  it('acquisto flag: webAccess', () => {
+    const s = createStateV2();
+    s.money = 2000;
+    const upg = UPGRADES.find((u) => u.id === 'web');
+    assert.equal(buyUpgrade(s, upg), true);
+    assert.equal(s.upgrades.webAccess, true);
+    assert.equal(s.money, 800);
+  });
+
+  it('già owned → false', () => {
+    const s = createStateV2();
+    s.money = 5000;
+    s.upgrades.cpu = 1;
+    assert.equal(buyUpgrade(s, UPGRADES.find((u) => u.id === 'cpu_1')), false);
+  });
+
+  it('req non soddisfatto → false', () => {
+    const s = createStateV2();
+    s.money = 50000;
+    assert.equal(buyUpgrade(s, UPGRADES.find((u) => u.id === 'cpu_2')), false);
+  });
+
+  it('soldi insufficienti → false', () => {
+    const s = createStateV2();
+    s.money = 100;
+    assert.equal(buyUpgrade(s, UPGRADES.find((u) => u.id === 'cpu_1')), false);
+  });
+});

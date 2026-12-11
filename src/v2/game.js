@@ -9,6 +9,7 @@ import { updateTickerDom } from './ui/dom-ticker.js';
 import { renderGameplay } from './ui/dom-render.js';
 import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
 import { syncWindows } from './ui/dom-windows.js';
+import { renderShop } from './ui/dom-shop.js';
 
 const LOG_INTERVAL = 250;
 const SPLASH_AUTO_CLOSE_MS = 500;
@@ -77,8 +78,9 @@ export function renderV2(state) {
     renderEarningsLog(state);
   }
 
-  // Desktop phase: earnings log still renders if activity_log is open
-  if (state.phase === 'desktop' && state.windows.activityLog) {
-    renderEarningsLog(state);
+  // Desktop phase
+  if (state.phase === 'desktop') {
+    if (state.windows.activityLog) renderEarningsLog(state);
+    if (state.windows.shop) renderShop(state);
   }
 }
