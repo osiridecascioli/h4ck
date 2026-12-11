@@ -161,7 +161,17 @@
   left: 46px; top: 146px;
   width: 260px; height: 330px;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
 }
+#exploit-runner .win-body {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+#exploit-runner .win-body::-webkit-scrollbar { width: 4px; }
+#exploit-runner .win-body::-webkit-scrollbar-thumb { background: #333; }
+#exploit-runner .win-body::-webkit-scrollbar-track { background: transparent; }
 #exploit-runner .log-line {
   font-size: 9px;
   color: rgba(0,190,55,0.55);
