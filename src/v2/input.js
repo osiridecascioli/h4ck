@@ -42,7 +42,13 @@ export function initInputV2(state) {
   // Desktop icon: shop
   document.getElementById('icon-shop').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
-    state.windows.shop = !state.windows.shop; // toggle
+    state.windows.shop = !state.windows.shop;
+  });
+
+  // Desktop icon: jobs
+  document.getElementById('icon-jobs').addEventListener('click', () => {
+    if (state.phase !== 'desktop') return;
+    state.windows.jobs = !state.windows.jobs;
   });
 
   // Window close buttons
@@ -59,6 +65,8 @@ export function initInputV2(state) {
         state.windows.shop = false;
       } else if (win === 'miner') {
         state.windows.miner = false;
+      } else if (win === 'jobs') {
+        state.windows.jobs = false;
       }
     });
   });

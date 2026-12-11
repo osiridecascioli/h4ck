@@ -13,6 +13,7 @@ import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
 import { syncWindows } from './ui/dom-windows.js';
 import { renderShop } from './ui/dom-shop.js';
 import { renderMiner } from './ui/dom-miner.js';
+import { renderJobs } from './ui/dom-jobs.js';
 
 const LOG_INTERVAL = 250;
 const SPLASH_AUTO_CLOSE_MS = 500;
@@ -98,5 +99,6 @@ export function renderV2(state) {
     if (state.windows.activityLog) renderEarningsLog(state);
     if (state.windows.shop) renderShop(state);
     if (state.windows.miner) renderMiner(state);
+    if (state.windows.jobs) renderJobs(state);
   }
 }

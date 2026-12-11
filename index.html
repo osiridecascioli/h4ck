@@ -60,13 +60,16 @@
         <div class="desktop-icon hidden" id="icon-shop" style="top:170px" data-action="shop">
           <span class="icon-emoji">🛒</span><span class="icon-label">shop</span>
         </div>
-        <div class="desktop-icon" id="icon-music" style="top:260px">
+        <div class="desktop-icon hidden" id="icon-jobs" style="top:240px" data-action="jobs">
+          <span class="icon-emoji">📋</span><span class="icon-label">jobs</span>
+        </div>
+        <div class="desktop-icon" id="icon-music" style="top:310px">
           <span class="icon-emoji">🎵</span><span class="icon-label">music</span>
         </div>
-        <div class="desktop-icon" id="icon-settings" style="top:330px">
+        <div class="desktop-icon" id="icon-settings" style="top:380px">
           <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
         </div>
-        <div class="desktop-icon" id="icon-trash" style="top:400px">
+        <div class="desktop-icon" id="icon-trash" style="top:440px">
           <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
         </div>
 
@@ -100,6 +103,14 @@
             <span class="win-close" data-win="shop">×</span>
           </div>
           <div class="win-body" id="shop-list"></div>
+        </div>
+
+        <div class="terminal-window hidden" id="jobs-window">
+          <div class="title-bar">
+            <span class="title-text">available_jobs</span>
+            <span class="win-close" data-win="jobs">×</span>
+          </div>
+          <div class="win-body" id="jobs-list"></div>
         </div>
 
         <div class="terminal-window hidden" id="miner-window">

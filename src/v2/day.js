@@ -36,7 +36,8 @@ export function startHack(state) {
   // Open windows (respect user's choice for activity)
   state.windows.hackSession = true;
   state.windows.exploitRunner = true;
-  state.windows.shop = false; // close shop during hack
+  state.windows.shop = false;
+  state.windows.jobs = false;
   if (!state.activityClosedByUser) {
     state.windows.activityLog = true;
   }
@@ -84,6 +85,7 @@ export function endHack(state) {
 
   // Unlock desktop icons
   state.icons.activityLog = true;
+  state.icons.jobs = true;
   if (state.day >= 2) {
     state.icons.shop = true;
   }

@@ -268,6 +268,26 @@
 .shop-locked .shop-price { color: #666; font-size: 9px; font-weight: normal; }
 .shop-expensive .shop-price { color: #ff4444; }
 
+/* jobs (available_jobs) */
+#jobs-window {
+  left: 300px; top: 120px;
+  width: 280px; height: auto;
+  z-index: 5;
+}
+#jobs-list { padding: 4px; }
+.jobs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.jobs-icon { font-size: 14px; }
+.jobs-name { color: #ccc; font-weight: bold; width: 50px; }
+.jobs-sym { color: #888; width: 60px; }
+.jobs-reward { color: #00ff41; font-weight: bold; }
+
 /* cryptominer */
 #miner-window {
   left: 46px; top: 60px;

@@ -11,6 +11,7 @@ import { initTickerDom } from './v2/ui/dom-ticker.js';
 import { initAdminDom } from './v2/ui/dom-admin.js';
 import { initShopDom } from './v2/ui/dom-shop.js';
 import { initMinerDom } from './v2/ui/dom-miner.js';
+import { initJobsDom } from './v2/ui/dom-jobs.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -45,6 +46,7 @@ initTickerDom();
 initAdminDom(state);
 initShopDom();
 initMinerDom();
+initJobsDom();
 initInputV2(state);
 
 // --- Game Loop (resilient) ---

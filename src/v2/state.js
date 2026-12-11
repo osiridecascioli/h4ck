@@ -141,6 +141,7 @@ export function createStateV2() {
       activityLog: false,
       shop: false,
       miner: false,
+      jobs: false,
     },
     walletVisible: false,  // appears after first hack day
     walletDisplay: 0,      // shown amount (updates only at day end)
@@ -150,6 +151,7 @@ export function createStateV2() {
     icons: {
       activityLog: false,  // appears after day 1
       shop: false,         // appears after day 2
+      jobs: false,         // appears after day 1
     },
 
     // Admin

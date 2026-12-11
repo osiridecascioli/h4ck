@@ -10,6 +10,7 @@ const WIN_MAP = {
   activityLog: 'activity-log',
   shop: 'shop-window',
   miner: 'miner-window',
+  jobs: 'jobs-window',
 };
 
 /** Previous state for diff-based updates. */
@@ -62,6 +63,7 @@ export function syncWindows(state) {
   // Unlockable desktop icons
   syncIcon('icon-activity', state.icons.activityLog);
   syncIcon('icon-shop', state.icons.shop);
+  syncIcon('icon-jobs', state.icons.jobs);
 
   // PC upgrade: laptop → desktop monitor
   const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
