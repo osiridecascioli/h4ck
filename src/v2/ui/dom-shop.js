@@ -8,6 +8,7 @@ import {
 import { playUpgradeBuy } from '../../audio.js';
 import { attachTooltip } from './tooltip.js';
 import { logPurchase } from '../data/run-log.js';
+import { runReboot } from './dom-reboot.js';
 
 let container = null;
 let prevHash = '';
@@ -70,12 +71,19 @@ export function renderShop(state) {
 
     if (status === 'available') {
       row.addEventListener('click', () => {
+        const wasPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
         if (buyUpgrade(state, upg)) {
           playUpgradeBuy();
           state.walletDisplay = state.money;
           addPurchaseLine(state, upg);
           logPurchase(state.day, upg.id, upg.cost);
           renderShop(state);
+          // Trigger reboot if PC upgrade just activated
+          const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
+          if (isPc && !wasPc) {
+            state.paused = true;
+            runReboot(state.upgrades, () => { state.paused = false; });
+          }
         }
       });
     }

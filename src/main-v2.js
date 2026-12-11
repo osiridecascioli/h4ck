@@ -13,6 +13,7 @@ import { initShopDom } from './v2/ui/dom-shop.js';
 import { initMinerDom } from './v2/ui/dom-miner.js';
 import { initJobsDom } from './v2/ui/dom-jobs.js';
 import { initTooltip } from './v2/ui/tooltip.js';
+import { initRebootDom } from './v2/ui/dom-reboot.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -49,6 +50,7 @@ initShopDom();
 initMinerDom();
 initJobsDom();
 initTooltip();
+initRebootDom();
 initInputV2(state);
 
 // --- Game Loop (resilient) ---

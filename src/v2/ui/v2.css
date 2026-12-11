@@ -550,6 +550,43 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 }
 #splash-bar .pct-done { color: #00ff41; }
 
+/* === Reboot overlay === */
+#reboot-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 80px;
+}
+.reboot-line {
+  font-size: 14px;
+  color: #e0e0e0;
+  line-height: 24px;
+}
+.reboot-ready {
+  color: #00ff41;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.reboot-bar {
+  width: 300px;
+  height: 12px;
+  background: #222;
+  margin: 8px 0;
+}
+.reboot-fill {
+  height: 100%;
+  width: 0;
+  background: #00ff41;
+  animation: reboot-progress 1.5s linear forwards;
+}
+@keyframes reboot-progress {
+  to { width: 100%; }
+}
+
 /* === Pause overlay === */
 #pause-overlay {
   position: absolute;
