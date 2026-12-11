@@ -10,7 +10,7 @@ import { updateTickerDom } from './ui/dom-ticker.js';
 import { renderGameplay } from './ui/dom-render.js';
 import { renderExploitLog, renderEarningsLog } from './ui/dom-logs.js';
 import { syncWindows } from './ui/dom-windows.js';
-import { renderShop } from './ui/dom-shop.js';
+import { renderRig } from './ui/dom-rig.js';
 import { renderMiner } from './ui/dom-miner.js';
 import { renderJobs } from './ui/dom-jobs.js';
 
@@ -96,7 +96,7 @@ export function renderV2(state) {
   // Desktop phase
   if (state.phase === 'desktop') {
     if (state.windows.activityLog) renderEarningsLog(state);
-    if (state.windows.shop) renderShop(state);
+    if (state.windows.shop) renderRig(state);
     if (state.windows.miner) renderMiner(state);
     if (state.windows.jobs) renderJobs(state);
   }
