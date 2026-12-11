@@ -33,7 +33,7 @@ export function renderJobs(state) {
     groups.get(v).push(j);
   }
 
-  let html = '';
+  let html = '<table class="jobs-table">';
   for (const [variant, jobs] of groups) {
     const icon = VARIANT_ICON[variant] || '?';
     const symMin = Math.min(...jobs.map((j) => j.symbols));
@@ -42,12 +42,13 @@ export function renderJobs(state) {
     const rewMax = Math.max(...jobs.map((j) => j.reward));
     const symStr = symMin === symMax ? `${symMin} sym` : `${symMin}-${symMax} sym`;
     const rewStr = rewMin === rewMax ? `$${rewMin}` : `$${rewMin}-${rewMax}`;
-    html += `<div class="jobs-row">`
-      + `<span class="jobs-icon">${icon}</span>`
-      + `<span class="jobs-name">${variant.toUpperCase()}</span>`
-      + `<span class="jobs-sym">${symStr}</span>`
-      + `<span class="jobs-reward">${rewStr}</span>`
-      + `</div>`;
+    html += `<tr>`
+      + `<td class="jobs-icon">${icon}</td>`
+      + `<td class="jobs-name">${variant.toUpperCase()}</td>`
+      + `<td class="jobs-sym">${symStr}</td>`
+      + `<td class="jobs-reward">${rewStr}</td>`
+      + `</tr>`;
   }
+  html += '</table>';
   listEl.innerHTML = html;
 }

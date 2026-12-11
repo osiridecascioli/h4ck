@@ -278,18 +278,17 @@
   z-index: 5;
 }
 #jobs-list { padding: 4px; }
-.jobs-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 4px;
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 11px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
 }
-.jobs-icon { font-size: 14px; }
-.jobs-name { color: #ccc; font-weight: bold; width: 50px; }
-.jobs-sym { color: #888; width: 60px; }
-.jobs-reward { color: #00ff41; font-weight: bold; }
+.jobs-table td { padding: 3px 4px; vertical-align: middle; }
+.jobs-table tr { border-bottom: 1px solid rgba(255,255,255,0.05); }
+td.jobs-icon { width: 20px; text-align: center; font-size: 14px; }
+td.jobs-name { color: #ccc; font-weight: bold; }
+td.jobs-sym { color: #888; text-align: right; }
+td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 
 /* cryptominer */
 #miner-window {
