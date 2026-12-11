@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  UPGRADES, isOwned, reqMet, getUpgradeStatus, buyUpgrade,
+  UPGRADES, isOwned, reqMet, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
 } from '../src/v2/upgrades.js';
 import { createStateV2 } from '../src/v2/state.js';
 
@@ -10,13 +10,15 @@ describe('UPGRADES', () => {
     assert.ok(UPGRADES.length >= 15);
   });
 
-  it('ogni upgrade ha id, name, desc, cost, cat, key', () => {
+  it('ogni upgrade ha id, name, desc, cost, category, key, icon', () => {
     for (const u of UPGRADES) {
       assert.ok(u.id, `missing id`);
       assert.ok(u.name, `missing name on ${u.id}`);
       assert.ok(u.cost > 0, `cost <= 0 on ${u.id}`);
-      assert.ok(u.cat, `missing cat on ${u.id}`);
+      assert.ok(u.category, `missing category on ${u.id}`);
       assert.ok(u.key, `missing key on ${u.id}`);
+      assert.ok(u.icon, `missing icon on ${u.id}`);
+      assert.ok(u.tooltipDesc, `missing tooltipDesc on ${u.id}`);
     }
   });
 
@@ -25,13 +27,17 @@ describe('UPGRADES', () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it('ogni req punta a un id valido', () => {
+  it('ogni requires punta a un id valido', () => {
     for (const u of UPGRADES) {
-      if (u.req) {
-        assert.ok(UPGRADES.find((r) => r.id === u.req),
-          `${u.id} req ${u.req} non trovato`);
+      if (u.requires) {
+        assert.ok(UPGRADES.find((r) => r.id === u.requires),
+          `${u.id} requires ${u.requires} non trovato`);
       }
     }
+  });
+
+  it('no macro upgrades (merged into decoder)', () => {
+    assert.ok(!UPGRADES.some((u) => u.key === 'macro'));
   });
 });
 
@@ -54,7 +60,7 @@ describe('isOwned', () => {
 });
 
 describe('reqMet', () => {
-  it('no req → sempre true', () => {
+  it('no requires → sempre true', () => {
     assert.equal(reqMet({}, UPGRADES.find((u) => u.id === 'cpu_1')), true);
   });
 
@@ -66,9 +72,36 @@ describe('reqMet', () => {
     assert.equal(reqMet({ cpu: 1 }, UPGRADES.find((u) => u.id === 'cpu_2')), true);
   });
 
-  it('macro_1 richiede ram_1', () => {
-    assert.equal(reqMet({ ram: 0 }, UPGRADES.find((u) => u.id === 'macro_1')), false);
-    assert.equal(reqMet({ ram: 1 }, UPGRADES.find((u) => u.id === 'macro_1')), true);
+  it('decoder_1 richiede ram_1', () => {
+    assert.equal(reqMet({ ram: 0 }, UPGRADES.find((u) => u.id === 'decoder_1')), false);
+    assert.equal(reqMet({ ram: 1 }, UPGRADES.find((u) => u.id === 'decoder_1')), true);
+  });
+});
+
+describe('getVisibleUpgrades', () => {
+  it('day 1 → solo hardware (CPU + RAM)', () => {
+    const vis = getVisibleUpgrades(1);
+    assert.ok(vis.every((u) => u.category === 'hardware'));
+    assert.equal(vis.length, 6);
+  });
+
+  it('day 2 → + network + decoder', () => {
+    const vis = getVisibleUpgrades(2);
+    assert.ok(vis.some((u) => u.category === 'network'));
+    assert.ok(vis.some((u) => u.key === 'decoder'));
+  });
+
+  it('day 3 → + VPN, overclock, cryptominer', () => {
+    const vis = getVisibleUpgrades(3);
+    assert.ok(vis.some((u) => u.key === 'vpn'));
+    assert.ok(vis.some((u) => u.key === 'overclock'));
+    assert.ok(vis.some((u) => u.key === 'cryptominer'));
+  });
+
+  it('day 4 → botnet visible', () => {
+    const vis = getVisibleUpgrades(4);
+    assert.ok(vis.some((u) => u.key === 'botnet'));
+    assert.equal(vis.length, UPGRADES.length);
   });
 });
 

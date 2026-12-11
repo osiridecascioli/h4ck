@@ -2,7 +2,9 @@
  * Shop window (darknet_market) DOM rendering.
  * Renders upgrade list with status: available, owned, locked, expensive.
  */
-import { UPGRADES, getUpgradeStatus, buyUpgrade } from '../upgrades.js';
+import {
+  UPGRADES, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
+} from '../upgrades.js';
 import { playUpgradeBuy } from '../../audio.js';
 
 let container = null;
@@ -25,14 +27,15 @@ export function renderShop(state) {
   prevHash = hash;
   container.innerHTML = '';
 
-  for (const upg of UPGRADES) {
+  const visible = getVisibleUpgrades(state.day);
+  for (const upg of visible) {
     const status = getUpgradeStatus(state.upgrades, state.money, upg);
     const row = document.createElement('div');
     row.className = `shop-row shop-${status}`;
 
     const info = document.createElement('div');
     info.className = 'shop-info';
-    info.innerHTML = `<span class="shop-name">${upg.name}</span>`
+    info.innerHTML = `<span class="shop-name">${upg.icon} ${upg.name}</span>`
       + `<span class="shop-desc">${upg.desc}</span>`;
 
     const price = document.createElement('div');
@@ -41,7 +44,7 @@ export function renderShop(state) {
     if (status === 'owned') {
       price.textContent = 'OWNED';
     } else if (status === 'locked') {
-      const req = UPGRADES.find((u) => u.id === upg.req);
+      const req = UPGRADES.find((u) => u.id === upg.requires);
       price.textContent = `Req: ${req ? req.name : '?'}`;
     } else {
       price.textContent = `$${upg.cost.toLocaleString()}`;
@@ -64,9 +67,9 @@ export function renderShop(state) {
   }
 }
 
-/** Build a hash string from money + upgrades to detect changes. */
+/** Build a hash string from money + upgrades + day to detect changes. */
 function buildHash(state) {
   const u = state.upgrades;
-  return `${state.money}:${u.cpu}${u.ram}${u.webAccess}${u.dnsAccess}`
-    + `${u.macro}${u.cryptominer}${u.botnet}${u.vpn}${u.decoder}${u.overclock}`;
+  return `${state.money}:${state.day}:${u.cpu}${u.ram}${u.webAccess}${u.dnsAccess}`
+    + `${u.decoder}${u.cryptominer}${u.botnet}${u.vpn}${u.overclock}`;
 }
