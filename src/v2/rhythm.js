@@ -5,6 +5,7 @@
 import { RHYTHM_SYMBOLS, KEY_MAP, HACK_OPS, COOLDOWN_MS } from './state.js';
 import { pickRandomJob, rollReward } from './jobs.js';
 import { makeDynamicNews } from '../ui/ticker-news.js';
+import { logHack } from './data/run-log.js';
 
 const MAX_LOG = 24;
 const AUTO_STEP_MS = 150;
@@ -173,6 +174,7 @@ function applyHit(state) {
   addExploitLines(state);
   addEarningsLine(state, reward);
   pushTickerNews(state);
+  if (state.job) logHack(state.day, state.job.type, state.job.name, true, reward);
 
   // Pick next job and spawn new sequence
   const prevId = state.job ? state.job.type.id : null;

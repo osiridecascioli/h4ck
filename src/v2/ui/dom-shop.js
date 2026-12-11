@@ -7,6 +7,7 @@ import {
 } from '../upgrades.js';
 import { playUpgradeBuy } from '../../audio.js';
 import { attachTooltip } from './tooltip.js';
+import { logPurchase } from '../data/run-log.js';
 
 let container = null;
 let prevHash = '';
@@ -73,6 +74,7 @@ export function renderShop(state) {
           playUpgradeBuy();
           state.walletDisplay = state.money;
           addPurchaseLine(state, upg);
+          logPurchase(state.day, upg.id, upg.cost);
           renderShop(state);
         }
       });

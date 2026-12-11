@@ -5,6 +5,7 @@
 import { getDayDuration } from './state.js';
 import { spawnSequence, seedLog } from './rhythm.js';
 import { buildJobPool, pickRandomJob } from './jobs.js';
+import { resetRunLog } from './data/run-log.js';
 import { playDayChange } from '../audio.js';
 
 /**
@@ -14,6 +15,7 @@ import { playDayChange } from '../audio.js';
  */
 export function startHack(state) {
   state.day += 1;
+  if (state.day === 1) resetRunLog();
   state.dayTimer = getDayDuration(state.upgrades.cpu);
   state.dayMoney = 0;
   state.dayHits = 0;

@@ -2,6 +2,7 @@
  * DOM window & icon visibility sync.
  * Maps state.windows/icons/wallet to DOM hidden classes.
  */
+import { logWindow } from '../data/run-log.js';
 
 /** Map of window IDs → DOM element IDs. */
 const WIN_MAP = {
@@ -28,6 +29,7 @@ export function syncWindows(state) {
     if (prev[key] !== visible) {
       const el = document.getElementById(elId);
       if (el) el.classList.toggle('hidden', !visible);
+      logWindow(key, visible ? 'open' : 'close');
       prev[key] = visible;
     }
   }
