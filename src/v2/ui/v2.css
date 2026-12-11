@@ -70,7 +70,7 @@
 /* === Timer bar (inside hack_session) === */
 #timer-bar {
   position: absolute;
-  top: 80px; left: 135px;
+  top: 72px; left: 135px;
   right: 130px; height: 5px;
   background: rgba(255,255,255,0.06);
 }
@@ -82,7 +82,7 @@
 }
 #timer-text {
   position: absolute;
-  top: 86px; left: 135px;
+  top: 78px; left: 135px;
   font-size: 14px;
   font-weight: bold;
   color: #00e5ff;
@@ -389,6 +389,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   gap: 8px;
   height: 20px;
   align-items: center;
+  margin-top: 4px;
 }
 #seq-dots .dot {
   width: 8px; height: 8px;
