@@ -262,6 +262,9 @@
   color: #00ff41;
   font-size: 11px;
 }
+#shop-list::-webkit-scrollbar { width: 4px; }
+#shop-list::-webkit-scrollbar-thumb { background: #333; }
+#shop-list::-webkit-scrollbar-track { background: transparent; }
 .shop-owned .shop-name { color: #555; }
 .shop-owned .shop-price { color: #555; }
 .shop-locked .shop-name { color: #555; }
