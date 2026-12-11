@@ -164,10 +164,13 @@ function addExploitLines(state) {
   }
 }
 
-/** Add one earnings line per completed sequence. */
+/** Add one earnings line per completed sequence (with variant icon). */
 function addEarningsLine(state, reward) {
-  const verb = RESULT_VERBS[Math.floor(Math.random() * RESULT_VERBS.length)];
-  state.earningsLog.push({ verb, reward });
+  const variant = state.job ? state.job.type.variant : 'mail';
+  const verbs = VARIANT_VERBS[variant] || VARIANT_VERBS.mail;
+  const verb = verbs[Math.floor(Math.random() * verbs.length)];
+  const icon = VARIANT_ICON[variant] || '✉';
+  state.earningsLog.push({ verb: `${icon} ${verb}`, reward });
 }
 
 /**
@@ -209,9 +212,13 @@ const TECHNO_LINES = [
   'PORT 443 OPEN — TLS 1.2 HANDSHAKE',
 ];
 
-/** Result verbs (the final line of each hack). */
-const RESULT_VERBS = [
-  'EXTRACTING DATA', 'CRACKING HASH', 'SPOOFING AUTH',
-  'DUMPING RECORDS', 'INJECTING PAYLOAD', 'EXFIL COMPLETE',
-];
+/** Variant icons for activity log. */
+const VARIANT_ICON = { mail: '✉', web: '🌐', dns: '⚡' };
+
+/** Result verbs by variant — player associates verbs to job type. */
+const VARIANT_VERBS = {
+  mail: ['SPOOFING AUTH', 'EXTRACTING INBOX', 'DUMPING MAILBOX', 'CRACKING SMTP'],
+  web: ['INJECTING PAYLOAD', 'DEFACING PAGE', 'EXFIL DB DUMP', 'XSS DEPLOYED'],
+  dns: ['POISONING CACHE', 'HIJACKING ZONE', 'REROUTING NS', 'SPOOFING RECORDS'],
+};
 
