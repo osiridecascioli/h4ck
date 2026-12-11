@@ -28,6 +28,7 @@ export function initSplashDom() {
     overlay: document.getElementById('splash-overlay'),
     lines: document.getElementById('splash-lines'),
     bar: document.getElementById('splash-bar'),
+    prompt: document.getElementById('splash-prompt'),
   };
 }
 
@@ -76,6 +77,10 @@ export function renderSplashDom(splash) {
   const pctClass = pct >= 1 ? ' pct-done' : '';
   el.bar.innerHTML = `[${bar}] <span class="${pctClass}">${percent}</span>`;
 
+  // Show "PRESS ENTER" prompt when ready
+  if (splash.ready && el.prompt) {
+    el.prompt.classList.remove('hidden');
+  }
 }
 
 /** Hide the splash overlay. */

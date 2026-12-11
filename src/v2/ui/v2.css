@@ -599,6 +599,16 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   margin-top: 10px;
 }
 #splash-bar .pct-done { color: #00ff41; }
+#splash-prompt {
+  margin-top: 18px;
+  font-size: 15px;
+  color: #00ff41;
+  animation: blink-cursor 0.8s step-end infinite;
+}
+#splash-prompt.hidden { display: none; }
+@keyframes blink-cursor {
+  50% { opacity: 0; }
+}
 
 /* === Reboot overlay === */
 #reboot-overlay {

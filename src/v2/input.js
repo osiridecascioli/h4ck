@@ -7,6 +7,7 @@ import { checkKey, checkButton } from './rhythm.js';
 import { startHack, endHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
 import { resetLogCounts } from './ui/dom-logs.js';
+import { hideSplash } from './ui/dom-splash.js';
 
 /**
  * Wire up all DOM event listeners.
@@ -24,15 +25,20 @@ export function initInputV2(state) {
     });
   });
 
-  // Desktop icon: hack (first click also inits audio + boot sound)
-  let audioReady = false;
+  // Splash dismiss: click or Enter inits audio + boot sound
+  function dismissSplash() {
+    if (state.phase !== 'splash' || !state.splash.ready) return;
+    initAudio();
+    playBootSequence();
+    hideSplash();
+    state.phase = 'desktop';
+  }
+
+  document.getElementById('splash-overlay').addEventListener('click', dismissSplash);
+
+  // Desktop icon: hack
   document.getElementById('icon-hack').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
-    if (!audioReady) {
-      initAudio();
-      playBootSequence();
-      audioReady = true;
-    }
     resetLogCounts();
     startHack(state);
   });
@@ -89,7 +95,14 @@ export function handleKeydownV2(state, e) {
     return;
   }
 
-  // Splash: no keyboard input (auto-closes)
+  // Splash: Enter or Space dismisses
+  if (state.phase === 'splash') {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      dismissSplash();
+    }
+    return;
+  }
 
   if (state.phase === 'hacking') {
     if (state.paused) return;

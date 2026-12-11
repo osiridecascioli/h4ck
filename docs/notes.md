@@ -336,7 +336,7 @@ Niente più azioni come risorsa. Il giorno dura **10 secondi reali** (base). Il 
 ### Desktop come hub (DECISO, 2026-12-10)
 
 Non esiste più una schermata "day-end". Il desktop è l'hub:
-- Splash → desktop → click hack → gameplay → timer scade → desktop
+- Splash (Enter/click → init audio + boot beep) → desktop → click hack → gameplay → timer scade → desktop
 - Il "giorno" avanza quando il giocatore clicca hack
 - Il giocatore decide quando ripartire (tempo per guardare, comprare, esplorare)
 - Icone placeholder sul desktop (cestino, note, music, settings) per dare vita

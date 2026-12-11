@@ -15,7 +15,6 @@ import { renderMiner } from './ui/dom-miner.js';
 import { renderJobs } from './ui/dom-jobs.js';
 
 const LOG_INTERVAL = 250;
-const SPLASH_AUTO_CLOSE_MS = 500;
 
 /**
  * Update v2 game state.
@@ -27,14 +26,7 @@ export function updateV2(state, dt) {
 
   if (state.phase === 'splash') {
     updateSplashDom(state.splash, dt);
-    // Auto-close splash after ready + delay
-    if (state.splash.ready) {
-      state.splash.closeTimer = (state.splash.closeTimer || 0) + dt;
-      if (state.splash.closeTimer >= SPLASH_AUTO_CLOSE_MS) {
-        hideSplash();
-        state.phase = 'desktop';
-      }
-    }
+    // Splash waits for user gesture (Enter/click) — see input.js
     return;
   }
 

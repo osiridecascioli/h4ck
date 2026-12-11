@@ -305,7 +305,7 @@ Nomi canonici, usare questi in tutti i prompt e nel codice.
 
 | Schermata | Cosa vedi | Stato nel codice |
 |-----------|-----------|-----------------|
-| **SPLASH** | Boot sequence all'avvio | _(non ancora implementata)_ |
+| **SPLASH** | Boot sequence all'avvio, richiede Enter/click per proseguire (gesto utente per audio) | `phase === 'splash'` |
 | **IDLE** | Job a sinistra, terminale in attesa a destra. Con 0 azioni: messaggio + bottone End Day | `hack === null` |
 | **MEMORIZE** | Pattern visibile, timer che scorre | `hack.phase === 'memorize'` |
 | **CHOOSE** | Opzioni visibili, pattern nascosto | `hack.phase === 'choose'` |
