@@ -243,6 +243,13 @@
   min-height: 0;
   padding: 4px;
 }
+.shop-separator {
+  text-align: center;
+  font-size: 9px;
+  color: #555;
+  padding: 6px 0 2px;
+  letter-spacing: 1px;
+}
 .shop-row {
   display: flex;
   justify-content: space-between;

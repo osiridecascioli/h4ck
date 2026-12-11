@@ -1,6 +1,6 @@
 /**
  * Shop window (darknet_market) DOM rendering.
- * Renders upgrade list with status: available, owned, locked, expensive.
+ * Category separators, 4 visual states, icons from upgrade data.
  */
 import {
   UPGRADES, getUpgradeStatus, getVisibleUpgrades, buyUpgrade,
@@ -15,9 +15,11 @@ export function initShopDom() {
   container = document.getElementById('shop-list');
 }
 
+/** Category display names. */
+const CAT_LABEL = { hardware: 'HARDWARE', network: 'NETWORK', software: 'SOFTWARE' };
+
 /**
- * Render the shop list. Called each frame when shop is visible.
- * Uses a hash to avoid unnecessary DOM rebuilds.
+ * Render the shop list with category separators.
  * @param {object} state
  */
 export function renderShop(state) {
@@ -28,21 +30,32 @@ export function renderShop(state) {
   container.innerHTML = '';
 
   const visible = getVisibleUpgrades(state.day);
+  let lastCat = '';
+
   for (const upg of visible) {
+    // Category separator
+    if (upg.category !== lastCat) {
+      lastCat = upg.category;
+      const sep = document.createElement('div');
+      sep.className = 'shop-separator';
+      sep.textContent = `── ${CAT_LABEL[lastCat] || lastCat} ──`;
+      container.appendChild(sep);
+    }
+
     const status = getUpgradeStatus(state.upgrades, state.money, upg);
     const row = document.createElement('div');
     row.className = `shop-row shop-${status}`;
 
     const info = document.createElement('div');
     info.className = 'shop-info';
-    info.innerHTML = `<span class="shop-name">${upg.icon} ${upg.name}</span>`
+    const nameIcon = status === 'locked' ? '🔒' : upg.icon;
+    info.innerHTML = `<span class="shop-name">${nameIcon} ${upg.name}</span>`
       + `<span class="shop-desc">${upg.desc}</span>`;
 
     const price = document.createElement('div');
     price.className = 'shop-price';
-
     if (status === 'owned') {
-      price.textContent = 'OWNED';
+      price.textContent = '✓ OWNED';
     } else if (status === 'locked') {
       const req = UPGRADES.find((u) => u.id === upg.requires);
       price.textContent = `Req: ${req ? req.name : '?'}`;
@@ -58,6 +71,7 @@ export function renderShop(state) {
         if (buyUpgrade(state, upg)) {
           playUpgradeBuy();
           state.walletDisplay = state.money;
+          addPurchaseLine(state, upg);
           renderShop(state);
         }
       });
@@ -65,6 +79,14 @@ export function renderShop(state) {
 
     container.appendChild(row);
   }
+}
+
+/** Add purchase line to activity log (amber). */
+function addPurchaseLine(state, upg) {
+  state.earningsLog.push({
+    text: `🔧 INSTALLED ${upg.name}... -$${upg.cost.toLocaleString()}`,
+    purchase: true,
+  });
 }
 
 /** Build a hash string from money + upgrades + day to detect changes. */

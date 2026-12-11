@@ -119,6 +119,9 @@ function appendEarningsLine(container, entry) {
   if (entry.summary) {
     div.className = 'log-line summary';
     div.textContent = entry.text;
+  } else if (entry.purchase) {
+    div.className = 'log-line purchase';
+    div.textContent = entry.text;
   } else {
     div.className = 'log-line earnings-line';
     const verb = document.createElement('span');
