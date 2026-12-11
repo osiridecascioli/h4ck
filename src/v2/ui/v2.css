@@ -302,7 +302,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 
 /* cryptominer */
 #miner-window {
-  left: 46px; top: 60px;
+  left: 400px; top: 310px;
   width: 200px; height: 220px;
   z-index: 3;
   display: flex;
