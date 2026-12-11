@@ -124,6 +124,12 @@ function appendEarningsLine(container, entry) {
     div.textContent = entry.text;
   } else {
     div.className = 'log-line earnings-line';
+    if (entry.icon) {
+      const ico = document.createElement('span');
+      ico.className = 'earn-icon';
+      ico.textContent = entry.icon;
+      div.appendChild(ico);
+    }
     const verb = document.createElement('span');
     verb.className = 'earn-verb';
     verb.textContent = entry.verb;

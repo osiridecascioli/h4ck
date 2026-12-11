@@ -219,7 +219,7 @@ function addEarningsLine(state, reward) {
   const verbs = VARIANT_VERBS[variant] || VARIANT_VERBS.mail;
   const verb = verbs[Math.floor(Math.random() * verbs.length)];
   const icon = VARIANT_ICON[variant] || '✉';
-  state.earningsLog.push({ verb: `${icon} ${verb}`, reward });
+  state.earningsLog.push({ icon, verb, reward });
 }
 
 /**
