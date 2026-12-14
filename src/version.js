@@ -1,2 +1,2 @@
 /** Versione del gioco — aggiornata automaticamente dal pre-commit hook. */
-export const VERSION = 'v0.261211.1844';
+export const VERSION = 'v0.261214.1928';

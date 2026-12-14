@@ -1,4 +1,4 @@
-# HACK_RIG — Game Design Document
+# HACK_RIG v2 — Game Design Document
 
 > Spec implementabile. La sessione di sviluppo legge SOLO questo file.
 > Idee future in `backlog.md`, ragionamenti in `notes.md`.
@@ -7,12 +7,12 @@
 
 ## 1. Concept
 
-Sei un hacker alle prime armi. Parti con un PC scrauso e hackeri account email.
+Sei un hacker alle prime armi. Parti con un laptop scrauso e hackeri account email.
 Fai soldi, potenzi il rig, sblocchi target sempre più grossi.
-Finisci con un muro di schermi e un hack epico contro una mega-corporation.
+Finisci con una server room e un hack epico contro una mega-corporation.
 
-**Genere**: Incremental / clicker ibrido con minigame attivo
-**Piattaforma**: Browser (Canvas 2D + vanilla JS), solo desktop
+**Genere**: Incremental / casual con minigame attivo (rhythm-hack)
+**Piattaforma**: Browser (DOM + vanilla JS), solo desktop
 **Durata**: ~5 minuti, una sola run, niente prestigio/NG+
 
 ---
@@ -20,83 +20,77 @@ Finisci con un muro di schermi e un hack epico contro una mega-corporation.
 ## 2. Core Loop
 
 ```
-Scegli target → Memorizza pattern → Rispondi a memoria → Reward ($) + combo
-     ↑                                                          ↓
-     └────────────────── Spendi $ in upgrade ←──────────────────┘
+Desktop (hub) → Click hack → Rhythm sequence → Reward ($) + combo
+     ↑                                                    ↓
+     └──────────────── Spendi $ in upgrade ←──────────────┘
 ```
 
-Layout: target list a sinistra, area hack a destra. Tutto in una schermata, zero transizioni.
+Il desktop è lo stato di riposo. Il giocatore decide quando hackerare e quando esplorare/comprare.
 
 ---
 
-## 3. Minigame: Pattern Matching con Memoria
+## 3. Minigame: Rhythm-Hack
 
-Il pattern appare per N secondi, poi scompare. Le opzioni appaiono dopo. Il giocatore sceglie a memoria.
+4 simboli fissi: ★ ■ ● ▲, mappati su 4 tasti (WASD o frecce) o 4 bottoni cliccabili.
 
-```
-  HACK: mail_server_04
+Compare un simbolo → premi il tasto corrispondente → prossimo simbolo. Veloce, reattivo, micro-skill (reazione, non memorizzazione).
 
-  Key:  [◆ ▲ ● ◆]    ← visibile per 3 secondi, poi scompare
+Niente fallimento critico — simbolo sbagliato = riprovi, ma il timer del giorno scorre.
 
-  A) [◆ ▲ ■ ◆]
-  B) [◆ ▲ ● ◆]  ← corretto
-  C) [◆ ● ▲ ◆]
-```
+**Progressione per tier:**
 
-Interazione: click o tasti numerici (1-4). Skip con tasto S.
-
----
-
-## 4. Esiti dell'hack
-
-| Esito | Azione | Reward | Combo | Detection |
-|-------|--------|--------|-------|-----------|
-| Corretto | Consumata | Sì + combo bonus | +1 | Invariata |
-| Skip | Consumata | $0 | Reset | Invariata |
-| Sbagliato | Consumata | $0 | Reset | +tier (T1=1, T2=2, T3=3) |
-| Detection al massimo | -- | Hack fallito | Reset | -- |
+| Job | Simboli in sequenza | Reward |
+|-----|---------------------|--------|
+| MAIL T1 | 1 | $50 |
+| MAIL T2 | 2 | $200 |
+| WEB 2-sym | 2 | $350 |
+| WEB 3-sym | 3 | $600 |
+| DNS 3-sym | 3 | $700 |
+| DNS 4-sym | 4 | $1,000 |
 
 ---
 
-## 5. Detection
+## 4. Job e Progressione
 
-- Detection max: **7** (base, aumentabile con VPN)
-- Detection **NON si resetta** tra i giorni
-- **Giorni 1-2: detection NON sale** (periodo di grazia / tutorial)
-- **Crescita variabile per giorno**: `{3:+1, 5:+1, 7:+1, 9:+2, 11:+2, 13:+3, 15:+4}` (non ogni giorno dispari)
-- Hack sbagliato: **detection +tier** (T1=+1, T2=+2, T3=+3; finale resta +1). Sempre, anche nei giorni 1-2.
-- **Job card**: T2/T3 mostrano `⚠+N DET` (giallo T2, magenta T3) accanto al costo azione
-- **Day-end pulse**: se detection è salita durante il giorno, il testo detection pulsa magenta per ~1.5s
-- Proxy v1 azzera la crescita giornaliera, Proxy v2 la riduce di 1 (può diventare negativa)
-- **Game over** se detection raggiunge il max
-- **HUD progressivo**: la barra DET è nascosta fino a `detection > 0` oppure `day >= 3`. Poi resta visibile per sempre.
+### Pool e sblocco
+
+I job vengono estratti random dal pool sbloccato. Il giocatore non sceglie quale fare.
+
+- Pool iniziale: {MAIL T1}
+- Giorno 2: si aggiunge MAIL T2
+- WEB: si sblocca comprando HTTP Exploit Kit
+- DNS: si sblocca comprando DNS Spoof Toolkit
+
+### Stato job
+
+Ogni job completato mostra reward guadagnato. I job auto-completati (Decoder/Botnet) mostrano icona automazione.
 
 ---
 
-## 6. Sistema a Giorni
+## 5. Sistema a Giorni
+
+### Durata reale
+
+Il giorno dura **10 secondi reali** (base, estendibile con CPU). Il giocatore fa quanti hack riesce in quel tempo. Nessun timer sull'hack singolo.
+
+- 13 giorni × 10s = ~130s di gameplay puro + transizioni = ~5 minuti totale
+- Il "giorno" avanza quando il giocatore clicca hack dal desktop
+- Fine giorno: si torna al desktop. Il giocatore decide quando ripartire.
 
 ### Progressione iniziale (tutorial implicito)
 
-| Giorno | Azioni | Job nel pool | Varianti attive |
-|--------|--------|-------------|-----------------|
-| 1 | 1 | 2 + Day Job | mail/web/dns T1 (4 simboli, max 2 opzioni) |
-| 2 | 2 | 3 + Day Job | mail/web/dns T1 (max 3 opzioni) |
-| 3+ | 3 | 4 + Day Job | scala con tier e Scanner (nessun cap opzioni) |
-
-### Fine giorno
-- Il day-end **non scatta mai automaticamente**. Il giocatore resta in IDLE con 0 azioni e preme **E** quando è pronto.
-- Con 0 azioni: messaggio "Nessuna azione rimasta" sopra il bottone End Day. Il giocatore può ancora aprire il RIG per comprare upgrade.
-- Tieni tutti i soldi guadagnati
-- Azioni si resettano (base per giorno + bonus RAM)
-- Combo si resetta
-- Detection sale nei giorni definiti da config (modificato da Proxy)
-- Nuovi job generati
+| Giorno | Cosa succede |
+|--------|-------------|
+| 1 | Solo MAIL T1 (1 simbolo). Impari i tasti. |
+| 2 | MAIL T2 aggiunto (2 simboli). Shop si sblocca (CPU, RAM). |
+| 3 | HTTP Exploit Kit disponibile nello shop. |
+| 4+ | VPN, DNS Spoof disponibili. Scala con upgrade. |
 
 ---
 
-## 7. Combo
+## 6. Combo
 
-Hack con successo nello stesso giorno generano combo.
+Hack consecutivi riusciti nello stesso giorno generano combo.
 
 | Hack nel giorno | Moltiplicatore |
 |-----------------|---------------|
@@ -107,243 +101,239 @@ Hack con successo nello stesso giorno generano combo.
 | 5+ | x3.0 |
 
 Il combo si applica al reward dell'hack che lo triggera, non retroattivamente.
+**[DA DEFINIRE]** Come interagisce il combo col rhythm-hack e il timer reale? Reset a fine giorno confermato.
 
 ---
 
-## 8. Upgrade
+## 7. Upgrade
 
-1 nome = 1 funzione. Si possono saltare livelli intermedi (paghi solo il livello che compri). Non è possibile comprare tutto in una run (~60-70% acquistabile).
+8 categorie, ~20 upgrade. 1 nome = 1 funzione. Non è possibile comprare tutto in una run (~60-70% acquistabile).
 
-### Decoder -- Tempo memorizzazione
-
-Più tempo per guardare il pattern. Bottone "skip timer" (Spazio) per non aspettare.
+### CPU — Tempo giorno
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Decoder v2 | +1.5s memorizzazione | $900 |
-| Decoder v3 | +1.5s memorizzazione | $2,400 |
-| Decoder v4 | +2s memorizzazione | $4,800 |
+| i3-12100 | (base, incluso) | — |
+| i5-13600K | +tempo giorno | ~$500 |
+| i9-14900K | +tempo giorno | ~$1,200 |
 
-### RAM -- Azioni per giorno
-
-| Nodo | Effetto | Costo |
-|------|---------|-------|
-| RAM 16GB | +1 azione/giorno | $1,200 |
-| RAM 32GB | +1 azione/giorno | $3,000 |
-| RAM 64GB | +2 azioni/giorno | $7,200 |
-
-### Scripts -- Automazione
-
-Target auto-hackati appaiono nel pool già completati (verdi, con icona script/bot, reward segnato, non selezionabili).
+### RAM — Prerequisito software
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Script v1 | Auto-hack 1 target tier 1/giorno (reward 50%) | $1,500 |
-| Script v2 | Auto-hack al 100% del reward | $3,600 |
-| Script v3 | Auto-hack 2 target/giorno | $8,400 |
+| 8GB DDR4 | (base, incluso) | — |
+| 16GB DDR5 | Sblocca Decoder v2, Miner v1 | ~$300 |
+| 64GB DDR5 | Sblocca Decoder v3, Botnet v1 | ~$800 |
 
-### VPN -- Detection max
+### Decoder — Automazione parziale/totale
+
+Toglie simboli dalla sequenza PRIMA del gameplay. Se simboli rimasti = 0, job auto-completato.
+
+| Nodo | Effetto | Costo | Requisito |
+|------|---------|-------|-----------|
+| Decoder v1 | -1 simbolo | ~$150 | RAM 8GB |
+| Decoder v2 | -2 simboli | ~$500 | RAM 16GB |
+| Decoder v3 | -3 simboli | ~$1,200 | RAM 64GB |
+
+**Visual (opzione C scelta):** simboli auto-risolti appaiono e si completano da soli (verde in sequenza, ~150ms/simbolo). Simboli rimanenti li fa il giocatore.
+
+### Cryptominer — Passive income
+
+Genera $/s sul desktop mentre il giocatore non hackera.
+
+| Nodo | Effetto | Costo | Requisito |
+|------|---------|-------|-----------|
+| Miner v1 | Passive income base | ~$300 | RAM 16GB |
+| Miner v2 | Income aumentato | ~$800 | — |
+| Miner v3 | Income massimo | ~$2,000 | — |
+
+### Botnet — Full auto-hack
+
+| Nodo | Effetto | Costo | Requisito |
+|------|---------|-------|-----------|
+| Botnet v1 | Auto-hack completo | ~$3,000 | RAM 64GB |
+
+### Network — Sblocco tipi di job
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| VPN v1 | Detection max +2 (7→9) | $1,200 |
-| VPN v2 | Detection max +3 (9→12) | $3,200 |
-| VPN v3 | Detection max +5 (12→17) | $7,200 |
+| HTTP Exploit Kit | Sblocca WEB jobs | ~$1,200 |
+| DNS Spoof Toolkit | Sblocca DNS jobs | ~$3,000 |
 
-### Proxy -- Riduzione detection
-
-| Nodo | Effetto | Costo |
-|------|---------|-------|
-| Proxy v1 | Detection NON sale nei giorni dispari | $3,000 |
-| Proxy v2 | Detection -1 nei giorni dispari | $9,000 |
-
-### Exploit Kit -- Vantaggio nel pattern
+### VPN — Reward bonus
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Exploit v1 | 1 opzione sbagliata evidenziata | $2,100 |
-| Exploit v2 | Opzioni ridotte di 1 | $6,000 |
+| VPN v1 | Reward +20% | ~$500 |
+| VPN v2 | Reward +40% | ~$1,500 |
 
-### Overclock -- Combo
-
-| Nodo | Effetto | Costo |
-|------|---------|-------|
-| Overclock v1 | Combo moltiplicatori +0.5 per tier | $2,400 |
-| Overclock v2 | Combo moltiplicatori +0.5 per tier (cumula con v1) | $7,200 |
-
-### Scanner -- Target nel pool
+### Overclock — Velocizza automazione
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Scanner v1 | 5° target nel pool | $1,500 |
-| Scanner v2 | 6° target nel pool | $4,200 |
-| Scanner v3 | 7° target nel pool | $9,600 |
+| Overclock v1 | Automazione più veloce | ~$800 |
+| Overclock v2 | Automazione ancora più veloce | ~$2,000 |
 
-### Sblocco upgrade per giorno (v2)
+### Sblocco upgrade per giorno (progressive disclosure)
 
-| Giorno | Upgrade sbloccati (day gate) |
+| Giorno | Upgrade sbloccati nello shop |
 |--------|------------------------------|
-| 2 | CPU (3 livelli), RAM (3 livelli) |
+| 2 | CPU, RAM |
 | 3 | HTTP Exploit Kit |
-| 4 | VPN (2 livelli), DNS Spoof Toolkit |
+| 4 | VPN, DNS Spoof Toolkit |
 
-Decoder, Cryptominer, Overclock e Botnet non hanno day gate — appaiono quando il prerequisito è soddisfatto (es. Decoder v1 richiede RAM 8GB, Overclock v1 richiede Miner v1).
+Decoder, Cryptominer, Overclock e Botnet: solo prerequisiti, nessun day gate.
 
-### UI RIG (upgrade screen)
-- Accessibile con Tab dalla schermata IDLE (dal giorno 3+)
-- **Due modalità**: IDLE (mostra solo upgrade posseduti, "il tuo PC") e DAY-END (shop con prezzi e acquisti)
-- **Navigazione**: frecce ←→ tra categorie, ↑↓ tra nodi, Enter per comprare. Mouse click sempre funzionante.
-- Per ogni nodo: nome, effetto, costo, stato (acquistabile verde / troppo caro grigio / comprato ciano)
+### Upgrade data centralizzata
+
+Tutto in `src/v2/data/upgrades.js` — nome, icona, costo, desc, tooltip, prerequisiti, effetti.
 
 ---
 
-## 9. Job e Progressione
+## 8. UI: Desktop come Hub
 
-### Identità varianti (costante attraverso i tier)
+Il desktop è lo stato di riposo. Niente schermata day-end separata.
 
-Ogni variante ha una leva dominante che la distingue:
-- **mail**: più opzioni, ben distinte ("tante porte, le distingui")
-- **web**: meno opzioni, swap di posizione ("poche porte, quale era?")
-- **dns**: meno tempo ("corri")
+- **Splash** (Enter/click → init audio + boot beep) → desktop
+- Icone sul desktop: hack (avvia giorno), shop/rig, e placeholder (cestino, note, music, settings)
+- Finestre trascinabili con X chiudibile
+- **exploit_runner**: esiste solo durante l'hack, si apre/chiude con la sessione hack
+- **activity_log**: si apre col primo hack, resta aperta, rispetta la chiusura utente
 
-### Tabella varianti per tier
+---
 
-| | Simboli | mail (opz, tipo) | web (opz, tipo) | dns (opz, tipo, tempo) |
-|--|---------|-------------------|------------------|-------------------------|
-| T1 | 4 | 3, distinte, 3s | 2, swap, 3s | 3, distinte, 2.5s |
-| T2 | 5 | 4, distinte, 3s | 3, swap, 3s | 3, distinte, 2s |
-| T3 | 5 | 4, simili, 2.5s | 4, swap, 2.5s | 4, distinte, 1.5s |
+## 9. UI: RIG / Shop
 
-- **swap**: le opzioni sbagliate hanno gli stessi simboli in ordine diverso (scambio di posizione)
-- **simili**: le opzioni sbagliate differiscono di 1 solo simbolo
-- **distinte**: le opzioni sbagliate differiscono di 2+ simboli
+- Accessibile dal desktop (icona o Tab)
+- **Due contesti**: dal desktop (mostra solo upgrade posseduti, "il tuo PC") e post-giorno (shop con prezzi e acquisti)
+- **Layout a colonne**: CPU | RAM | Decoder | Miner+Botnet | Network | VPN | OC. Colonne vuote compattate.
+- Navigazione: frecce ←→ tra categorie, ↑↓ tra nodi, Enter per comprare. Mouse click sempre funzionante.
+- Per ogni nodo: nome, effetto, costo, stato (acquistabile / troppo caro / comprato)
 
-### Reward e costi per tier
+---
 
-| Tier | Costo azione | Reward | Giorno sblocco |
-|------|-------------|--------|----------------|
-| 1 | 1 | $300-700 | 1 |
-| 2 | 2 | $2,000-4,000 | 5 |
-| 3 | 3 | $7,000-12,000 | 8 |
-| Finale | tutte | $50,000 | 12 |
+## 10. Struttura a Fasi
 
-### Day Job
+4 fasi visive = 4 fasi di gameplay. Gate tra fasi = acquisto hardware costoso.
+Pattern: accumula → spendi tutto → il gioco cambia.
 
-Job sempre disponibile, in fondo alla lista, non conta come slot Scanner.
-- Costa 1 azione, reward fisso $75
-- NO combo (non incrementa né resetta), NO detection, NO pattern
-- Click → reward immediato. Ripetibile nello stesso giorno.
-- Non può essere auto-hackato da Scripts.
-- UI: colore grigio/spento, "1 ACT • no combo"
+| Fase | Visivo | Gameplay | Gate → prossima fase |
+|------|--------|----------|----------------------|
+| 1. Laptop | Cameretta | Hack manuali, compri pezzi | Compri CPU+RAM → reboot → PC |
+| 2. PC | Scrivania seria | Automazione, il PC lavora per te | Compri seconda macchina (upgrade costoso) |
+| 3. Multi-PC | Stanza piena | Gestisci allocazione N macchine | Compri MEGACORP ACCESS |
+| 4. Server room | Rack, difese | Ti difendi dalla "polizia" (TBD) | Finale del gioco |
 
-### Composizione pool
-- Base: dipende dal giorno (2/3/4), espandibile con Scanner
-- Almeno 1 job di ogni tier sbloccato
-- Resto riempito dai tier più bassi
-- Day Job sempre in fondo (non conta come slot)
-- Finale in cima dal giorno 12+ (non conta come slot)
-- Naming generico: "mail_server_04", "web_server_12", "dns_server_03"
+### Fase 1 — Laptop (✅ implementata)
+Hack manuali con rhythm-hack. Compri CPU, RAM, Decoder, Miner, Network, VPN, Overclock. Vedi sezione 7.
 
-### Stato target durante il giorno
+### Fase 2 — PC
+Il PC lavora per te. Non servono meccaniche nuove — servono **feedback visivi** dell'automazione (Miner, Decoder, Botnet in azione) e scala economica di dopamina. Il giocatore guarda, potenzia, e i numeri salgono.
 
-| Stato | UI | Riselezionabile |
-|-------|-----|----------------|
-| Disponibile | Normale | Sì |
-| Hackerato | Verde | No |
-| Auto-hackerato | Verde + icona script | No |
-| Skippato | Grigio | Sì (pattern nuovo) |
-| Fallito | Rosso | No |
+### Fase 3 — Multi-PC
+- **Apertura**: compri macchina #2 (gate da fase 2)
+- **Gameplay**: allochi macchine tra task (mining/hacking/scanning). Interfaccia +/- o click. Compri altre macchine (ogni successiva più costosa). Max 4-5 macchine.
+- **Climax**: compri "MEGACORP ACCESS" — l'upgrade più costoso del gioco. Non è un minigame, è un investimento. Il breach parte da solo (le macchine lo fanno per te).
+- **Chiusura**: animazione breach automatica (log che scorrono, tensione) → si apre fase 4.
+- Le macchine NON si bruciano — servono in fase 4.
+- **[DA DEFINIRE]**: interfaccia allocazione, costi macchine, costo MEGACORP ACCESS, scala economica.
 
-Ogni target mostra: nome, tipo, reward esatto, costo azione. Tutti restano visibili per tutto il giorno.
+### Fase 4 — Server room (📦 parcheggiata)
+Twist post-megacorp: la "polizia" ti dà la caccia, devi difenderti. L'infrastruttura non è il premio, è il bunker. Detection diventa meccanica vera. Si progetta dopo che le fasi 1-3 funzionano.
 
-### Target Finale -- MEGACORP_MAINFRAME
+### Transizioni visive
+Ogni gate innesca una reboot sequence → il desktop cambia aspetto.
 
-- Appare dal giorno 12+ come target aggiuntivo in cima alla lista (non conta come slot Scanner)
-- Bordo oro/giallo, si distingue dal resto. Tag "FINALE" visibile.
-- Nome: "MEGACORP_MAINFRAME"
-- Costo: TUTTE le azioni del giorno
-- Reward: $50,000
-- Multi-round: 3-5 pattern di fila, difficoltà crescente (round 1: 5 simboli 4 opzioni, round 5: 6 simboli 5 opzioni molto simili)
-- Errore durante il finale: detection +1, hack terminato. Il job resta disponibile per ritentare.
-- Detection al max durante il finale: game over.
-- Il giocatore può aspettare (giorno 13, 14...) per comprare più upgrade prima di tentare.
+| Transizione | Trigger |
+|-------------|---------|
+| Laptop → PC | CPU ≥ i5 + RAM ≥ 16GB |
+| PC → Multi-PC | Compri macchina #2 |
+| Multi-PC → Server room | MEGACORP breach completato |
 
-### Ending -- Report Card
+---
 
-Completare il target finale mostra la schermata ending:
+## 11. Schermate
+
+| Schermata | Cosa vedi | Stato |
+|-----------|-----------|-------|
+| **SPLASH** | Boot sequence, richiede Enter/click (gesto utente per audio) | `phase === 'splash'` |
+| **DESKTOP** | Hub: icone, finestre, miner visibile. Il giocatore esplora/compra. | `phase === 'desktop'` |
+| **HACKING** | Rhythm-hack attivo, timer giorno visibile | `phase === 'hacking'` |
+| **RIG/SHOP** | Overlay griglia upgrade | `showRig === true` |
+| **REPORT** | Stats finali | `finaleComplete === true` |
+| **GAME-OVER** | **[DA DEFINIRE]** Solo se detection diventa meccanica | — |
+
+---
+
+## 12. Fasi di Gioco (timing)
+
+| Fase | Durata target | Cosa succede |
+|------|---------------|-------------|
+| 1. Laptop | ~2 min | MAIL/WEB/DNS, impari, compri pezzi, $50→$1k |
+| 2. PC | ~3 min | Automazione visibile, miner, botnet, $1k→$20k |
+| 3. Multi-PC | ~5 min | N macchine, allocazione, MEGACORP breach, $20k→$500k |
+| 4. Server room | ~5 min | Difesa (📦 parcheggiata), $500k→$M+ |
+
+Totale: ~15 min. Comprimibile per prototipo, diluibile per release.
+
+---
+
+## 13. Estetica
+
+### Palette colori v2
+
+| Colore | Hex | Uso |
+|--------|-----|-----|
+| Verde | #00ff41 | Solo soldi/guadagni |
+| Ciano | #00e5ff | UI, titoli finestra, HUD info, hover |
+| Rosso | #ff4444 | Errori, troppo caro |
+| Giallo | #ffaa00 | Spese/acquisti, breaking news |
+| Verde scuro | #2a7a2a | Owned (conquista) |
+| Bianco | #e0e0e0 | Testo normale |
+| Sfondo | #0a0a0a → #1a1a1a | Background |
+
+- Font monospace
+- Versione visibile in basso a destra (da `src/version.js`, formato `v0.AAMMGG.HHMM`)
+- **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti nascosto.
+
+---
+
+## 14. Localizzazione
+
+- **Lingue**: inglese (default) e italiano.
+- **Pulsante cambio lingua**: angolo alto destra, sempre visibile. 🇮🇹 IT / 🇬🇧 EN.
+- **Persistenza**: `localStorage` (`hack-rig-lang`). Priorità: localStorage > URL param `?lang=` > default `'en'`.
+- **Implementazione**: `src/config/i18n/i18n.js` espone `t(key, params)`, `loadI18n(lang)`, `switchLanguage(lang)`, `getCurrentLang()`.
+- **Glossario intoccabile** (uguali in entrambe le lingue): hack, target, tier, reward, combo, skip, breach, detection, auto-hack, rig, exploit, proxy, overclock, scanner, CPU, RAM, VPN, Scripts, DET.
+
+---
+
+## 15. Ticker / Newsfeed
+
+Già implementato. Striscia news in basso, reagisce ai job completati. Template per tipo (mail/web/dns).
+
+---
+
+## 16. Detection
+
+Fasi 1-3: solo **flavour** (testo nel ticker, barra cosmetica senza conseguenze).
+Fase 4: diventa **meccanica vera** (countdown, difesa). Dettagli parcheggiati con la fase 4.
+
+---
+
+## 17. Ending / Report Card
+
+**[DA DEFINIRE]** L'ending arriva dopo la fase 4 (parcheggiata). Per il prototipo, MEGACORP breach mostra una report card temporanea:
 
 ```
 MEGACORP BREACHED
 
-Giorni:            13
-Soldi guadagnati:  $47,350
-Soldi spesi:       $38,000
-Hack riusciti:     34
-Hack falliti:      4
-Hack skippati:     7
-Detection finale:  8/10
+Soldi guadagnati:  $XXX,XXX
+Soldi spesi:       $XXX,XXX
+Macchine:          N
+Hack completati:   XX
 ```
 
-Estetica: sfondo scuro, testo verde grande, stile terminale. Nessun rating per ora (lo aggiungiamo dopo i playtest).
-Bottone restart cliccabile (o Enter) per ricominciare la partita.
-
-### Report clipboard
-
-Il bottone "📋 Copia report" genera un report testuale dettagliato:
-- Header con versione, giorni, soldi, stats hack, detection, esito
-- **Build**: upgrade raggruppati per giorno di acquisto con nome e costo
-- **Hack log**: ogni hack raggruppato per giorno con nome job, tier ed esito (✓/✗/↷)
-
----
-
-## 10. Schermate
-
-Nomi canonici, usare questi in tutti i prompt e nel codice.
-
-| Schermata | Cosa vedi | Stato nel codice |
-|-----------|-----------|-----------------|
-| **SPLASH** | Boot sequence all'avvio, richiede Enter/click per proseguire (gesto utente per audio) | `phase === 'splash'` |
-| **IDLE** | Job a sinistra, terminale in attesa a destra. Con 0 azioni: messaggio + bottone End Day | `hack === null` |
-| **MEMORIZE** | Pattern visibile, timer che scorre | `hack.phase === 'memorize'` |
-| **CHOOSE** | Opzioni visibili, pattern nascosto | `hack.phase === 'choose'` |
-| **FEEDBACK** | Flash breach/wrong/skip | Effetto temporaneo post-choose |
-| **RIG** | Overlay griglia upgrade | `showRig === true` |
-| **DAY-END** | Riepilogo giorno, detection | `showDayEnd === true` |
-| **GAME-OVER** | Detection al massimo, fine partita | `gameOver === true` |
-| **REPORT** | Stats finali, bottone copia report | `finaleComplete === true` |
-
----
-
-## 11. Fasi di Gioco
-
-| Fase | Giorni | Tempo reale | Cosa succede |
-|------|--------|-------------|-------------|
-| Tutorial | 1-2 | 0-1 min | 1-2 azioni, 2-3 target, pattern semplicissimo |
-| Onboarding | 3 | 1-2 min | 3 azioni, 4 target, pattern completo, primo upgrade |
-| Crescita | 4-7 | 2-7 min | Tier 2, nuove categorie upgrade, combo |
-| Potenza | 8-11 | 7-12 min | Tier 3, scripts, combo multipli |
-| Finale | 12-15 | 12-18 min | Mega-corp, hack multi-round, ending |
-
----
-
-## 12. Estetica
-
-- Sfondo scuro (#0a0a0a → #1a1a1a)
-- Testo primario bianco (#e0e0e0), secondario (#aaaaaa), terziario (#999999)
-- Verde (#00ff41) solo per: soldi, breach riuscita, reward, flash positivo
-- Ciano (#00e5ff) per selezione/interazione, magenta (#ff0040) per errori/pericolo
-- Grigio (#777) decorativo/disabilitato, grayDark (#333) solo per bordi (mai testo)
-- Font monospace
-- Versione visibile in basso a destra nel canvas (da `src/version.js`, formato `v0.AAMMGG.HHMM`, aggiornata automaticamente dal pre-commit hook)
-- **Admin panel** (F2): visibile solo su localhost / 127.0.0.1 / file://. Su host remoti è completamente nascosto. Bottoni: Pause, Hint, +$500, +$5K, +$1M, +1 Day, Reset, Report.
-
----
-
-## 13. Localizzazione
-
-- **Lingue**: inglese (default) e italiano. Nessuna altra lingua prevista.
-- **Default**: inglese (`en`). Pensato per pubblico internazionale (itch.io).
-- **Pulsante cambio lingua**: angolo alto destra del canvas, sempre visibile. Mostra bandiera+sigla dell'altra lingua (🇮🇹 IT / 🇬🇧 EN). Click cambia lingua a runtime senza ricaricare la pagina.
-- **Persistenza**: la scelta viene salvata in `localStorage` (`hack-rig-lang`). Priorità: localStorage > URL param `?lang=` > default `'en'`.
-- **Implementazione**: `src/config/i18n/i18n.js` espone `t(key, params)`, `loadI18n(lang)`, `switchLanguage(lang)`, `getCurrentLang()`. Le stringhe sono in `src/config/i18n/en.json` e `it.json`.
-- **Glossario intoccabile** (restano uguali in entrambe le lingue): hack, target, tier, reward, combo, skip, breach, detection, auto-hack, rig, exploit, proxy, overclock, scanner, CPU, RAM, VPN, Scripts, DET.
+Estetica: sfondo scuro, testo verde grande, stile terminale.
+Bottone restart (Enter) per ricominciare.
+Bottone "📋 Copia report" per clipboard.

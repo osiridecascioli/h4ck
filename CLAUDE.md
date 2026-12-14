@@ -2,15 +2,17 @@
 
 ## Cosa è questo progetto
 
-Incremental game 2D browser-based a tema hacker. Canvas + vanilla JS, zero dipendenze.
+Incremental game browser-based a tema hacker. DOM + vanilla JS, zero dipendenze.
+Stiamo sviluppando la **v2** (incremental/casual, rhythm-hack, desktop hub). La v1 (memory + detection tattica) è archiviata al tag git `v1.0-pre-casual`.
+
 Documentazione:
-- `/docs/design.md` - Spec implementabile. **Leggi questo per sviluppare.**
+- `/docs/design.md` - Spec implementabile v2. **Leggi questo per sviluppare.**
 - `/docs/backlog.md` - Idee future, non da implementare ora.
 - `/docs/notes.md` - Ragionamenti di design, decisioni prese e perché.
 
 ## Stack
 
-- **Rendering**: HTML5 Canvas 2D
+- **Rendering**: DOM (v2). La v1 usava Canvas 2D.
 - **Linguaggio**: JavaScript vanilla (ES modules, `type="module"`)
 - **Build**: Nessuno. File serviti direttamente. Usa un server locale per i moduli (`npx serve .` o `python3 -m http.server`).
 - **Dipendenze esterne**: Zero. Nessun npm, nessun framework, nessun bundler.
@@ -20,35 +22,46 @@ Documentazione:
 
 ```
 /
-├── index.html          # Entry point, canvas element
+├── index.html          # Entry point v1 (Canvas)
+├── v2.html             # Entry point v2 (DOM)
 ├── CLAUDE.md           # Questo file
 ├── docs/
-│   ├── design.md       # Spec implementabile (leggi questo per sviluppare)
-│   ├── backlog.md      # Idee future, non da implementare ora
-│   └── notes.md        # Ragionamenti di design, decisioni e perché
+│   ├── design.md       # Spec implementabile v2
+│   ├── backlog.md      # Idee future
+│   └── notes.md        # Ragionamenti di design
 ├── src/
-│   ├── main.js         # Entry point JS, setup canvas, avvia game loop
-│   ├── game.js         # Game state init e loop principale (snello)
-│   ├── systems/
-│   │   ├── combo.js    # Calcolo moltiplicatori combo
-│   │   ├── day.js      # Logica inizio/fine giorno, progressione tutorial
-│   │   ├── detection.js # Detection: crescita, game over, proxy
-│   │   ├── input.js    # Gestione click e tastiera
-│   │   ├── pattern.js  # Generazione pattern e confronto
-│   │   ├── targets.js  # Generazione target, pool, tier
-│   │   └── upgrades.js # Definizioni e logica acquisto upgrade
-│   ├── ui/
-│   │   ├── admin-panel.js    # Pannello admin/debug
-│   │   ├── render-day-end.js # Schermata fine giorno
-│   │   ├── render-feedback.js # Flash, numeri che volano
-│   │   ├── render-hud.js     # Soldi, detection, giorno, azioni
-│   │   ├── render-pattern.js # Area hack, timer, opzioni
-│   │   ├── render-targets.js # Lista target con stati
-│   │   ├── render-utils.js   # Utility rendering condivise
-│   │   ├── rig.js            # UI rig (upgrade screen)
-│   │   └── rig-node.js       # Nodo upgrade + tooltip
+│   ├── main.js         # Entry point v1 (non toccare)
+│   ├── main-v2.js      # Entry point v2, setup DOM, avvia game loop
+│   ├── v2/
+│   │   ├── game.js     # Game loop e orchestrazione v2
+│   │   ├── state.js    # Stato iniziale v2
+│   │   ├── rhythm.js   # Minigame rhythm-hack
+│   │   ├── day.js      # Logica giorno (timer reale)
+│   │   ├── jobs.js     # Pool job, estrazione random
+│   │   ├── upgrades.js # Logica acquisto upgrade
+│   │   ├── cryptominer.js # Passive income
+│   │   ├── input.js    # Gestione input v2
+│   │   ├── data/
+│   │   │   ├── upgrades.js  # Definizioni upgrade (centralizzato)
+│   │   │   ├── rig-layout.js # Layout colonne shop
+│   │   │   └── run-log.js    # Log partita per report
+│   │   └── ui/
+│   │       ├── dom-windows.js # Finestre desktop trascinabili
+│   │       ├── dom-splash.js  # Boot sequence
+│   │       ├── dom-jobs.js    # UI job durante hack
+│   │       ├── dom-rig.js     # Shop/rig upgrade
+│   │       ├── dom-ticker.js  # Newsfeed
+│   │       ├── dom-logs.js    # Activity log
+│   │       ├── dom-miner.js   # UI cryptominer
+│   │       ├── dom-admin.js   # Admin panel (F2)
+│   │       ├── dom-reboot.js  # Animazione reboot
+│   │       ├── dom-render.js  # Render orchestration
+│   │       ├── tooltip.js     # Tooltip upgrade
+│   │       └── v2.css         # Stili v2
+│   ├── systems/        # Sistemi v1 (non toccare)
+│   ├── ui/             # UI v1 (non toccare)
 │   └── utils/
-│       └── constants.js # Costanti di gioco
+│       └── constants.js # Costanti condivise
 ├── test/               # Test unitari (node:test)
 └── tools/
     └── simulate.py     # Simulatore build per bilanciamento
@@ -60,7 +73,7 @@ Documentazione:
 - **Ogni nuova feature deve avere test**. Non solo fixare i test che rompono: aggiungere test per il comportamento nuovo.
 - **Lancia i test dopo ogni modifica**: `node --test 'test/*.test.js'`
 
-## Architettura
+## Architettura (v2)
 
 ### Game Loop
 
@@ -68,40 +81,22 @@ Documentazione:
 function gameLoop(timestamp) {
   const dt = timestamp - lastTime;
   lastTime = timestamp;
-  update(dt);
-  render(ctx);
+  update(state, dt);
   requestAnimationFrame(gameLoop);
 }
 ```
 
-- `update(dt)` aggiorna lo stato (input, logica, transizioni)
-- `render(ctx)` disegna tutto sul canvas
-- Lo stato di gioco è un oggetto JS semplice, non una classe con ereditarietà complessa
+- `update(state, dt)` aggiorna logica (timer giorno, miner, automazione)
+- Il rendering è DOM-driven (aggiornamenti diretti sugli elementi)
+- Lo stato di gioco è un oggetto JS semplice in `src/v2/state.js`
 
 ### State Management
 
 Stato globale singolo passato per riferimento. No Redux, no event bus complessi.
 
-```js
-const gameState = {
-  money: 0,
-  day: 1,
-  actionsLeft: 3,
-  actionsPerDay: 3,
-  combo: 0,
-  detection: 0,
-  upgrades: { cpu: 0, ram: 0, scripts: 0 },
-  targets: [],
-  phase: 'gameplay', // 'menu' | 'gameplay' | 'hacking' | 'ending'
-  rig: { level: 0 },
-  // ...
-};
-```
+### Fasi
 
-### Scene System
-
-Ogni "schermata" è una scene con `update(state, dt)` e `render(state, ctx)`.
-La scene attiva è determinata da `state.phase`.
+La fase attiva è determinata da `state.phase`: `'splash'` | `'desktop'` | `'hacking'` | `'report'`.
 
 ## Convenzioni di codice
 
@@ -137,12 +132,13 @@ function getComboMultiplier(comboCount) {
 ## Costanti di design (da `/docs/design.md`)
 
 - Durata partita: ~5 minuti, ~13 giorni di gioco
-- 7 categorie upgrade: CPU (tempo), RAM (azioni), Scripts (automazione), VPN (detection max), Proxy (riduzione detection), Exploit Kit (vantaggio pattern), Overclock (combo)
+- Giorno: 10 secondi reali (base), estendibile con CPU
+- Meccanica core: rhythm-hack (simboli in sequenza, 4 tasti)
+- 8 categorie upgrade: CPU (tempo giorno), RAM (prerequisito software), Decoder (automazione), Cryptominer (passive income), Botnet (full auto), Network (sblocco job), VPN (reward bonus), Overclock (velocità automazione)
 - 1 nome = 1 funzione, ogni upgrade fa una sola cosa
-- Tier 1 con 3 varianti (mail/web/dns), tier 2+ da definire
-- Combo multiplier: x1.0 → x3.0 (x4.0 con Overclock v2)
-- Detection max: 5 (base), aumentabile con VPN. NON si resetta, +1/giorno. Sperimentale.
-- Regola d'oro bilanciamento: il prossimo upgrade costa ~1-2 giorni di guadagno
+- 3 tipi job: mail / web / dns, sbloccati progressivamente
+- Combo multiplier: x1.0 → x3.0
+- Cadenza costante: il prossimo upgrade costa ~1-2 giorni di guadagno
 
 ## Comandi utili
 
@@ -165,5 +161,5 @@ bash tools/build-itch.sh --push
 - Non aggiungere dipendenze npm
 - Non usare TypeScript (vanilla JS con JSDoc è sufficiente)
 - Non usare classi con ereditarietà profonda — preferisci composizione
-- Non ottimizzare prematuramente — il gioco è piccolo, Canvas 2D è veloce
+- Non ottimizzare prematuramente — il gioco è piccolo
 - Non aggiungere trama/narrativa senza una sessione di design dedicata
