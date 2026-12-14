@@ -12,6 +12,11 @@
 
 - **Ticker più vicino al monitor**: la striscia news sembra separata dal laptop, tenerla più attaccata alla cornice
 - **Cheat code nel newsfeed**: inserire codici segreti/easter egg nel ticker che il giocatore può attivare. Collegabile all'admin panel già esistente.
+- **Calendario → giorno in taskbar**: il widget calendario diventa "DAY 7" (o simile) nell'angolo destro della taskbar, come l'orologio di Windows. Il calendario come finestra separata sparisce. Risolve anche il problema di z-order taskbar/calendario.
+- **Exploit runner: minimize sì, X no**: l'exploit runner si può minimizzare ma non chiudere. Si chiude da solo quando l'hack finisce. Aggiungere minimize, togliere X.
+- **Splash/reboot PC: bug pausa**: la transizione laptop→PC sembra andare sempre in pausa. Possibile conflitto con la funzionalità di pausa durante la splash. Verificare che il reboot finisca correttamente e il gioco riprenda. Inoltre: rendere coerenti i testi delle 2 splash (boot iniziale e reboot PC).
+- **Icone settings/trash si spostano dopo reboot**: le icone in basso (settings, trash) sono posizionate con px dall'alto, quindi quando il desktop cambia da laptop a PC appaiono in posizioni diverse (più in alto). Usare posizionamento dal basso.
+- **Taskbar copre wallet/icone**: la taskbar si sovrappone al wallet in basso e alle icone settings/trash. Riorganizzare z-order o posizionamento.
 - **Icone job: dimensioni inconsistenti**: la letterina di mail è molto più piccola del mappamondo di web. Uniformare le dimensioni o scegliere emoji/icone più omogenee.
 - **Ticker saturo di giallo**: con hint on e 15+ hack al giorno 1, il newsfeed diventa tutto giallo (breaking news). Tarare: forse non ogni hack genera una breaking news, o il ticker mescola news di colore diverso, o la frequenza cala col combo.
 
@@ -27,6 +32,8 @@
   - 15+: Muro di schermi, 2 rack, LED che pulsano, effetto Matrix
 - **Effetto scanline leggero** (opzionale)
 - **Lucine router**: LED lampeggianti stile router reale, visibili sul desktop. Attività di rete = lucine che lampeggiano. Dettaglio atmosferico fondamentale.
+- **Shop day 2: ordine/costi da ritarare**: appaiono RAM 8GB e CPU i5. CPU è fuori costo, RAM non fa niente di utile da sola. Il primo acquisto dovrebbe sentirsi utile immediatamente. Forse RAM sblocca Decoder v1 che appare subito? O i costi vanno ribilanciati? O l'ordine di apparizione cambia?
+- **Finestre spostabili (drag)**: le finestre del desktop dovrebbero essere trascinabili dalla title bar. Non urgente, utile per il polish.
 - **Reboot PC: anticipare al giocatore**: il reboot (CPU+RAM → transizione laptop→PC) sorprende l'utente, non se lo aspetta. Serve un segnale prima: tooltip che dice "sblocca il PC", preview nel nodo upgrade, o messaggio dopo l'acquisto del primo pezzo ("manca solo la RAM per il nuovo PC").
 
 ## Audio

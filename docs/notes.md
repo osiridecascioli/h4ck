@@ -75,7 +75,7 @@ I job vengono estratti random dal pool sbloccato. Il giocatore non sceglie quale
 
 ## Upgrade system v2: decisioni architetturali (2026-12-11)
 
-- **Macro eliminato, fuso in Decoder**: Decoder toglie simboli dalla sequenza prima del gameplay. Se simboli rimasti = 0, il job è auto-completato. Questo unifica "automazione parziale" e "automazione totale" in un'unica categoria con progressione naturale.
+- **Decoder redesign (2026-12-14)**: il Decoder NON auto-completa più i simboli. Evidenzia i simboli sbagliati tra le 4 opzioni, così il giocatore preme più velocemente ma deve comunque premere. Progressione: v1 elimina 1 opzione sbagliata (ne restano 3), v2 elimina 2 (ne restano 2), v3 evidenzia il giusto direttamente (ne resta 1). Motivazione: il vecchio Decoder v3 (auto-complete) era indistinguibile dalla Botnet. Ora i ruoli sono chiari — Decoder = "forbici migliori" (aiuta il manuale), Botnet = "AutoClippers" (hackera senza te), Miner = "investment engine" (income da altro canale). Pattern ispirato a Universal Paperclips.
 - **Hardware con naming realistico**: CPU e RAM hanno nomi di prodotti veri (i3-12100, DDR4 8GB). Dà flavour hacker e comunica la progressione meglio di "CPU v1/v2/v3".
 - **Network come gate**: HTTP Exploit Kit e DNS Spoof Toolkit sbloccano nuovi tipi di job. Sono acquisti one-shot, non upgrade multi-livello.
 - **Prerequisiti a catena**: RAM è prerequisito per il software (Decoder, Miner, Botnet). Crea un albero di dipendenze naturale senza forzare un ordine rigido.

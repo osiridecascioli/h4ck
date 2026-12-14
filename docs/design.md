@@ -125,17 +125,18 @@ Il combo si applica al reward dell'hack che lo triggera, non retroattivamente.
 | 16GB DDR5 | Sblocca Decoder v2, Miner v1 | ~$300 |
 | 64GB DDR5 | Sblocca Decoder v3, Botnet v1 | ~$800 |
 
-### Decoder — Automazione parziale/totale
+### Decoder — Riduzione simboli / hint
 
-Toglie simboli dalla sequenza PRIMA del gameplay. Se simboli rimasti = 0, job auto-completato.
+Riduce permanentemente i simboli attivi nel rhythm-hack, o evidenzia il bottone giusto. Il giocatore deve sempre premere — il Decoder non auto-completa mai.
 
 | Nodo | Effetto | Costo | Requisito |
 |------|---------|-------|-----------|
-| Decoder v1 | -1 simbolo | ~$150 | RAM 8GB |
-| Decoder v2 | -2 simboli | ~$500 | RAM 16GB |
-| Decoder v3 | -3 simboli | ~$1,200 | RAM 64GB |
+| Decoder v1 | Disabilita `%` — sequenze usano solo `# @ $` (3 simboli) | ~$150 | RAM 8GB |
+| Decoder v2 | Disabilita `$ %` — sequenze usano solo `# @` (2 simboli) | ~$500 | RAM 16GB |
+| Decoder v3 | 2 simboli (`# @`) + il bottone corretto si illumina (hint ciano) | ~$1,200 | RAM 64GB |
 
-**Visual (opzione C scelta):** simboli auto-risolti appaiono e si completano da soli (verde in sequenza, ~150ms/simbolo). Simboli rimanenti li fa il giocatore.
+**Visual v1/v2:** i bottoni dei simboli rimossi sono sempre dim (opacity 0.2, non cliccabili).
+**Visual v3:** stessi 2 simboli di v2, MA il bottone corretto ha bordo ciano + glow. Il giocatore non guarda il simbolo grande — guarda quale bottone brilla. Reazione pura.
 
 ### Cryptominer — Passive income
 
