@@ -14,6 +14,7 @@ import { renderRig } from './ui/dom-rig.js';
 import { renderMiner } from './ui/dom-miner.js';
 import { renderJobs } from './ui/dom-jobs.js';
 import { renderBotnet } from './ui/dom-botnet.js';
+import { renderTaskbar } from './ui/dom-taskbar.js';
 
 const LOG_INTERVAL = 250;
 
@@ -33,17 +34,20 @@ export function updateV2(state, dt) {
 
   if (state.paused) return;
 
-  // Cryptominer runs on desktop
+  // Cryptominer runs on desktop — only when window is open or minimized
   if (state.phase === 'desktop') {
-    updateMiner(state, dt);
-    state.minerRateDisplay = getMinerRate(
-      state.upgrades.cryptominer, state.upgrades.overclock,
-    );
-    state.windows.miner = state.upgrades.cryptominer > 0;
-
-    // Botnet: show window when active (sequences auto-complete in hacking phase via rhythm.js)
+    if (state.upgrades.cryptominer > 0) {
+      state.icons.miner = true;
+      if (state.windows.miner !== 'closed') {
+        updateMiner(state, dt);
+        state.minerRateDisplay = getMinerRate(
+          state.upgrades.cryptominer, state.upgrades.overclock,
+        );
+      }
+    }
+    // Botnet: unlock icon on purchase
     if (state.upgrades.botnet > 0) {
-      state.windows.botnet = true;
+      state.icons.botnet = true;
     }
   }
 
@@ -84,6 +88,7 @@ export function renderV2(state) {
 
   // Sync window/icon visibility every frame
   syncWindows(state);
+  renderTaskbar(state);
 
   if (state.phase === 'hacking') {
     renderGameplay(state);
@@ -93,10 +98,10 @@ export function renderV2(state) {
 
   // Desktop phase
   if (state.phase === 'desktop') {
-    if (state.windows.activityLog) renderEarningsLog(state);
-    if (state.windows.shop) renderRig(state);
-    if (state.windows.miner) renderMiner(state);
-    if (state.windows.jobs) renderJobs(state);
-    if (state.windows.botnet) renderBotnet(state);
+    if (state.windows.activityLog === 'open') renderEarningsLog(state);
+    if (state.windows.shop === 'open') renderRig(state);
+    if (state.windows.miner === 'open') renderMiner(state);
+    if (state.windows.jobs === 'open') renderJobs(state);
+    if (state.windows.botnet === 'open') renderBotnet(state);
   }
 }

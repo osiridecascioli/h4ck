@@ -52,9 +52,9 @@ describe('startHack', () => {
     const s = createStateV2();
     s.phase = 'desktop';
     startHack(s);
-    assert.equal(s.windows.hackSession, true);
-    assert.equal(s.windows.exploitRunner, true);
-    assert.equal(s.windows.activityLog, true);
+    assert.equal(s.windows.hackSession, 'open');
+    assert.equal(s.windows.exploitRunner, 'open');
+    assert.equal(s.windows.activityLog, 'open');
   });
 
   it('resetta cooldown e crea sequenza', () => {
@@ -143,9 +143,9 @@ describe('endHack', () => {
     s.phase = 'desktop';
     startHack(s);
     endHack(s);
-    assert.equal(s.windows.hackSession, false);
-    assert.equal(s.windows.exploitRunner, false);
-    assert.equal(s.windows.activityLog, true);
+    assert.equal(s.windows.hackSession, 'closed');
+    assert.equal(s.windows.exploitRunner, 'closed');
+    assert.equal(s.windows.activityLog, 'open');
   });
 
   it('mostra wallet e sblocca icona activity', () => {

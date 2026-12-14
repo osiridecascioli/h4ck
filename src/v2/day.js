@@ -34,12 +34,12 @@ export function startHack(state) {
   spawnSequence(state);
 
   // Open windows (respect user's choice for activity)
-  state.windows.hackSession = true;
-  state.windows.exploitRunner = true;
-  state.windows.shop = false;
-  state.windows.jobs = false;
+  state.windows.hackSession = 'open';
+  state.windows.exploitRunner = 'open';
+  state.windows.shop = 'closed';
+  state.windows.jobs = 'closed';
   if (!state.activityClosedByUser) {
-    state.windows.activityLog = true;
+    state.windows.activityLog = 'open';
   }
 
   state.phase = 'hacking';
@@ -73,8 +73,8 @@ export function endHack(state) {
   state.seqIndex = 0;
 
   // Close hack + exploit, keep activity_log open
-  state.windows.hackSession = false;
-  state.windows.exploitRunner = false;
+  state.windows.hackSession = 'closed';
+  state.windows.exploitRunner = 'closed';
 
   // Wallet appears and updates to current total (with flash)
   state.walletVisible = true;

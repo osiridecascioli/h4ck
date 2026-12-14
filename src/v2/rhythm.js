@@ -30,9 +30,10 @@ function pickSymbol(prev) {
 export function spawnSequence(state) {
   const symbols = state.job ? state.job.type.symbols : 1;
   const decoder = state.upgrades ? state.upgrades.decoder : 0;
-  const botnet = state.upgrades ? state.upgrades.botnet : 0;
+  const botnetOwned = state.upgrades ? state.upgrades.botnet > 0 : false;
+  const botnetActive = botnetOwned && state.windows && state.windows.botnet !== 'closed';
   // Botnet overrides decoder — handles ALL symbols automatically
-  const decoded = botnet > 0 ? symbols : Math.min(decoder, symbols);
+  const decoded = botnetActive ? symbols : Math.min(decoder, symbols);
   const remaining = symbols - decoded;
 
   // Generate full sequence (for visual auto-complete)
@@ -171,7 +172,7 @@ function applyHit(state) {
   state.dayMoney += reward;
   state.dayHits += 1;
   state.flash = { type: 'correct', timer: 300, reward };
-  if (state.upgrades && state.upgrades.botnet > 0) {
+  if (state.upgrades && state.upgrades.botnet > 0 && state.windows && state.windows.botnet !== 'closed') {
     state.botnetJobCount = (state.botnetJobCount || 0) + 1;
   }
 
@@ -220,7 +221,7 @@ function addExploitLines(state) {
 
 /** Add one earnings line per completed sequence (with variant icon). */
 function addEarningsLine(state, reward) {
-  if (state.upgrades && state.upgrades.botnet > 0) {
+  if (state.upgrades && state.upgrades.botnet > 0 && state.windows && state.windows.botnet !== 'closed') {
     const variant = state.job ? state.job.type.variant : 'mail';
     const verbs = BOT_VERBS[variant] || BOT_VERBS.mail;
     const verb = verbs[Math.floor(Math.random() * verbs.length)];

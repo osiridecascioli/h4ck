@@ -152,6 +152,8 @@ export function createStateV2() {
       activityLog: false,  // appears after day 1
       shop: false,         // appears after day 2
       jobs: false,         // appears after day 1
+      miner: false,        // appears when Cryptominer v1 is purchased
+      botnet: false,       // appears when Botnet v1 is purchased
     },
 
     // Botnet

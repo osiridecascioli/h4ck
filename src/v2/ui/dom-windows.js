@@ -76,6 +76,8 @@ export function syncWindows(state) {
   syncIcon('icon-activity', state.icons.activityLog);
   syncIcon('icon-shop', state.icons.shop);
   syncIcon('icon-jobs', state.icons.jobs);
+  syncIcon('icon-miner', state.icons.miner);
+  syncIcon('icon-botnet', state.icons.botnet);
 
   // PC upgrade: laptop → desktop monitor
   const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;

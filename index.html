@@ -64,13 +64,17 @@
         <div class="desktop-icon hidden" id="icon-jobs" style="top:240px" data-action="jobs">
           <span class="icon-emoji">📋</span><span class="icon-label">jobs</span>
         </div>
-        <div class="desktop-icon" id="icon-music" style="top:310px">
-          <span class="icon-emoji">🎵</span><span class="icon-label">music</span>
+        <div class="desktop-icon hidden" id="icon-miner" style="top:310px" data-action="miner">
+          <span class="icon-emoji">⛏️</span><span class="icon-label">miner</span>
         </div>
-        <div class="desktop-icon" id="icon-settings" style="top:380px">
+        <div class="desktop-icon hidden" id="icon-botnet" style="top:380px" data-action="botnet">
+          <span class="icon-emoji">👾</span><span class="icon-label">botnet</span>
+        </div>
+
+        <div class="desktop-icon" id="icon-settings" style="top:520px">
           <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
         </div>
-        <div class="desktop-icon" id="icon-trash" style="top:440px">
+        <div class="desktop-icon" id="icon-trash" style="top:520px">
           <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
         </div>
 
@@ -86,7 +90,10 @@
         <div class="terminal-window hidden" id="activity-log">
           <div class="title-bar">
             <span class="title-text">activity_log</span>
-            <span class="win-close" data-win="activityLog">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="activityLog">—</span>
+              <span class="win-close" data-win="activityLog">×</span>
+            </div>
           </div>
           <div class="win-body" id="earnings-log"></div>
         </div>
@@ -101,7 +108,10 @@
         <div class="terminal-window hidden" id="shop-window">
           <div class="title-bar">
             <span class="title-text">rig_upgrade</span>
-            <span class="win-close" data-win="shop">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="shop">—</span>
+              <span class="win-close" data-win="shop">×</span>
+            </div>
           </div>
           <div class="win-body" id="rig-graph"></div>
         </div>
@@ -117,7 +127,10 @@
         <div class="terminal-window hidden" id="miner-window">
           <div class="title-bar">
             <span class="title-text">cryptominer</span>
-            <span class="win-close" data-win="miner">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="miner">—</span>
+              <span class="win-close" data-win="miner">×</span>
+            </div>
           </div>
           <div class="win-body">
             <div id="miner-rate"></div>
@@ -128,7 +141,10 @@
         <div class="terminal-window hidden" id="botnet-window">
           <div class="title-bar">
             <span class="title-text">botnet_v1</span>
-            <span class="win-close" data-win="botnet">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="botnet">—</span>
+              <span class="win-close" data-win="botnet">×</span>
+            </div>
           </div>
           <div class="win-body">
             <div id="botnet-status"></div>
@@ -142,7 +158,10 @@
         <div class="terminal-window hidden" id="hack-session">
           <div class="title-bar">
             <span class="title-text" id="hack-title">hack_session</span>
-            <span class="win-close" data-win="hackSession">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="hackSession">—</span>
+              <span class="win-close" data-win="hackSession">×</span>
+            </div>
           </div>
           <div class="win-body">
             <div id="job-name"></div>
@@ -170,6 +189,9 @@
           <div class="cal-bar">📅 cal</div>
           <div class="cal-day" id="cal-day">DAY 0</div>
         </div>
+
+        <!-- Taskbar (minimized windows) -->
+        <div id="taskbar" class="hidden"></div>
 
         <!-- Pause overlay -->
         <div id="pause-overlay">⏸ PAUSED</div>

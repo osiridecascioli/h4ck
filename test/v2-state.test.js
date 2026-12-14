@@ -51,9 +51,9 @@ describe('createStateV2', () => {
 
   it('ha windows tutte chiuse e icone nascoste', () => {
     const s = createStateV2();
-    assert.equal(s.windows.hackSession, false);
-    assert.equal(s.windows.exploitRunner, false);
-    assert.equal(s.windows.activityLog, false);
+    assert.equal(s.windows.hackSession, 'closed');
+    assert.equal(s.windows.exploitRunner, 'closed');
+    assert.equal(s.windows.activityLog, 'closed');
     assert.equal(s.walletVisible, false);
     assert.equal(s.icons.activityLog, false);
     assert.equal(s.icons.shop, false);

@@ -10,7 +10,6 @@ import { attachTooltip } from './tooltip.js';
 import { logPurchase } from '../data/run-log.js';
 import { runReboot } from './dom-reboot.js';
 import { computeLayout, TOOLBAR_IDS } from '../data/rig-layout.js';
-import { triggerBotnetSplash } from './dom-botnet.js';
 
 let graph = null;
 let prevHash = '';
@@ -135,7 +134,6 @@ function createNode(upg, status, state) {
 function onBuy(upg, state) {
   const wasPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
   if (buyUpgrade(state, upg)) {
-    if (upg.id === 'botnet') triggerBotnetSplash();
     playUpgradeBuy();
     state.walletDisplay = state.money;
     addPurchaseLine(state, upg);
