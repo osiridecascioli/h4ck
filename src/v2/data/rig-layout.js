@@ -4,24 +4,29 @@
  * visible nodes stack top-to-bottom in definition order.
  * No gaps: hidden nodes don't take space.
  *
- * Columns:
+ * Columns (graph zone only — Network nodes are in the toolbar row):
  *   0: CPU       1: RAM       2: Decoder    3: Miner+Botnet
- *   4: Network   5: VPN       6: Overclock
+ *   4: VPN       5: Overclock
  */
 
 const PAD = 12;  // margin from container edges
 const CW = 124;  // column width (node 110 + 14 gap)
 const RH = 66;   // row height (node 56 + 10 gap)
 
-/** Column assignment per upgrade id. */
+/**
+ * Network/toolkit nodes rendered in the toolbar row (above the graph).
+ * They are one-shot, have no prerequisites, and unlock job types.
+ */
+export const TOOLBAR_IDS = ['web', 'dns'];
+
+/** Column assignment per upgrade id (toolbar ids excluded). */
 const COL = {
   cpu_1: 0, cpu_2: 0, cpu_3: 0,
   ram_1: 1, ram_2: 1, ram_3: 1,
   decoder_1: 2, decoder_2: 2, decoder_3: 2,
   miner_1: 3, miner_2: 3, miner_3: 3, botnet: 3,
-  web: 4, dns: 4,
-  vpn_1: 5, vpn_2: 5,
-  oc_1: 6, oc_2: 6,
+  vpn_1: 4, vpn_2: 4,
+  oc_1: 5, oc_2: 5,
 };
 
 /**

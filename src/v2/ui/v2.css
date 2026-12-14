@@ -99,7 +99,7 @@
   width: 90px; height: 44px;
   background: rgba(8,12,8,0.9);
   border: 1px solid #444;
-  z-index: 10;
+  z-index: 1;
 }
 #cal-widget .cal-bar {
   background: #1a1a1a;
@@ -254,12 +254,48 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   padding: 0;
 }
-#rig-graph::-webkit-scrollbar { width: 6px; }
+#rig-graph::-webkit-scrollbar { width: 6px; height: 6px; }
 #rig-graph::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
 #rig-graph::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+#rig-graph::-webkit-scrollbar-corner { background: transparent; }
+
+/* Rig layout zones */
+#shop-window #rig-graph {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Zone 1: network/toolkit row */
+.rig-toolbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+.rig-toolbar .rig-node {
+  position: relative;
+  left: auto;
+  top: auto;
+}
+
+/* Separator between toolbar and graph */
+.rig-separator {
+  border-top: 1px solid #333;
+  margin: 0 8px 4px;
+  flex-shrink: 0;
+}
+
+/* Zone 2: column graph (absolute-positioned nodes) */
+.rig-graph-zone {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
 
 /* SVG connectors */
 .rig-connectors {
@@ -627,6 +663,9 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   justify-content: center;
   padding: 40px 80px;
 }
+.reboot-content {
+  text-align: left;
+}
 .reboot-line {
   font-size: 14px;
   color: #e0e0e0;
@@ -705,4 +744,59 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   color: #00ff41;
   border-color: #00ff41;
   background: rgba(0,255,65,0.15);
+}
+
+/* botnet_v1 window */
+#botnet-window {
+  left: 390px; top: 55px;
+  width: 290px; height: 220px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+}
+#botnet-status {
+  font-size: 11px;
+  font-weight: bold;
+  color: #ff41a0;
+  padding: 2px 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+#botnet-log {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 2px 4px;
+}
+#botnet-log .log-line {
+  font-size: 9px;
+  color: rgba(255,65,160,0.6);
+  line-height: 14px;
+  white-space: nowrap;
+}
+#botnet-log::-webkit-scrollbar { width: 4px; }
+#botnet-log::-webkit-scrollbar-thumb { background: #333; }
+#botnet-log::-webkit-scrollbar-track { background: transparent; }
+
+/* Float reward (+$X flies up and fades) */
+#float-container {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+.float-reward {
+  position: absolute;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 18px;
+  font-weight: bold;
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0,255,65,0.7);
+  animation: float-up 0.8s ease forwards;
+  pointer-events: none;
+}
+@keyframes float-up {
+  0%   { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-48px); }
 }

@@ -4,7 +4,7 @@
 import { VERSION } from '../../version.js';
 import { UPGRADES } from './upgrades.js';
 
-const VARIANT_ICON = { mail: '✉', web: '🌐', dns: '⚡' };
+const VARIANT_ICON = { mail: '📨', web: '🌐', dns: '🔗' };
 
 /** Internal event arrays — reset each run. */
 let hacks = [];

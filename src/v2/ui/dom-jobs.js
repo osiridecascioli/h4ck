@@ -12,7 +12,7 @@ export function initJobsDom() {
 }
 
 /** Icons per variant. */
-const VARIANT_ICON = { mail: '✉', web: '🌐', dns: '🔗' };
+const VARIANT_ICON = { mail: '📨', web: '🌐', dns: '🔗' };
 
 /**
  * Render the jobs list based on unlocked pool.

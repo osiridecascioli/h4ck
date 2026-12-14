@@ -7,8 +7,30 @@ import { getDayDuration } from '../state.js';
 /** Cache of DOM elements (populated once on init). */
 let el = null;
 
+/** Container for floating reward numbers. */
+let floatContainer = null;
+
+/**
+ * Spawn a floating +$X reward number near the symbol display.
+ * @param {string} text - e.g. "+$450"
+ * @param {boolean} [bot=false] - bot color variant
+ */
+export function spawnFloat(text, bot = false) {
+  if (!floatContainer) return;
+  const div = document.createElement('div');
+  div.className = 'float-reward';
+  if (bot) div.style.color = '#ff41a0';
+  // Position near center of hack area
+  div.style.left = `${380 + Math.random() * 100}px`;
+  div.style.top = `${200 + Math.random() * 60}px`;
+  div.textContent = text;
+  floatContainer.appendChild(div);
+  setTimeout(() => div.remove(), 850);
+}
+
 /** Grab all DOM refs once. */
 export function initDomRefs() {
+  floatContainer = document.getElementById('float-container');
   el = {
     root: document.getElementById('v2-root'),
     timerFill: document.getElementById('timer-fill'),
@@ -136,6 +158,8 @@ function renderFlash(state) {
   if (hasFlash && state.flash.type === 'correct' && state.flash.reward) {
     const txt = `+$${state.flash.reward}`;
     if (prev.rewardTxt !== txt) {
+      const isBot = state.upgrades && state.upgrades.botnet > 0;
+      spawnFloat(txt, isBot);
       el.flashReward.textContent = txt;
       el.flashReward.classList.add('visible');
       prev.rewardTxt = txt;

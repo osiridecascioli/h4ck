@@ -12,6 +12,7 @@ const WIN_MAP = {
   shop: 'shop-window',
   miner: 'miner-window',
   jobs: 'jobs-window',
+  botnet: 'botnet-window',
 };
 
 /** Previous state for diff-based updates. */
@@ -30,12 +31,12 @@ export function resetWindowSync() {
 export function syncWindows(state) {
   // Windows
   for (const [key, elId] of Object.entries(WIN_MAP)) {
-    const visible = state.windows[key];
-    if (prev[key] !== visible) {
+    const winState = state.windows[key];
+    if (prev[key] !== winState) {
       const el = document.getElementById(elId);
-      if (el) el.classList.toggle('hidden', !visible);
-      logWindow(key, visible ? 'open' : 'close');
-      prev[key] = visible;
+      if (el) el.classList.toggle('hidden', winState !== 'open');
+      logWindow(key, winState === 'open' ? 'open' : 'close');
+      prev[key] = winState;
     }
   }
 

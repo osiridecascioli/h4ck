@@ -133,14 +133,15 @@ export function createStateV2() {
     logTimer: 0,
     earningsLog: [],     // persistent across days
 
-    // Window visibility
+    // Window state: 'closed' | 'open' | 'minimized'
     windows: {
-      hackSession: false,
-      exploitRunner: false,
-      activityLog: false,
-      shop: false,
-      miner: false,
-      jobs: false,
+      hackSession: 'closed',
+      exploitRunner: 'closed',
+      activityLog: 'closed',
+      shop: 'closed',
+      miner: 'closed',
+      jobs: 'closed',
+      botnet: 'closed',
     },
     walletVisible: false,  // appears after first hack day
     walletDisplay: 0,      // shown amount (updates only at day end)
@@ -152,6 +153,9 @@ export function createStateV2() {
       shop: false,         // appears after day 2
       jobs: false,         // appears after day 1
     },
+
+    // Botnet
+    botnetJobCount: 0,
 
     // Admin
     paused: false,

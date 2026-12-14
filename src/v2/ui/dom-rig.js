@@ -9,7 +9,8 @@ import { playUpgradeBuy } from '../../audio.js';
 import { attachTooltip } from './tooltip.js';
 import { logPurchase } from '../data/run-log.js';
 import { runReboot } from './dom-reboot.js';
-import { computeLayout } from '../data/rig-layout.js';
+import { computeLayout, TOOLBAR_IDS } from '../data/rig-layout.js';
+import { triggerBotnetSplash } from './dom-botnet.js';
 
 let graph = null;
 let prevHash = '';
@@ -46,6 +47,7 @@ function getVisibleNodes(state) {
 
 /**
  * Render the rig graph. Rebuilds on state change.
+ * Layout: toolbar row (Network/toolkit nodes) + separator + column graph.
  * @param {object} state
  */
 export function renderRig(state) {
@@ -55,14 +57,38 @@ export function renderRig(state) {
   prevHash = hash;
 
   graph.innerHTML = '';
-  const visible = getVisibleNodes(state);
-  const visibleIds = new Set(visible.map((u) => u.id));
-  const layout = computeLayout(visible.map((u) => u.id));
 
-  // Compute content bounds
+  const visible = getVisibleNodes(state);
+  const toolbarNodes = visible.filter((u) => TOOLBAR_IDS.includes(u.id));
+  const graphNodes = visible.filter((u) => !TOOLBAR_IDS.includes(u.id));
+
+  // --- Zone 1: toolbar row (Network / toolkit nodes) ---
+  if (toolbarNodes.length > 0) {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'rig-toolbar';
+    for (const upg of toolbarNodes) {
+      const status = getUpgradeStatus(state.upgrades, state.money, upg);
+      const node = createNode(upg, status, state);
+      toolbar.appendChild(node);
+    }
+    graph.appendChild(toolbar);
+
+    const sep = document.createElement('div');
+    sep.className = 'rig-separator';
+    graph.appendChild(sep);
+  }
+
+  // --- Zone 2: column graph ---
+  const zone = document.createElement('div');
+  zone.className = 'rig-graph-zone';
+  graph.appendChild(zone);
+
+  const visibleIds = new Set(graphNodes.map((u) => u.id));
+  const layout = computeLayout(graphNodes.map((u) => u.id));
+
   let maxX = 0;
   let maxY = 0;
-  for (const upg of visible) {
+  for (const upg of graphNodes) {
     const pos = layout[upg.id];
     if (!pos) continue;
     maxX = Math.max(maxX, pos.x + 110);
@@ -71,21 +97,21 @@ export function renderRig(state) {
   // Spacer establishes scrollable height (absolute nodes don't contribute)
   const spacer = document.createElement('div');
   spacer.style.height = `${maxY + 12}px`;
-  graph.appendChild(spacer);
+  zone.appendChild(spacer);
 
   // Draw connector lines first (SVG overlay)
-  const svg = buildConnectors(visible, visibleIds, layout, maxX, maxY);
-  graph.appendChild(svg);
+  const svg = buildConnectors(graphNodes, visibleIds, layout, maxX, maxY);
+  zone.appendChild(svg);
 
   // Draw nodes
-  for (const upg of visible) {
+  for (const upg of graphNodes) {
     const pos = layout[upg.id];
     if (!pos) continue;
     const status = getUpgradeStatus(state.upgrades, state.money, upg);
     const node = createNode(upg, status, state);
     node.style.left = `${pos.x}px`;
     node.style.top = `${pos.y}px`;
-    graph.appendChild(node);
+    zone.appendChild(node);
   }
 }
 
@@ -109,6 +135,7 @@ function createNode(upg, status, state) {
 function onBuy(upg, state) {
   const wasPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
   if (buyUpgrade(state, upg)) {
+    if (upg.id === 'botnet') triggerBotnetSplash();
     playUpgradeBuy();
     state.walletDisplay = state.money;
     addPurchaseLine(state, upg);

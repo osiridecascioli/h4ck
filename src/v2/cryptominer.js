@@ -1,10 +1,10 @@
 /**
  * Cryptominer: passive income on desktop.
- * v1=$50/s, v2=$150/s, v3=$400/s. Overclock speeds it up.
+ * v1=$200/s, v2=$600/s, v3=$1500/s. Overclock speeds it up.
  */
 
 /** Base income per second by level (0 = disabled). */
-const MINER_RATE = [0, 50, 150, 400];
+const MINER_RATE = [0, 200, 600, 1500];
 
 /** Overclock speed multipliers. */
 const OVERCLOCK_MULT = [1.0, 1.5, 2.0];

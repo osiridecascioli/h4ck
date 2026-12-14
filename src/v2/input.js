@@ -78,6 +78,8 @@ export function initInputV2(state) {
         state.windows.miner = false;
       } else if (win === 'jobs') {
         state.windows.jobs = false;
+      } else if (win === 'botnet') {
+        state.windows.botnet = false;
       }
     });
   });

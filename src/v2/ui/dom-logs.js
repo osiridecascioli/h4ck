@@ -7,6 +7,7 @@ import { getDomRefs } from './dom-render.js';
 
 /** Track rendered line counts to avoid full re-renders. */
 let prevExploitCount = -1;
+let prevExploitFirst = '';   // first line text — changes on every trim
 let prevEarningsCount = -1;
 
 const MAX_VISIBLE_EXPLOIT = 28;
@@ -23,24 +24,30 @@ export function renderExploitLog(state) {
   const container = el.exploitLog;
   const lines = state.exploitLog;
 
-  if (lines.length === prevExploitCount) return;
-
-  // If we're way behind, rebuild entirely
-  if (Math.abs(lines.length - prevExploitCount) > 5 || prevExploitCount < 0) {
-    rebuildExploit(container, lines, MAX_VISIBLE_EXPLOIT);
-  } else {
-    // Append new lines
-    const newCount = lines.length - prevExploitCount;
-    for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
-      appendLogLine(container, lines[i].text, lines[i].error);
+  const firstLine = lines.length > 0 ? lines[0].text : '';
+  if (lines.length !== prevExploitCount || firstLine !== prevExploitFirst) {
+    // If we're way behind or first line changed (log trimmed), rebuild entirely
+    if (
+      Math.abs(lines.length - prevExploitCount) > 5 ||
+      prevExploitCount < 0 ||
+      firstLine !== prevExploitFirst
+    ) {
+      rebuildExploit(container, lines, MAX_VISIBLE_EXPLOIT);
+    } else {
+      // Append new lines
+      const newCount = lines.length - prevExploitCount;
+      for (let i = Math.max(0, lines.length - newCount); i < lines.length; i++) {
+        appendLogLine(container, lines[i].text, lines[i].error);
+      }
+      while (container.children.length > MAX_VISIBLE_EXPLOIT) {
+        container.removeChild(container.firstChild);
+      }
     }
-    // Trim old lines
-    while (container.children.length > MAX_VISIBLE_EXPLOIT) {
-      container.removeChild(container.firstChild);
-    }
+    prevExploitCount = lines.length;
+    prevExploitFirst = firstLine;
   }
 
-  prevExploitCount = lines.length;
+  // Always scroll to bottom (trickle feed — user never manually scrolls this log)
   container.scrollTop = container.scrollHeight;
 }
 
@@ -79,6 +86,7 @@ export function renderEarningsLog(state) {
 /** Reset tracked counts (call on day start). */
 export function resetLogCounts() {
   prevExploitCount = -1;
+  prevExploitFirst = '';
   prevEarningsCount = -1;
 }
 
@@ -123,7 +131,9 @@ function appendEarningsLine(container, entry) {
     div.className = 'log-line purchase';
     div.textContent = entry.text;
   } else {
-    div.className = 'log-line earnings-line';
+    div.className = entry.bot
+      ? 'log-line earnings-line bot'
+      : 'log-line earnings-line';
     if (entry.icon) {
       const ico = document.createElement('span');
       ico.className = 'earn-icon';

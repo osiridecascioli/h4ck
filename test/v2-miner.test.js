@@ -8,26 +8,26 @@ describe('getMinerRate', () => {
     assert.equal(getMinerRate(0, 0), 0);
   });
 
-  it('level 1 → $50/s', () => {
-    assert.equal(getMinerRate(1, 0), 50);
+  it('level 1 → $200/s', () => {
+    assert.equal(getMinerRate(1, 0), 200);
   });
 
-  it('level 2 → $150/s', () => {
-    assert.equal(getMinerRate(2, 0), 150);
+  it('level 2 → $600/s', () => {
+    assert.equal(getMinerRate(2, 0), 600);
   });
 
-  it('level 3 → $400/s', () => {
-    assert.equal(getMinerRate(3, 0), 400);
+  it('level 3 → $1500/s', () => {
+    assert.equal(getMinerRate(3, 0), 1500);
   });
 
   it('overclock v1 → 1.5x', () => {
-    assert.equal(getMinerRate(1, 1), 75);
-    assert.equal(getMinerRate(2, 1), 225);
+    assert.equal(getMinerRate(1, 1), 300);
+    assert.equal(getMinerRate(2, 1), 900);
   });
 
   it('overclock v2 → 2x', () => {
-    assert.equal(getMinerRate(1, 2), 100);
-    assert.equal(getMinerRate(3, 2), 800);
+    assert.equal(getMinerRate(1, 2), 400);
+    assert.equal(getMinerRate(3, 2), 3000);
   });
 });
 
@@ -43,8 +43,8 @@ describe('updateMiner', () => {
     const s = createStateV2();
     s.upgrades.cryptominer = 1;
     updateMiner(s, 1001);
-    assert.equal(s.money, 50);
-    assert.equal(s.walletDisplay, 50);
+    assert.equal(s.money, 200);
+    assert.equal(s.walletDisplay, 200);
   });
 
   it('accumulates over multiple calls', () => {
@@ -53,7 +53,7 @@ describe('updateMiner', () => {
     updateMiner(s, 1001);
     updateMiner(s, 1000);
     updateMiner(s, 1000);
-    assert.equal(s.money, 150);
+    assert.equal(s.money, 600);
   });
 
   it('adds to miner log', () => {

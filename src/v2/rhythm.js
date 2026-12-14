@@ -30,7 +30,9 @@ function pickSymbol(prev) {
 export function spawnSequence(state) {
   const symbols = state.job ? state.job.type.symbols : 1;
   const decoder = state.upgrades ? state.upgrades.decoder : 0;
-  const decoded = Math.min(decoder, symbols);
+  const botnet = state.upgrades ? state.upgrades.botnet : 0;
+  // Botnet overrides decoder — handles ALL symbols automatically
+  const decoded = botnet > 0 ? symbols : Math.min(decoder, symbols);
   const remaining = symbols - decoded;
 
   // Generate full sequence (for visual auto-complete)
@@ -169,6 +171,9 @@ function applyHit(state) {
   state.dayMoney += reward;
   state.dayHits += 1;
   state.flash = { type: 'correct', timer: 300, reward };
+  if (state.upgrades && state.upgrades.botnet > 0) {
+    state.botnetJobCount = (state.botnetJobCount || 0) + 1;
+  }
 
   pickHackOp(state);
   addExploitLines(state);
@@ -215,10 +220,17 @@ function addExploitLines(state) {
 
 /** Add one earnings line per completed sequence (with variant icon). */
 function addEarningsLine(state, reward) {
+  if (state.upgrades && state.upgrades.botnet > 0) {
+    const variant = state.job ? state.job.type.variant : 'mail';
+    const verbs = BOT_VERBS[variant] || BOT_VERBS.mail;
+    const verb = verbs[Math.floor(Math.random() * verbs.length)];
+    state.earningsLog.push({ icon: '🤖', verb, reward, bot: true });
+    return;
+  }
   const variant = state.job ? state.job.type.variant : 'mail';
   const verbs = VARIANT_VERBS[variant] || VARIANT_VERBS.mail;
   const verb = verbs[Math.floor(Math.random() * verbs.length)];
-  const icon = VARIANT_ICON[variant] || '✉';
+  const icon = VARIANT_ICON[variant] || '📨';
   state.earningsLog.push({ icon, verb, reward });
 }
 
@@ -262,12 +274,19 @@ const TECHNO_LINES = [
 ];
 
 /** Variant icons for activity log. */
-const VARIANT_ICON = { mail: '✉', web: '🌐', dns: '⚡' };
+const VARIANT_ICON = { mail: '📨', web: '🌐', dns: '🔗' };
 
 /** Result verbs by variant — player associates verbs to job type. */
 const VARIANT_VERBS = {
   mail: ['SPOOFING AUTH', 'EXTRACTING INBOX', 'DUMPING MAILBOX', 'CRACKING SMTP'],
   web: ['INJECTING PAYLOAD', 'DEFACING PAGE', 'EXFIL DB DUMP', 'XSS DEPLOYED'],
   dns: ['POISONING CACHE', 'HIJACKING ZONE', 'REROUTING NS', 'SPOOFING RECORDS'],
+};
+
+/** Botnet-specific verbs (auto-hack, same variants). */
+const BOT_VERBS = {
+  mail: ['BOT: SMTP CRACKED', 'BOT: INBOX DUMPED', 'BOT: AUTH SPOOFED'],
+  web: ['BOT: PAYLOAD SENT', 'BOT: DB EXFIL OK', 'BOT: XSS FIRED'],
+  dns: ['BOT: CACHE POISONED', 'BOT: NS HIJACKED', 'BOT: ZONE REROUTED'],
 };
 

@@ -26,7 +26,7 @@ export function runReboot(upgrades, onDone, state) {
   callback = onDone;
   stateRef = state || null;
   overlayEl.classList.remove('hidden');
-  overlayEl.innerHTML = '';
+  overlayEl.innerHTML = '<div class="reboot-content"></div>';
 
   const cpuUpg = UPGRADES.find((u) => u.key === 'cpu' && u.level === upgrades.cpu);
   const ramUpg = UPGRADES.find((u) => u.key === 'ram' && u.level === upgrades.ram);
@@ -59,27 +59,35 @@ export function runReboot(upgrades, onDone, state) {
   setTimeout(() => finish(), elapsed);
 }
 
+function getContent() {
+  return overlayEl ? overlayEl.querySelector('.reboot-content') : null;
+}
+
 function addLine(text) {
-  if (!overlayEl) return;
+  const content = getContent();
+  if (!content) return;
   const div = document.createElement('div');
   div.className = 'reboot-line';
   div.textContent = text;
-  overlayEl.appendChild(div);
+  content.appendChild(div);
 }
 
 function showProgress() {
-  if (!overlayEl) return;
+  const content = getContent();
+  if (!content) return;
   const bar = document.createElement('div');
   bar.className = 'reboot-bar';
   bar.innerHTML = '<div class="reboot-fill"></div>';
-  overlayEl.appendChild(bar);
+  content.appendChild(bar);
 }
 
 function showReady() {
+  const content = getContent();
+  if (!content) return;
   const div = document.createElement('div');
   div.className = 'reboot-line reboot-ready';
   div.textContent = 'SYSTEM READY';
-  overlayEl.appendChild(div);
+  content.appendChild(div);
 }
 
 function finish() {

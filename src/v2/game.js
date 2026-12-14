@@ -13,6 +13,7 @@ import { syncWindows } from './ui/dom-windows.js';
 import { renderRig } from './ui/dom-rig.js';
 import { renderMiner } from './ui/dom-miner.js';
 import { renderJobs } from './ui/dom-jobs.js';
+import { renderBotnet } from './ui/dom-botnet.js';
 
 const LOG_INTERVAL = 250;
 
@@ -39,6 +40,11 @@ export function updateV2(state, dt) {
       state.upgrades.cryptominer, state.upgrades.overclock,
     );
     state.windows.miner = state.upgrades.cryptominer > 0;
+
+    // Botnet: show window when active (sequences auto-complete in hacking phase via rhythm.js)
+    if (state.upgrades.botnet > 0) {
+      state.windows.botnet = true;
+    }
   }
 
   if (state.phase === 'hacking') {
@@ -91,5 +97,6 @@ export function renderV2(state) {
     if (state.windows.shop) renderRig(state);
     if (state.windows.miner) renderMiner(state);
     if (state.windows.jobs) renderJobs(state);
+    if (state.windows.botnet) renderBotnet(state);
   }
 }
