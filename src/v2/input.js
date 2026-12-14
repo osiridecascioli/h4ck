@@ -9,6 +9,7 @@ import { startHack, endHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
 import { resetLogCounts } from './ui/dom-logs.js';
 import { hideSplash } from './ui/dom-splash.js';
+import { bringToFront } from './ui/dom-windows.js';
 
 /**
  * Wire up all DOM event listeners.
@@ -16,6 +17,11 @@ import { hideSplash } from './ui/dom-splash.js';
  */
 export function initInputV2(state) {
   window.addEventListener('keydown', (e) => handleKeydownV2(state, e));
+
+  // Click-to-focus: last clicked window comes to front
+  document.querySelectorAll('.terminal-window').forEach((win) => {
+    win.addEventListener('mousedown', () => bringToFront(state, win));
+  });
 
   // Symbol buttons
   document.querySelectorAll('.sym-btn').forEach((btn) => {
@@ -58,6 +64,9 @@ export function initInputV2(state) {
   // Desktop icon: miner (open window and start mining)
   document.getElementById('icon-miner').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
+    if (state.windows.miner === 'closed') {
+      state.minerLog = [minerBootLine(state)];
+    }
     state.windows.miner = state.windows.miner === 'open' ? 'minimized' : 'open';
   });
 
@@ -86,6 +95,7 @@ export function initInputV2(state) {
         state.windows.shop = 'closed';
       } else if (win === 'miner') {
         state.windows.miner = 'closed';
+        state.minerLog = [];
       } else if (win === 'jobs') {
         state.windows.jobs = 'closed';
       } else if (win === 'botnet') {
@@ -148,4 +158,10 @@ export function handleKeydownV2(state, e) {
     }
     return;
   }
+}
+
+/** Boot message line for the miner window. */
+function minerBootLine(state) {
+  const v = state.upgrades.cryptominer || 1;
+  return `⛏️ Cryptominer v${v} initialized... READY`;
 }

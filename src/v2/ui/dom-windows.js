@@ -24,6 +24,16 @@ export function resetWindowSync() {
 }
 
 /**
+ * Bring a window element to the top of the z-stack.
+ * @param {object} state
+ * @param {HTMLElement} el
+ */
+export function bringToFront(state, el) {
+  state.topZ += 1;
+  el.style.zIndex = state.topZ;
+}
+
+/**
  * Sync window/icon/widget visibility from state to DOM.
  * Called every frame — uses diffing to avoid DOM thrashing.
  * @param {object} state
@@ -34,10 +44,20 @@ export function syncWindows(state) {
     const winState = state.windows[key];
     if (prev[key] !== winState) {
       const el = document.getElementById(elId);
-      if (el) el.classList.toggle('hidden', winState !== 'open');
+      if (el) {
+        el.classList.toggle('hidden', winState !== 'open');
+        if (winState === 'open') bringToFront(state, el);
+      }
       logWindow(key, winState === 'open' ? 'open' : 'close');
       prev[key] = winState;
     }
+  }
+
+  // Explicit focus request (e.g. hack session must be on top even if other windows open same frame)
+  if (state.focusHackSession) {
+    const el = document.getElementById('hack-session');
+    if (el) bringToFront(state, el);
+    state.focusHackSession = false;
   }
 
   // Wallet widget

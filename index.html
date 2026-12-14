@@ -71,10 +71,10 @@
           <span class="icon-emoji">👾</span><span class="icon-label">botnet</span>
         </div>
 
-        <div class="desktop-icon" id="icon-settings" style="top:520px">
+        <div class="desktop-icon" id="icon-settings" style="top:440px;left:8px">
           <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
         </div>
-        <div class="desktop-icon" id="icon-trash" style="top:520px">
+        <div class="desktop-icon" id="icon-trash" style="top:440px;left:68px">
           <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
         </div>
 
@@ -119,7 +119,10 @@
         <div class="terminal-window hidden" id="jobs-window">
           <div class="title-bar">
             <span class="title-text">available_jobs</span>
-            <span class="win-close" data-win="jobs">×</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="jobs">—</span>
+              <span class="win-close" data-win="jobs">×</span>
+            </div>
           </div>
           <div class="win-body" id="jobs-list"></div>
         </div>
@@ -191,7 +194,7 @@
         </div>
 
         <!-- Taskbar (minimized windows) -->
-        <div id="taskbar" class="hidden"></div>
+        <div id="taskbar"></div>
 
         <!-- Pause overlay -->
         <div id="pause-overlay">⏸ PAUSED</div>

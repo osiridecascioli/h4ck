@@ -123,6 +123,7 @@
   background: rgba(2,8,4,0.92);
   border: 1px solid #444;
   overflow: hidden;
+  z-index: 10;
 }
 .terminal-window .title-bar {
   height: 22px;
@@ -170,7 +171,6 @@
 #exploit-runner {
   left: 46px; top: 146px;
   width: 260px; height: 330px;
-  z-index: 1;
   display: flex;
   flex-direction: column;
 }
@@ -197,7 +197,6 @@
 #activity-log {
   left: 700px; top: 75px;
   width: 170px; height: 350px;
-  z-index: 2;
   display: flex;
   flex-direction: column;
 }
@@ -251,7 +250,6 @@
 #shop-window {
   left: 160px; top: 40px;
   width: 560px; height: 420px;
-  z-index: 5;
   display: flex;
   flex-direction: column;
 }
@@ -391,7 +389,6 @@
 #jobs-window {
   left: 300px; top: 120px;
   width: 280px; height: auto;
-  z-index: 5;
 }
 #jobs-list { padding: 4px; }
 .jobs-table {
@@ -410,7 +407,6 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #miner-window {
   left: 400px; top: 310px;
   width: 200px; height: 220px;
-  z-index: 3;
   display: flex;
   flex-direction: column;
 }
@@ -438,7 +434,6 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #wallet-window {
   left: 710px; top: 434px;
   width: 150px; height: 56px;
-  z-index: 3;
 }
 #wallet-amount {
   text-align: center;
@@ -459,7 +454,6 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #hack-session {
   left: 125px; top: 45px;
   width: 630px; height: 395px;
-  z-index: 4;
 }
 
 /* === Hack session internals === */
@@ -567,11 +561,20 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   font-weight: bold;
   color: #e0e0e0;
 }
-.sym-btn.hint {
-  background: rgba(0,255,65,0.12);
-  border-color: #00ff41;
+.sym-btn.sym-hint {
+  background: rgba(0,229,255,0.1);
+  border-color: #00e5ff;
+  box-shadow: 0 0 8px rgba(0,229,255,0.4);
 }
-.sym-btn.hint .sym { color: #00ff41; }
+.sym-btn.sym-hint .sym { color: #00e5ff; }
+.sym-btn.sym-disabled {
+  opacity: 0.2;
+  border-color: #1a1a1a;
+  pointer-events: none;
+  cursor: default;
+}
+.sym-btn.sym-disabled .sym { color: #333; }
+.sym-btn.sym-disabled .key-label { color: #333; }
 
 /* === Tooltip === */
 #tooltip {
@@ -580,7 +583,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   border: 1px solid #333;
   padding: 8px 12px;
   max-width: 280px;
-  z-index: 50;
+  z-index: 9998;
   font-size: 11px;
   color: #e0e0e0;
   pointer-events: none;
@@ -603,7 +606,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   align-items: center;
   padding: 0 6px;
   gap: 4px;
-  z-index: 15;
+  z-index: 9999;
 }
 .taskbar-btn {
   font-family: "Courier New", Courier, monospace;
@@ -787,7 +790,6 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #botnet-window {
   left: 390px; top: 55px;
   width: 290px; height: 220px;
-  z-index: 6;
   display: flex;
   flex-direction: column;
 }

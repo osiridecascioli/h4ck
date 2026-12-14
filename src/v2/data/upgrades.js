@@ -46,13 +46,13 @@ export const UPGRADES = [
   // === Software ===
   // Decoder (replaces old Macro — removes symbols from sequences)
   { id: 'decoder_1', category: 'software', icon: '🔓', name: 'Decoder v1', short: 'Decoder v1',
-    cost: 1500, desc: '-1 symbol/hack', tooltipDesc: 'Removes 1 symbol from each hack sequence. Auto-completes 1-sym jobs.',
+    cost: 1500, desc: 'Disables % — 3 symbols only', tooltipDesc: 'Removes % from all sequences. Only #, @, $ ever appear.',
     key: 'decoder', level: 1, requires: 'ram_1' },
   { id: 'decoder_2', category: 'software', icon: '🔓', name: 'Decoder v2', short: 'Decoder v2',
-    cost: 6000, desc: '-2 symbols/hack', tooltipDesc: 'Removes 2 symbols. Auto-completes 2-sym jobs.',
+    cost: 6000, desc: 'Disables $% — 2 symbols only', tooltipDesc: 'Removes $ and % from all sequences. Only # and @ ever appear.',
     key: 'decoder', level: 2, requires: 'ram_2' },
   { id: 'decoder_3', category: 'software', icon: '🔓', name: 'Decoder v3', short: 'Decoder v3',
-    cost: 20000, desc: 'Full auto-hack', tooltipDesc: 'Removes all symbols. Every hack session completes automatically.',
+    cost: 20000, desc: 'Highlights correct key', tooltipDesc: 'Same as v2, plus the correct button glows cyan. Pure reaction — no reading.',
     key: 'decoder', level: 3, requires: 'ram_3' },
   // Cryptominer
   { id: 'miner_1', category: 'software', icon: '⛏️', name: 'Cryptominer v1', short: 'Miner v1',

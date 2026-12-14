@@ -64,12 +64,13 @@ describe('spawnSequence', () => {
     assert.equal(s.sequence.length, 4);
   });
 
-  it('decoder riduce di 1 (minimo 1)', () => {
+  it('decoder non riduce la sequenza — dim 1 bottone sbagliato', () => {
     const s = hackState();
     s.job.type = getJobType('mail_t2');
     s.upgrades.decoder = 1;
     spawnSequence(s);
-    assert.equal(s.sequence.length, 1);
+    assert.equal(s.sequence.length, 2); // sequenza intatta
+    assert.equal(s.decoderDimmed.length, 1); // 1 bottone dimmed
   });
 });
 

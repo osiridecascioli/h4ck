@@ -13,58 +13,84 @@ const AUTO_STEP_MS = 150;
 /** Step flash duration (between symbols in a sequence). */
 const STEP_FLASH_MS = 150;
 
-/** Pick a random symbol (avoids repeating prev). */
-function pickSymbol(prev) {
-  let next;
-  do {
-    next = RHYTHM_SYMBOLS[Math.floor(Math.random() * RHYTHM_SYMBOLS.length)];
-  } while (next === prev && RHYTHM_SYMBOLS.length > 1);
-  return next;
+/**
+ * Active symbol pool per decoder level.
+ * Higher levels remove rightmost symbols permanently.
+ * v3 keeps same pool as v2 — adds glow hint instead.
+ */
+const ACTIVE_SYMBOLS = [
+  ['#', '@', '$', '%'],  // 0 — all 4
+  ['#', '@', '$'],       // 1 — % removed
+  ['#', '@'],            // 2 — $ and % removed
+  ['#', '@'],            // 3 — same as 2 + hint glow
+];
+
+/**
+ * Button indices that are always disabled per decoder level.
+ * Matches RHYTHM_SYMBOLS order: 0=#, 1=@, 2=$, 3=%
+ */
+const DISABLED_BUTTONS = [[], [3], [2, 3], [2, 3]];
+
+/**
+ * Get the disabled button indices for the current decoder level.
+ * @param {number} decoderLevel
+ * @returns {number[]}
+ */
+export function getDecoderDisabled(decoderLevel) {
+  return DISABLED_BUTTONS[decoderLevel] || [];
+}
+
+/** Pick a random symbol from pool. */
+function pickSymbol(prev, pool) {
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 /**
  * Spawn a new sequence of symbols for the current hack.
- * Decoder removes N symbols from the front. If all removed → auto-complete.
+ * Decoder reduces the active symbol pool permanently per level.
  * @param {object} state
  */
 export function spawnSequence(state) {
-  const symbols = state.job ? state.job.type.symbols : 1;
   const decoder = state.upgrades ? state.upgrades.decoder : 0;
   const botnetOwned = state.upgrades ? state.upgrades.botnet > 0 : false;
   const botnetActive = botnetOwned && state.windows && state.windows.botnet !== 'closed';
-  // Botnet overrides decoder — handles ALL symbols automatically
-  const decoded = botnetActive ? symbols : Math.min(decoder, symbols);
-  const remaining = symbols - decoded;
+  const symbols = state.job ? state.job.type.symbols : 1;
+  const pool = botnetActive ? RHYTHM_SYMBOLS : (ACTIVE_SYMBOLS[decoder] || RHYTHM_SYMBOLS);
 
-  // Generate full sequence (for visual auto-complete)
+  if (botnetActive) {
+    const seq = [];
+    let prev = state.currentSymbol;
+    for (let i = 0; i < symbols; i++) {
+      const sym = pickSymbol(prev, pool);
+      seq.push(sym);
+      prev = sym;
+    }
+    state.fullSequence = seq;
+    state.sequence = seq;
+    state.seqIndex = 0;
+    state.currentSymbol = null;
+    state.autoComplete = true;
+    state.autoCompleteStep = 0;
+    state.autoCompleteTimer = 0;
+    state.decoderDimmed = [];
+    return;
+  }
+
+  // Normal play: generate sequence from active pool
   const seq = [];
   let prev = state.currentSymbol;
   for (let i = 0; i < symbols; i++) {
-    const sym = pickSymbol(prev);
+    const sym = pickSymbol(prev, pool);
     seq.push(sym);
     prev = sym;
   }
 
-  state.fullSequence = seq;        // all symbols (for visual)
-  state.decodedCount = decoded;    // how many the decoder handles
-  state.sequence = seq.slice(decoded); // player's portion
+  state.fullSequence = seq;
+  state.sequence = seq;
   state.seqIndex = 0;
-
-  if (remaining > 0) {
-    state.currentSymbol = state.sequence[0];
-    state.autoComplete = false;
-  } else {
-    // Auto-complete: decoder handles everything
-    state.currentSymbol = null;
-    state.autoComplete = true;
-    scheduleAutoComplete(state);
-  }
-}
-
-/** Auto-complete: resolve each symbol ~150ms apart, then apply reward. */
-function scheduleAutoComplete(state) {
-  state.autoCompleteStep = 0;
-  state.autoCompleteTimer = 0;
+  state.currentSymbol = seq[0];
+  state.autoComplete = false;
+  state.decoderDimmed = getDecoderDisabled(decoder);
 }
 
 /** Legacy alias — still used in day.js seedLog path. */
@@ -73,7 +99,7 @@ export function spawnSymbol(state) {
 }
 
 /**
- * Update auto-complete animation. Call from game loop during hacking.
+ * Update auto-complete animation (botnet). Call from game loop during hacking.
  * Steps through each symbol at AUTO_STEP_MS intervals.
  * @param {object} state
  * @param {number} dt
@@ -91,7 +117,6 @@ export function updateAutoComplete(state, dt) {
     state.flash = { type: 'step', timer: AUTO_STEP_MS };
     state.autoCompleteStep += 1;
   } else {
-    // All symbols resolved → award
     state.autoComplete = false;
     applyHit(state);
   }

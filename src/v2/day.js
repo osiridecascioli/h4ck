@@ -33,14 +33,13 @@ export function startHack(state) {
   seedLog(state);
   spawnSequence(state);
 
-  // Open windows (respect user's choice for activity)
+  // Open windows (respect user's current state for shop/jobs/activity)
   state.windows.hackSession = 'open';
   state.windows.exploitRunner = 'open';
-  state.windows.shop = 'closed';
-  state.windows.jobs = 'closed';
-  if (!state.activityClosedByUser) {
+  if (!state.activityClosedByUser && state.windows.activityLog !== 'minimized') {
     state.windows.activityLog = 'open';
   }
+  state.focusHackSession = true; // bring hack-session to front after all windows open
 
   state.phase = 'hacking';
 }

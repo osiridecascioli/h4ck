@@ -159,6 +159,9 @@ export function createStateV2() {
     // Botnet
     botnetJobCount: 0,
 
+    // Window z-index counter (incremented on focus/open)
+    topZ: 10,
+
     // Admin
     paused: false,
     hintActive: false,

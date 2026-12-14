@@ -142,6 +142,11 @@ function onBuy(upg, state) {
     renderRig(state);
     const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
     if (isPc && !wasPc) {
+      // Close all windows before reboot so they don't show behind the overlay
+      for (const key of Object.keys(state.windows)) {
+        state.windows[key] = 'closed';
+      }
+      state.minerLog = [];
       state.paused = true;
       runReboot(state.upgrades, () => { state.paused = false; }, state);
     }

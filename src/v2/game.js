@@ -3,7 +3,7 @@
  * Phases: splash → desktop ↔ hacking
  */
 import { updateDay } from './day.js';
-import { flushLogLine, updateAutoComplete } from './rhythm.js';
+import { flushLogLine, updateAutoComplete } from './rhythm.js'; // updateAutoComplete: botnet auto-hack
 import { updateMiner, getMinerRate } from './cryptominer.js';
 import { updateSplashDom, renderSplashDom, hideSplash } from './ui/dom-splash.js';
 import { updateTickerDom } from './ui/dom-ticker.js';

@@ -8,6 +8,7 @@ const WIN_LABELS = {
   hackSession: '💀 hack',
   activityLog: '📊 activity',
   shop: '🖥️ rig',
+  jobs: '📋 jobs',
   miner: '⛏️ miner',
   botnet: '👾 botnet',
 };
@@ -47,7 +48,6 @@ export function renderTaskbar(state) {
   prevKey = key;
 
   taskbarEl.innerHTML = '';
-  taskbarEl.classList.toggle('hidden', minimized.length === 0);
 
   for (const winKey of minimized) {
     const btn = document.createElement('button');

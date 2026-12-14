@@ -70,7 +70,7 @@ export function renderGameplay(state) {
   renderSymbol(state);
   renderFlash(state);
   renderPause(state);
-  renderHint(state);
+  renderDecoder(state);
 }
 
 /** Timer bar + seconds text. Cyan→yellow→red. */
@@ -110,32 +110,25 @@ function renderHackOp(state) {
   }
 }
 
-/** Sequence progress dots: decoded ✓, player ○/● */
+/** Sequence progress dots: done ✓, remaining ○ */
 function renderSeqDots(state) {
-  const decoded = state.decodedCount || 0;
-  const total = state.fullSequence ? state.fullSequence.length : 0;
-  const playerLen = state.sequence ? state.sequence.length : 0;
-  const idx = state.seqIndex;
-  const autoStep = state.autoComplete ? (state.autoCompleteStep || 0) : decoded;
-  const key = `${total}:${decoded}:${idx}:${autoStep}`;
+  const total = state.sequence ? state.sequence.length : 0;
+  const idx = state.seqIndex || 0;
+  const autoStep = state.autoComplete ? (state.autoCompleteStep || 0) : idx;
+  const key = `${total}:${idx}:${autoStep}`;
   if (prev.seqKey === key) return;
   prev.seqKey = key;
 
-  if (total <= 1 && decoded === 0) {
+  if (total <= 1) {
     el.seqDots.innerHTML = '';
     return;
   }
   let html = '';
   for (let i = 0; i < total; i++) {
     if (i < autoStep) {
-      // Decoded or auto-completed: green check
       html += '<span class="dot decoded">✓</span>';
-    } else if (i < decoded) {
-      // Waiting to be auto-decoded
-      html += '<span class="dot"></span>';
     } else {
-      const playerIdx = i - decoded;
-      const done = playerIdx < idx ? ' done' : '';
+      const done = i < idx ? ' done' : '';
       html += `<span class="dot${done}"></span>`;
     }
   }
@@ -177,15 +170,23 @@ function renderPause(state) {
   }
 }
 
-function renderHint(state) {
-  const hintKey = state.hintActive ? state.currentSymbol : null;
-  if (prev.hintKey !== hintKey) {
-    el.buttons.forEach((btn, i) => {
-      const isHint = hintKey && i === symbolToIndex(hintKey);
-      btn.classList.toggle('hint', isHint);
-    });
-    prev.hintKey = hintKey;
-  }
+/** Render decoder disabled buttons + v3 glow (also covers admin hint). */
+function renderDecoder(state) {
+  const disabled = state.decoderDimmed || [];
+  const decoder = state.upgrades ? state.upgrades.decoder : 0;
+  const showGlow = decoder >= 3 || state.hintActive;
+  const correctIdx = state.currentSymbol ? symbolToIndex(state.currentSymbol) : -1;
+  const key = `${disabled.join(',')}:${showGlow ? correctIdx : -1}`;
+  if (prev.decoderKey === key) return;
+  prev.decoderKey = key;
+
+  el.buttons.forEach((btn, i) => {
+    const isDisabled = disabled.includes(i);
+    const isGlow = showGlow && i === correctIdx && !isDisabled;
+    btn.classList.toggle('sym-disabled', isDisabled);
+    btn.classList.toggle('sym-hint', isGlow);
+    btn.disabled = isDisabled;
+  });
 }
 
 const SYM_ORDER = ['#', '@', '$', '%'];
