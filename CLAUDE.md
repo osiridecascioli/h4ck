@@ -22,8 +22,7 @@ Documentazione:
 
 ```
 /
-├── index.html          # Entry point v1 (Canvas)
-├── v2.html             # Entry point v2 (DOM)
+├── index.html          # Entry point (v2 default, v1 via ?v1)
 ├── CLAUDE.md           # Questo file
 ├── docs/
 │   ├── design.md       # Spec implementabile v2

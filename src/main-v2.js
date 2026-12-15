@@ -1,6 +1,6 @@
 /**
  * Entry point for v2 (incremental rhythm-hack, DOM-based UI).
- * Loaded when ?v=2 is in the URL.
+ * Default entry point (v2). V1 available via ?v1.
  */
 import { createStateV2 } from './v2/state.js';
 import { updateV2, renderV2 } from './v2/game.js';
