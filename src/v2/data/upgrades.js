@@ -82,4 +82,8 @@ export const UPGRADES = [
   { id: 'oc_2', category: 'software', icon: '⚡', name: 'Overclock v2', short: 'OC v2',
     cost: 22000, desc: 'Cryptominer 100% faster', tooltipDesc: 'Cryptominer runs 100% faster.',
     key: 'overclock', level: 2, requires: 'oc_1' },
+  // === Endgame ===
+  { id: 'rack_server', category: 'hardware', icon: '🗄️', name: 'Rack Server', short: 'Rack',
+    cost: 150000, desc: 'Second node', tooltipDesc: 'Deploy a second machine. The real operation begins.',
+    key: 'rack_server', level: 1, flag: true, requires: 'botnet' },
 ];

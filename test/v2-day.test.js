@@ -40,10 +40,11 @@ describe('startHack', () => {
     assert.equal(s.hackOp, null);
   });
 
-  it('NON resetta earningsLog (è persistente)', () => {
+  it('NON resetta earningsLog (è persistente) — mantiene entry recenti', () => {
     const s = createStateV2();
     s.phase = 'desktop';
-    s.earningsLog = [{ verb: 'OLD', reward: 50 }];
+    s.day = 0; // startHack farà day=1
+    s.earningsLog = [{ verb: 'OLD', reward: 50, day: 1 }]; // day 1 sopravvive al filter
     startHack(s);
     assert.ok(s.earningsLog.length >= 1);
   });

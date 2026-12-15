@@ -125,6 +125,7 @@ export function createStateV2() {
       vpn: 0,          // 0=none, 1=+20%, 2=+40%
       decoder: 0,      // 0=none, 1=-1sym, 2=-2sym, 3=-3sym
       overclock: 0,    // 0=none, 1=50% faster, 2=100% faster
+      rack_server: false, // endgame flag
     },
 
     // Logs (persist across days — not reset)

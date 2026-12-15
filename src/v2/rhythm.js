@@ -244,20 +244,26 @@ function addExploitLines(state) {
   }
 }
 
+const EARNINGS_CAP = 200;
+
 /** Add one earnings line per completed sequence (with variant icon). */
 function addEarningsLine(state, reward) {
+  const day = state.day || 0;
+  let entry;
   if (state.upgrades && state.upgrades.botnet > 0 && state.windows && state.windows.botnet !== 'closed') {
     const variant = state.job ? state.job.type.variant : 'mail';
     const verbs = BOT_VERBS[variant] || BOT_VERBS.mail;
     const verb = verbs[Math.floor(Math.random() * verbs.length)];
-    state.earningsLog.push({ icon: '🤖', verb, reward, bot: true });
-    return;
+    entry = { icon: '🤖', verb, reward, bot: true, day };
+  } else {
+    const variant = state.job ? state.job.type.variant : 'mail';
+    const verbs = VARIANT_VERBS[variant] || VARIANT_VERBS.mail;
+    const verb = verbs[Math.floor(Math.random() * verbs.length)];
+    const icon = VARIANT_ICON[variant] || '📨';
+    entry = { icon, verb, reward, day };
   }
-  const variant = state.job ? state.job.type.variant : 'mail';
-  const verbs = VARIANT_VERBS[variant] || VARIANT_VERBS.mail;
-  const verb = verbs[Math.floor(Math.random() * verbs.length)];
-  const icon = VARIANT_ICON[variant] || '📨';
-  state.earningsLog.push({ icon, verb, reward });
+  state.earningsLog.push(entry);
+  if (state.earningsLog.length > EARNINGS_CAP) state.earningsLog.shift();
 }
 
 /**

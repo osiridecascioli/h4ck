@@ -27,6 +27,7 @@ const COL = {
   miner_1: 3, miner_2: 3, miner_3: 3, botnet: 3,
   vpn_1: 4, vpn_2: 4,
   oc_1: 5, oc_2: 5,
+  rack_server: 6,
 };
 
 /**

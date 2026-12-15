@@ -16,6 +16,7 @@ import { initTaskbarDom } from './v2/ui/dom-taskbar.js';
 import { initJobsDom } from './v2/ui/dom-jobs.js';
 import { initTooltip } from './v2/ui/tooltip.js';
 import { initRebootDom } from './v2/ui/dom-reboot.js';
+import { initPhase2Report } from './v2/ui/dom-phase2-report.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -55,6 +56,7 @@ initTaskbarDom(state);
 initJobsDom();
 initTooltip();
 initRebootDom();
+initPhase2Report();
 initInputV2(state);
 
 // --- Game Loop (resilient) ---

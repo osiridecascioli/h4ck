@@ -222,8 +222,9 @@
   </div>
 
   <script type="module">
-    const v = new URLSearchParams(location.search).get('v');
-    const src = v === '2' ? './src/main-v2.js' : './src/main.js';
+    const src = new URLSearchParams(location.search).has('v1')
+      ? './src/main.js'
+      : './src/main-v2.js';
     import(src).catch(err => console.error('Failed to load entry:', err));
   </script>
 </body>

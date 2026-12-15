@@ -105,7 +105,7 @@ export function syncAdminButtons(state) {
 }
 
 /** Reset game to splash — overwrites state in-place. */
-function resetGame(state) {
+export function resetGame(state) {
   const fresh = createStateV2();
   for (const key of Object.keys(state)) delete state[key];
   Object.assign(state, fresh);

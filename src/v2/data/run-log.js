@@ -36,6 +36,19 @@ export function logWindow(name, action) {
 }
 
 /**
+ * Get summary stats for the phase 2 report card.
+ * @param {object} state
+ * @returns {{earned: number, spent: number, hacks: number, crypto: number}}
+ */
+export function getStats(state) {
+  const earned = hacks.reduce((s, h) => s + (h.success ? h.reward : 0), 0);
+  const spent = purchases.reduce((s, p) => s + p.cost, 0);
+  const crypto = Math.max(0, state.money + spent - earned);
+  const hackCount = hacks.filter((h) => h.success).length;
+  return { earned, spent, crypto, hacks: hackCount };
+}
+
+/**
  * Generate the full text report.
  * @param {object} state - final game state
  * @returns {string}

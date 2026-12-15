@@ -6,7 +6,8 @@ import {
   UPGRADES, isOwned, reqMet, getUpgradeStatus, buyUpgrade,
 } from '../upgrades.js';
 import { playUpgradeBuy } from '../../audio.js';
-import { attachTooltip } from './tooltip.js';
+import { attachTooltip, hideTooltip } from './tooltip.js';
+import { showPhase2Report } from './dom-phase2-report.js';
 import { logPurchase } from '../data/run-log.js';
 import { runReboot } from './dom-reboot.js';
 import { computeLayout, TOOLBAR_IDS } from '../data/rig-layout.js';
@@ -118,6 +119,7 @@ export function renderRig(state) {
 function createNode(upg, status, state) {
   const node = document.createElement('div');
   node.className = `rig-node rig-${status}`;
+  node.dataset.id = upg.id;
   node.innerHTML = `<div class="rig-header"><span class="rig-icon">${upg.icon}</span><span class="rig-short">${upg.short}</span></div>`
     + `<span class="rig-name">${upg.desc}</span>`
     + `<span class="rig-cost">${status === 'owned' ? '✓' : '$' + upg.cost.toLocaleString()}</span>`;
@@ -140,9 +142,17 @@ function onBuy(upg, state) {
     logPurchase(state.day, upg.id, upg.cost);
     prevHash = ''; // force re-render
     renderRig(state);
+    // Endgame: rack server purchased → phase 2 report
+    if (upg.id === 'rack_server') {
+      hideTooltip();
+      state.paused = true;
+      setTimeout(() => showPhase2Report(state), 400);
+      return;
+    }
     const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
     if (isPc && !wasPc) {
       // Close all windows before reboot so they don't show behind the overlay
+      hideTooltip();
       for (const key of Object.keys(state.windows)) {
         state.windows[key] = 'closed';
       }

@@ -674,6 +674,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   line-height: 30px;
 }
 #splash-lines .tag { font-weight: bold; color: #00ff41; }
+.tag { font-weight: bold; color: #00ff41; }
 #splash-bar {
   font-size: 14px;
   color: #e0e0e0;
@@ -707,30 +708,72 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   text-align: left;
 }
 .reboot-line {
-  font-size: 14px;
+  font-size: 15px;
   color: #e0e0e0;
-  line-height: 24px;
+  line-height: 30px;
+}
+.reboot-bar-text {
+  margin-top: 4px;
 }
 .reboot-ready {
   color: #00ff41;
+  margin-top: 4px;
+  animation: blink-cursor 0.8s step-end infinite;
+}
+
+/* === Phase 2 report overlay === */
+#phase2-report {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9990;
+}
+#phase2-report.hidden { display: none; }
+.p2-content {
+  text-align: left;
+  font-size: 15px;
+  color: #e0e0e0;
+  line-height: 30px;
+}
+.p2-line {
+  color: #00ff41;
   font-weight: bold;
-  margin-top: 8px;
 }
-.reboot-bar {
-  width: 300px;
-  height: 12px;
-  background: #222;
-  margin: 8px 0;
+.p2-spacer { height: 10px; }
+.p2-stat { color: #aaa; }
+.p2-stat span { color: #00ff41; }
+.p2-quote {
+  color: #ffaa00;
+  font-size: 13px;
 }
-.reboot-fill {
-  height: 100%;
-  width: 0;
-  background: #00ff41;
-  animation: reboot-progress 1.5s linear forwards;
+.p2-prompt {
+  margin-top: 20px;
+  color: #00ff41;
+  font-weight: bold;
+  animation: blink-cursor 0.8s step-end infinite;
 }
-@keyframes reboot-progress {
-  to { width: 100%; }
+.p2-copy-btn {
+  display: block;
+  margin-top: 14px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  color: #666;
+  background: transparent;
+  border: 1px solid #333;
+  padding: 4px 12px;
+  cursor: pointer;
 }
+.p2-copy-btn:hover { color: #aaa; border-color: #555; }
+
+/* Rack server node — gold border to signal endgame */
+.rig-node[data-id="rack_server"] {
+  border-color: #ffaa00 !important;
+  box-shadow: 0 0 6px rgba(255,170,0,0.3);
+}
+.rig-node[data-id="rack_server"] .rig-short { color: #ffaa00; }
 
 /* === Pause overlay === */
 #pause-overlay {

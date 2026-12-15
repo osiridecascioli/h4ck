@@ -48,6 +48,12 @@ function hide() {
   if (el) el.classList.add('hidden');
 }
 
+/** Hide tooltip immediately (call when windows close programmatically). */
+export function hideTooltip() {
+  clearTimeout(timer);
+  hide();
+}
+
 /** Position tooltip to the right of anchor, or left if no space. */
 function position(anchor) {
   const root = document.getElementById('v2-root');

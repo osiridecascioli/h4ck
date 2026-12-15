@@ -19,6 +19,8 @@ export function startHack(state) {
   state.dayTimer = getDayDuration(state.upgrades.cpu);
   state.dayMoney = 0;
   state.dayHits = 0;
+  // Keep only last 3 days in earnings log
+  state.earningsLog = state.earningsLog.filter((e) => e.day >= state.day - 2);
   state.exploitLog = [];
   state.logQueue = [];
   state.logTimer = 0;
