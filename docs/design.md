@@ -101,29 +101,33 @@ Hack consecutivi riusciti nello stesso giorno generano combo.
 | 5+ | x3.0 |
 
 Il combo si applica al reward dell'hack che lo triggera, non retroattivamente.
-**[DA DEFINIRE]** Come interagisce il combo col rhythm-hack e il timer reale? Reset a fine giorno confermato.
+Il combo funziona col rhythm-hack: ogni sequenza completata (non ogni simbolo) incrementa il contatore. Il timer reale scorre indipendentemente — più hack fai in un giorno, più alto il moltiplicatore. Reset a fine giorno.
+
+**Il combo base (fino a x1.5) è sempre attivo.** L'upgrade Pipeline alza il cap del moltiplicatore oltre x1.5.
 
 ---
 
 ## 7. Upgrade
 
-8 categorie, ~20 upgrade. 1 nome = 1 funzione. Non è possibile comprare tutto in una run (~60-70% acquistabile).
+9 categorie, ~23 upgrade. 1 nome = 1 funzione. Non è possibile comprare tutto in una run (~60-70% acquistabile).
 
 ### CPU — Tempo giorno
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| i3-12100 | (base, incluso) | — |
-| i5-13600K | +tempo giorno | ~$500 |
-| i9-14900K | +tempo giorno | ~$1,200 |
+| i3-12100 | (base, 10s) | — |
+| i5-13600K | +3s (→ 13s) | $2,500 |
+| i7-14700K | +3s (→ 16s) | $8,000 |
+| i9-14900K | +4s (→ 20s) | $25,000 |
 
 ### RAM — Prerequisito software
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| 8GB DDR4 | (base, incluso) | — |
-| 16GB DDR5 | Sblocca Decoder v2, Miner v1 | ~$300 |
-| 64GB DDR5 | Sblocca Decoder v3, Botnet v1 | ~$800 |
+| 4GB DDR4 | (base, incluso) | — |
+| 8GB DDR4 | Sblocca Decoder v1 | $1,000 |
+| 16GB DDR5 | Sblocca Decoder v2, Miner v1 | $5,000 |
+| 64GB DDR5 | Sblocca Decoder v3, Botnet v1 | $18,000 |
 
 ### Decoder — Riduzione simboli / hint
 
@@ -131,59 +135,85 @@ Riduce permanentemente i simboli attivi nel rhythm-hack, o evidenzia il bottone 
 
 | Nodo | Effetto | Costo | Requisito |
 |------|---------|-------|-----------|
-| Decoder v1 | Disabilita `%` — sequenze usano solo `# @ $` (3 simboli) | ~$150 | RAM 8GB |
-| Decoder v2 | Disabilita `$ %` — sequenze usano solo `# @` (2 simboli) | ~$500 | RAM 16GB |
-| Decoder v3 | 2 simboli (`# @`) + il bottone corretto si illumina (hint ciano) | ~$1,200 | RAM 64GB |
+| Decoder v1 | Disabilita `%` — sequenze usano solo `# @ $` (3 simboli) | $1,500 | RAM 8GB |
+| Decoder v2 | Disabilita `$ %` — sequenze usano solo `# @` (2 simboli) | $6,000 | RAM 16GB |
+| Decoder v3 | 2 simboli (`# @`) + il bottone corretto si illumina (hint ciano) | $20,000 | RAM 64GB |
 
 **Visual v1/v2:** i bottoni dei simboli rimossi sono sempre dim (opacity 0.2, non cliccabili).
 **Visual v3:** stessi 2 simboli di v2, MA il bottone corretto ha bordo ciano + glow. Il giocatore non guarda il simbolo grande — guarda quale bottone brilla. Reazione pura.
 
 ### Cryptominer — Passive income
 
-Genera $/s sul desktop mentre il giocatore non hackera.
+Genera $/s sempre, finché la finestra miner è aperta. Non si ferma durante l'hack.
 
 | Nodo | Effetto | Costo | Requisito |
 |------|---------|-------|-----------|
-| Miner v1 | Passive income base | ~$300 | RAM 16GB |
-| Miner v2 | Income aumentato | ~$800 | — |
-| Miner v3 | Income massimo | ~$2,000 | — |
+| Miner v1 | $80/s | $2,500 | RAM 16GB |
+| Miner v2 | $250/s | $10,000 | — |
+| Miner v3 | $600/s | $30,000 | — |
 
 ### Botnet — Full auto-hack
 
 | Nodo | Effetto | Costo | Requisito |
 |------|---------|-------|-----------|
-| Botnet v1 | Auto-hack completo | ~$3,000 | RAM 64GB |
+| Botnet v1 | Auto-hack completo | $15,000 | RAM 64GB |
+
+**Feedback visivo Botnet:**
+- **Finestra Botnet**: boot sequence al primo avvio (5 righe stile `> CMD... OK`, delay 350ms/step), poi stato live.
+- **Exploit runner con Botnet attiva**: finestra ridotta a ~1/4 della grandezza normale (tutto proporzionalmente più piccolo), overlay semi-trasparente `🤖 BOTNET ACTIVE — AUTO-HACK RUNNING`. I simboli si risolvono da soli. Il messaggio è: la macchina fa il lavoro, tu non servi più qui.
+- **Title bar exploit runner**: mostra `🤖` quando la Botnet è attiva.
 
 ### Network — Sblocco tipi di job
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| HTTP Exploit Kit | Sblocca WEB jobs | ~$1,200 |
-| DNS Spoof Toolkit | Sblocca DNS jobs | ~$3,000 |
+| HTTP Exploit Kit | Sblocca WEB jobs | $1,200 |
+| DNS Spoof Toolkit | Sblocca DNS jobs | $3,000 |
+
+### Pipeline — Combo multiplier
+
+Il combo base (x1.5) è gratis. La Pipeline alza il cap.
+
+| Nodo | Icona | Effetto | Costo |
+|------|-------|---------|-------|
+| Pipeline v1 | 🔗 | Combo fino a x2.5 | $1,500 |
+| Pipeline v2 | 🔗 | Combo fino a x3.0 | $5,000 |
+
+Disponibilità: Pipeline v1 appare al giorno 2 (insieme a CPU e RAM). v2: solo prerequisito v1.
 
 ### VPN — Reward bonus
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| VPN v1 | Reward +20% | ~$500 |
-| VPN v2 | Reward +40% | ~$1,500 |
+| VPN v1 | Reward +20% | $1,500 |
+| VPN v2 | Reward +40% | $5,000 |
 
 ### Overclock — Velocizza automazione
 
 | Nodo | Effetto | Costo |
 |------|---------|-------|
-| Overclock v1 | Automazione più veloce | ~$800 |
-| Overclock v2 | Automazione ancora più veloce | ~$2,000 |
+| Overclock v1 | Cryptominer 50% faster | $7,000 |
+| Overclock v2 | Cryptominer 100% faster | $22,000 |
 
 ### Sblocco upgrade per giorno (progressive disclosure)
 
 | Giorno | Upgrade sbloccati nello shop |
 |--------|------------------------------|
-| 2 | CPU, RAM |
+| 2 | CPU, RAM, Pipeline |
 | 3 | HTTP Exploit Kit |
 | 4 | VPN, DNS Spoof Toolkit |
 
-Decoder, Cryptominer, Overclock e Botnet: solo prerequisiti, nessun day gate.
+Decoder, Cryptominer, Pipeline v2/v3, Overclock e Botnet: solo prerequisiti, nessun day gate.
+
+### Endgame — Gate fase 2
+
+| Nodo | Effetto | Costo | Requisito |
+|------|---------|-------|-----------|
+| Rack Server | Seconda macchina (gate fase 3) | $150,000 | Botnet v1 |
+
+### Costo totale upgrade: ~$194k (senza Rack), ~$344k (con Rack)
+
+Non è possibile comprare tutto — il budget forza scelte di build.
 
 ### Upgrade data centralizzata
 

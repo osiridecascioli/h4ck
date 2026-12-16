@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createStateV2, RHYTHM_SYMBOLS, KEY_MAP, DAY_DURATION_MS,
   HACK_OPS, getDayDuration, CPU_DURATION,
+  seqLengthForDay, randomReward, REWARD_STEP, REWARD_TABLE,
 } from '../src/v2/state.js';
 
 describe('createStateV2', () => {
@@ -101,5 +102,78 @@ describe('HACK_OPS', () => {
     for (const op of HACK_OPS) {
       assert.ok(op.endsWith('...'), `"${op}" non finisce con ...`);
     }
+  });
+});
+
+describe('seqLengthForDay', () => {
+  it('day 0 → 1', () => assert.equal(seqLengthForDay(0), 1));
+  it('day 1 → 1', () => assert.equal(seqLengthForDay(1), 1));
+  it('day 2 → 2', () => assert.equal(seqLengthForDay(2), 2));
+  it('day 5 → 2', () => assert.equal(seqLengthForDay(5), 2));
+});
+
+describe('randomReward', () => {
+  const RUNS = 200;
+
+  it('seqLen=1 → risultato in [40, 60]', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const r = randomReward(1);
+      assert.ok(r >= 40 && r <= 60, `out of range: ${r}`);
+    }
+  });
+
+  it('seqLen=2 → risultato in [120, 180]', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const r = randomReward(2);
+      assert.ok(r >= 120 && r <= 180, `out of range: ${r}`);
+    }
+  });
+
+  it('seqLen=3 → risultato in [300, 400]', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const r = randomReward(3);
+      assert.ok(r >= 300 && r <= 400, `out of range: ${r}`);
+    }
+  });
+
+  it('risultato sempre multiplo di REWARD_STEP', () => {
+    for (let len = 1; len <= 3; len++) {
+      for (let i = 0; i < RUNS; i++) {
+        const r = randomReward(len);
+        assert.equal(r % REWARD_STEP, 0, `${r} non è multiplo di ${REWARD_STEP}`);
+      }
+    }
+  });
+
+  it('senza argomenti → usa range 1-simbolo [40, 60]', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const r = randomReward();
+      assert.ok(r >= 40 && r <= 60, `out of range: ${r}`);
+    }
+  });
+
+  it('seqLen oltre la tabella → usa ultima entry [300, 400]', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const r = randomReward(99);
+      assert.ok(r >= 300 && r <= 400, `out of range: ${r}`);
+    }
+  });
+});
+
+
+describe('createStateV2 — phase3', () => {
+  it('ha phase3 con struttura corretta', () => {
+    const s = createStateV2();
+    assert.ok(s.phase3, 'phase3 deve esistere');
+    assert.deepEqual(s.phase3.machines, []);
+    assert.equal(s.phase3.vulns, 0);
+    assert.equal(s.phase3.tickAccum, 0);
+  });
+
+  it('phase3.megacorp inizia a zero e non breached', () => {
+    const { megacorp } = createStateV2().phase3;
+    assert.equal(megacorp.hp, 0);
+    assert.equal(megacorp.damage, 0);
+    assert.equal(megacorp.breached, false);
   });
 });

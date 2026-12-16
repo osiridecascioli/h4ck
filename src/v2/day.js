@@ -3,7 +3,8 @@
  * Desktop is the hub — no separate day-end screen.
  */
 import { getDayDuration } from './state.js';
-import { spawnSequence, seedLog } from './rhythm.js';
+import { spawnSequence } from './rhythm.js';
+import { seedLog } from './hack-log.js';
 import { buildJobPool, pickRandomJob } from './jobs.js';
 import { resetRunLog } from './data/run-log.js';
 import { playDayChange } from '../audio.js';
@@ -34,6 +35,7 @@ export function startHack(state) {
 
   seedLog(state);
   spawnSequence(state);
+  notifyInactivePrograms(state);
 
   // Open windows (respect user's current state for shop/jobs/activity)
   state.windows.hackSession = 'open';
@@ -92,8 +94,31 @@ export function endHack(state) {
     state.icons.shop = true;
   }
 
+  // Alert flags: flash icon if program bought but not running
+  state.alertMiner = state.upgrades.cryptominer > 0 && state.windows.miner === 'closed';
+  state.alertBotnet = state.upgrades.botnet > 0 && state.windows.botnet === 'closed';
+
   state.phase = 'desktop';
   playDayChange();
+}
+
+/**
+ * Warn once per hack start if miner/botnet is bought but window closed.
+ * Adds a ticker item — visible in the news belt.
+ */
+function notifyInactivePrograms(state) {
+  if (state.upgrades.cryptominer > 0 && state.windows.miner === 'closed') {
+    state.ticker.queue.push({
+      text: '⚠️ Cryptominer purchased but not running — click ⛏️ to start',
+      breaking: false,
+    });
+  }
+  if (state.upgrades.botnet > 0 && state.windows.botnet === 'closed') {
+    state.ticker.queue.push({
+      text: '⚠️ Botnet purchased but not deployed — click 👾 to activate',
+      breaking: false,
+    });
+  }
 }
 
 /** Add a divider + total line to the earnings log. */

@@ -2,19 +2,30 @@
  * Job system: random extraction from unlocked pool.
  * Each job type has symbol count and variable reward (±~15%).
  */
+import CONFIG from './data/config.js';
 
 /** Reward step for random variance. */
 const REWARD_STEP = 5;
 
+/** Display-only metadata per job id (labels and name prefixes). */
+const JOB_DISPLAY = {
+  mail_t1: { label: 'MAIL T1', prefix: 'MAIL_SERVER' },
+  mail_t2: { label: 'MAIL T2', prefix: 'MAIL_SERVER' },
+  web_2:   { label: 'WEB',     prefix: 'WEB_SERVER'  },
+  web_3:   { label: 'WEB',     prefix: 'WEB_SERVER'  },
+  dns_3:   { label: 'DNS',     prefix: 'DNS_SERVER'  },
+  dns_4:   { label: 'DNS',     prefix: 'DNS_SERVER'  },
+};
+
 /** All job types. rewardMin/rewardMax define the range. */
-export const JOB_TYPES = [
-  { id: 'mail_t1', variant: 'mail', label: 'MAIL T1', symbols: 1, rewardMin: 40,  rewardMax: 60,   prefix: 'MAIL_SERVER' },
-  { id: 'mail_t2', variant: 'mail', label: 'MAIL T2', symbols: 2, rewardMin: 170, rewardMax: 230,  prefix: 'MAIL_SERVER' },
-  { id: 'web_2',   variant: 'web',  label: 'WEB',     symbols: 2, rewardMin: 300, rewardMax: 400,  prefix: 'WEB_SERVER' },
-  { id: 'web_3',   variant: 'web',  label: 'WEB',     symbols: 3, rewardMin: 520, rewardMax: 680,  prefix: 'WEB_SERVER' },
-  { id: 'dns_3',   variant: 'dns',  label: 'DNS',     symbols: 3, rewardMin: 610, rewardMax: 790,  prefix: 'DNS_SERVER' },
-  { id: 'dns_4',   variant: 'dns',  label: 'DNS',     symbols: 4, rewardMin: 870, rewardMax: 1130, prefix: 'DNS_SERVER' },
-];
+export const JOB_TYPES = CONFIG.phase12.jobs.map((j) => ({
+  ...JOB_DISPLAY[j.id],
+  id: j.id,
+  variant: j.variant,
+  symbols: j.symbols,
+  rewardMin: j.min,
+  rewardMax: j.max,
+}));
 
 /**
  * Roll a random reward for a job type (stepped by REWARD_STEP).

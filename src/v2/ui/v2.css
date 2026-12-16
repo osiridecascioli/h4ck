@@ -62,6 +62,13 @@
   border-radius: 4px;
 }
 .desktop-icon:hover { background: rgba(255,255,255,0.06); }
+@keyframes icon-pulse-anim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.15); }
+}
+.desktop-icon.icon-pulse {
+  animation: icon-pulse-anim 0.8s ease-in-out 3;
+}
 .desktop-icon .icon-emoji { font-size: 24px; display: block; }
 .desktop-icon .icon-label {
   font-size: 9px;
@@ -191,6 +198,45 @@
 }
 #exploit-runner .log-line.error {
   color: rgba(220,80,40,0.7);
+}
+
+/* Botnet shrink: hack-session collapses to ~half size, content scales down */
+#hack-session.botnet-shrink {
+  width: 315px;
+  height: 260px;
+  overflow: hidden;
+  transition: width 0.5s ease, height 0.5s ease;
+}
+#hack-session.botnet-shrink .win-body {
+  transform: scale(0.5);
+  transform-origin: top center;
+  transition: transform 0.5s ease;
+}
+.exploit-botnet-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.exploit-botnet-overlay.visible { opacity: 1; }
+.ebot-icon { font-size: 22px; }
+.ebot-text {
+  font-size: 9px;
+  font-weight: bold;
+  color: #ff41a0;
+  letter-spacing: 1px;
+}
+.ebot-sub {
+  font-size: 8px;
+  color: rgba(255,65,160,0.6);
 }
 
 /* activity_log */
@@ -406,7 +452,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 /* cryptominer */
 #miner-window {
   left: 400px; top: 310px;
-  width: 200px; height: 220px;
+  width: 210px; height: 220px;
   display: flex;
   flex-direction: column;
 }
@@ -419,6 +465,7 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 }
 #miner-log {
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
   min-height: 0;
   padding: 2px 4px;
@@ -734,25 +781,32 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 #phase2-report.hidden { display: none; }
 .p2-content {
   text-align: left;
-  font-size: 15px;
+  font-size: 12px;
   color: #e0e0e0;
-  line-height: 30px;
+  line-height: 22px;
 }
 .p2-line {
   color: #00ff41;
   font-weight: bold;
 }
-.p2-spacer { height: 10px; }
+.p2-spacer { height: 4px; }
 .p2-stat { color: #aaa; }
 .p2-stat span { color: #00ff41; }
 .p2-quote {
   color: #ffaa00;
-  font-size: 13px;
+  font-size: 11px;
 }
-.p2-prompt {
-  margin-top: 20px;
-  color: #00ff41;
+.p2-restart-btn {
+  display: block;
+  margin-top: 10px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
   font-weight: bold;
+  color: #00ff41;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   animation: blink-cursor 0.8s step-end infinite;
 }
 .p2-copy-btn {
@@ -767,6 +821,19 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   cursor: pointer;
 }
 .p2-copy-btn:hover { color: #aaa; border-color: #555; }
+.p2-form-link {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #00e5ff;
+  text-decoration: none;
+}
+.p2-form-link:hover { text-decoration: underline; }
+.p2-form-hint {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #555;
+}
 
 /* Rack server node — gold border to signal endgame */
 .rig-node[data-id="rack_server"] {
@@ -881,4 +948,129 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
 @keyframes float-up {
   0%   { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-48px); }
+}
+
+/* === Phase 3: MEGACORP HP bar === */
+#megacorp-panel {
+  position: absolute;
+  bottom: 32px; left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  background: rgba(2, 4, 8, 0.94);
+  border: 1px solid #444;
+  padding: 8px 10px;
+  z-index: 20;
+  font-family: "Courier New", Courier, monospace;
+}
+.mc-title {
+  font-size: 10px;
+  color: #888;
+  margin-bottom: 5px;
+  letter-spacing: 1px;
+}
+.mc-bar-wrap {
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid #333;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+#mc-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.mc-pct {
+  font-size: 11px;
+  font-weight: bold;
+  text-align: right;
+  margin-bottom: 2px;
+}
+.mc-dmg {
+  font-size: 10px;
+  color: #aaa;
+  margin-bottom: 2px;
+}
+.mc-stats {
+  font-size: 10px;
+  color: #666;
+}
+.mc-breached {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ff0040;
+  text-align: center;
+  margin-top: 4px;
+  text-shadow: 0 0 12px rgba(255,0,64,0.8);
+  letter-spacing: 4px;
+}
+.mc-arrow {
+  color: #00e878;
+  opacity: 0;
+}
+@keyframes arrow-blink {
+  0%   { opacity: 1; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.mc-arrow-blink {
+  animation: arrow-blink 0.5s ease forwards;
+}
+@keyframes mc-flash {
+  0%, 100% { border-color: #444; }
+  50%       { border-color: #ff0040; box-shadow: 0 0 16px rgba(255,0,64,0.6); }
+}
+.mc-breached-flash {
+  animation: mc-flash 0.8s ease infinite;
+}
+
+/* ── Fleet Manager ─────────────────────────────── */
+#fleet-window { width: 320px; top: 60px; left: 120px; }
+#fleet-body { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+
+.fleet-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 0; border-bottom: 1px solid #1a2a1a;
+}
+.fleet-node  { flex: 0 0 80px; font-size: 11px; color: #aaffaa; }
+.fleet-type  { flex: 1; font-size: 10px; color: #667766; }
+.fleet-task  {
+  font-size: 10px; padding: 2px 6px; border: 1px solid #334433;
+  background: #0a1a0a; cursor: pointer; border-radius: 2px;
+}
+.fleet-task:hover { border-color: #00e5ff; }
+.task-mine    { color: #ffdd00; border-color: #554400; }
+.task-launder { color: #cc77ff; border-color: #441166; }
+.task-hack    { color: #ff4444; border-color: #441111; }
+.task-scan    { color: #44aaff; border-color: #113344; }
+
+.fleet-divider { border-top: 1px solid #223322; margin: 4px 0; }
+
+.fleet-buy {
+  width: 100%; padding: 5px; background: #0a1a0a;
+  border: 1px solid #334433; color: #667766; cursor: pointer;
+  font-family: inherit; font-size: 11px; text-align: left;
+}
+.fleet-buy.affordable { border-color: #00e5ff; color: #00e5ff; }
+.fleet-buy:disabled   { opacity: 0.4; cursor: default; }
+.fleet-cost { float: right; }
+
+.fleet-pick { display: flex; gap: 4px; flex-wrap: wrap; }
+.fleet-type-btn {
+  font-size: 10px; padding: 3px 6px; background: #0a1a0a;
+  border: 1px solid #334433; color: #aaffaa; cursor: pointer;
+}
+.fleet-type-btn:hover:not(:disabled) { border-color: #00e5ff; color: #00e5ff; }
+.fleet-type-btn:disabled { opacity: 0.4; cursor: default; }
+.fleet-cancel {
+  font-size: 10px; padding: 3px 6px; background: #0a1a0a;
+  border: 1px solid #443333; color: #ff4444; cursor: pointer;
+}
+
+.fleet-maxed { font-size: 10px; color: #667766; padding: 4px 0; text-align: center; }
+
+.fleet-stats {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 10px; color: #667766; padding-top: 4px;
+  border-top: 1px solid #1a2a1a;
 }

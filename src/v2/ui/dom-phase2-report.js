@@ -3,10 +3,8 @@
  * Full-screen overlay, terminal style matching the boot splash.
  */
 import { getReport, getStats } from '../data/run-log.js';
-import { resetGame } from './dom-admin.js';
 
 let overlayEl = null;
-let stateRef = null;
 
 /** Create overlay element (once). */
 export function initPhase2Report() {
@@ -22,7 +20,6 @@ export function initPhase2Report() {
  */
 export function showPhase2Report(state) {
   if (!overlayEl) return;
-  stateRef = state;
   overlayEl.classList.remove('hidden');
   overlayEl.innerHTML = buildHTML(state);
 
@@ -30,33 +27,33 @@ export function showPhase2Report(state) {
     e.stopPropagation();
     copyReport(state);
   });
+  overlayEl.querySelector('#p2-restart').addEventListener('click', restart);
   overlayEl.addEventListener('click', onOverlayClick);
   document.addEventListener('keydown', onKey, true); // capture phase
 }
 
 function onOverlayClick(e) {
-  if (e.target.id === 'p2-copy') return; // copy button handles itself
-  dismiss();
+  const id = e.target.id;
+  if (id === 'p2-copy' || id === 'p2-restart') return;
+  if (e.target.classList.contains('p2-form-link')) return;
+  restart();
 }
 
 function onKey(e) {
-  if (!stateRef) return;
   if (e.key === 'Enter') {
     e.preventDefault();
     e.stopPropagation();
-    dismiss();
+    restart();
   }
 }
 
-function dismiss() {
+function restart() {
   document.removeEventListener('keydown', onKey, true);
   if (overlayEl) {
     overlayEl.removeEventListener('click', onOverlayClick);
     overlayEl.classList.add('hidden');
   }
-  const s = stateRef;
-  stateRef = null;
-  if (s) resetGame(s);
+  window.location.reload();
 }
 
 function buildHTML(state) {
@@ -78,8 +75,15 @@ function buildHTML(state) {
         <div class="p2-quote">(The corporation won't hack itself.</div>
         <div class="p2-quote">&nbsp;...do you feel ready to run on the blade?)</div>
       </div>
-      <div class="p2-prompt">&gt; PRESS ENTER TO RESTART_</div>
+      <button id="p2-restart" class="p2-restart-btn">&gt; PRESS ENTER TO RESTART_</button>
       <button id="p2-copy" class="p2-copy-btn">📋 Copy report</button>
+      <a
+        class="p2-form-link"
+        href="https://docs.google.com/forms/d/e/1FAIpQLSe64WCqslGXRysj9S_RMDZjcoWjtq0keGFgX2nAw94kKmvDyw/viewform?usp=header"
+        target="_blank"
+        rel="noopener noreferrer"
+      >📋 Compila il questionario playtest</a>
+      <div class="p2-form-hint">Incolla il report copiato nell'ultima domanda</div>
     </div>
   `;
 }

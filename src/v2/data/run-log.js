@@ -20,9 +20,17 @@ export function resetRunLog() {
   startTime = Date.now();
 }
 
-/** Log a completed hack. */
-export function logHack(day, jobType, jobName, success, reward) {
-  hacks.push({ day, variant: jobType.variant, name: jobName, success, reward });
+/**
+ * Log a completed hack.
+ * @param {number} day
+ * @param {object} jobType
+ * @param {string} jobName
+ * @param {boolean} success
+ * @param {number} reward
+ * @param {boolean} [bot=false] - true if auto-completed by botnet
+ */
+export function logHack(day, jobType, jobName, success, reward, bot = false) {
+  hacks.push({ day, variant: jobType.variant, name: jobName, success, reward, bot });
 }
 
 /** Log an upgrade purchase. */
@@ -41,11 +49,13 @@ export function logWindow(name, action) {
  * @returns {{earned: number, spent: number, hacks: number, crypto: number}}
  */
 export function getStats(state) {
-  const earned = hacks.reduce((s, h) => s + (h.success ? h.reward : 0), 0);
+  const successHacks = hacks.filter((h) => h.success);
+  const earned = successHacks.reduce((s, h) => s + h.reward, 0);
   const spent = purchases.reduce((s, p) => s + p.cost, 0);
   const crypto = Math.max(0, state.money + spent - earned);
-  const hackCount = hacks.filter((h) => h.success).length;
-  return { earned, spent, crypto, hacks: hackCount };
+  const hackManual = successHacks.filter((h) => !h.bot).length;
+  const hackBot = successHacks.filter((h) => h.bot).length;
+  return { earned, spent, crypto, hacks: successHacks.length, hackManual, hackBot };
 }
 
 /**
@@ -67,7 +77,12 @@ export function getReport(state) {
   r += `Tempo: ${mins}m ${secs}s | Giorni: ${state.day}`;
   r += ` | Wallet: $${state.money} | Guadagnati: $${totalEarned + cryptoMined}`;
   r += ` | Spesi: $${totalSpent}\n`;
-  r += `Hack: ${successes}✓ ${failures}✗ | Crypto mined: $${cryptoMined}\n`;
+  const manualHacks = hacks.filter((h) => h.success && !h.bot);
+  const botHacks = hacks.filter((h) => h.success && h.bot);
+  const manualEarned = manualHacks.reduce((s, h) => s + h.reward, 0);
+  const botEarned = botHacks.reduce((s, h) => s + h.reward, 0);
+  r += `Hack: ${successes}✓ manual + ${botHacks.length}🤖 botnet | ${failures}✗ | Crypto: $${cryptoMined}\n`;
+  r += `Income: Hack $${manualEarned} | Botnet $${botEarned} | Crypto $${cryptoMined}\n`;
   r += buildSection(state);
   r += windowSection();
   r += hackLogSection();

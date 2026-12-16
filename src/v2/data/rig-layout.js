@@ -6,7 +6,7 @@
  *
  * Columns (graph zone only — Network nodes are in the toolbar row):
  *   0: CPU       1: RAM       2: Decoder    3: Miner+Botnet
- *   4: VPN       5: Overclock
+ *   4: Pipeline  5: VPN       6: Overclock
  */
 
 const PAD = 12;  // margin from container edges
@@ -25,9 +25,10 @@ const COL = {
   ram_1: 1, ram_2: 1, ram_3: 1,
   decoder_1: 2, decoder_2: 2, decoder_3: 2,
   miner_1: 3, miner_2: 3, miner_3: 3, botnet: 3,
-  vpn_1: 4, vpn_2: 4,
-  oc_1: 5, oc_2: 5,
-  rack_server: 6,
+  pipeline_1: 4, pipeline_2: 4,
+  vpn_1: 5, vpn_2: 5,
+  oc_1: 6, oc_2: 6,
+  rack_server: 7,
 };
 
 /**

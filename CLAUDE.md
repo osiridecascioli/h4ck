@@ -34,7 +34,8 @@ Documentazione:
 │   ├── v2/
 │   │   ├── game.js     # Game loop e orchestrazione v2
 │   │   ├── state.js    # Stato iniziale v2
-│   │   ├── rhythm.js   # Minigame rhythm-hack
+│   │   ├── rhythm.js   # Minigame rhythm-hack (meccanica core)
+│   │   ├── hack-log.js # Flavour text, exploit log, earnings log
 │   │   ├── day.js      # Logica giorno (timer reale)
 │   │   ├── jobs.js     # Pool job, estrazione random
 │   │   ├── upgrades.js # Logica acquisto upgrade
@@ -68,8 +69,8 @@ Documentazione:
 
 ## Regole per i file
 
-- **Max ~150 righe per file**. È un target, non un hard cap. Se un file ha 160 righe leggibili, va bene. Mai sacrificare leggibilità per stare sotto il numero — niente one-liner, niente compressione artificiale. Se serve accorciare, spezza in un altro modulo con responsabilità chiara.
-- **Ogni nuova feature deve avere test**. Non solo fixare i test che rompono: aggiungere test per il comportamento nuovo.
+- **Max ~150 righe per file — ENFORCED**. Ogni file che tocchi deve finire sotto 150 righe. Se una modifica porta un file sopra 150, splitta prima di committare — non "dopo", non "in un follow-up". Se il file era già sopra 150 prima della tua modifica, splittalo comunque: hai toccato il file, è responsabilità tua. Eccezione: 150-170 righe è accettabile SOLO se il file ha una singola responsabilità e spezzarlo creerebbe moduli senza senso. Sopra 170 non ci sono eccezioni. Per splittare: identifica una responsabilità secondaria (dati, helper, sotto-feature) e muovila in un file nuovo con nome chiaro. Non comprimere il codice (niente one-liner, niente rimozione di whitespace) — splitta.
+- **Ogni funzione pura esportata deve avere test — ENFORCED**. Se aggiungi o modifichi una funzione esportata che è testabile in Node (niente DOM), scrivi il test nello stesso commit. Non "dopo", non "in un follow-up". Se tocchi un file che ha funzioni esportate senza test, aggiungili. I test vanno in `test/` con naming `v2-<modulo>.test.js`.
 - **Lancia i test dopo ogni modifica**: `node --test 'test/*.test.js'`
 - **Nessun array senza cap**. È un gioco incrementale, le sessioni durano a lungo. Ogni array che cresce nel tempo deve avere un limite esplicito (`.shift()` quando supera il max). Se ne trovi uno senza, aggiungilo.
 

@@ -1,13 +1,14 @@
 /**
- * Cryptominer: passive income on desktop.
- * v1=$200/s, v2=$600/s, v3=$1500/s. Overclock speeds it up.
+ * Cryptominer: passive income (always on when window open).
+ * v1=$80/s, v2=$250/s, v3=$600/s. Overclock speeds it up.
  */
+import CONFIG from './data/config.js';
 
 /** Base income per second by level (0 = disabled). */
-const MINER_RATE = [0, 200, 600, 1500];
+const MINER_RATE = CONFIG.phase12.miner.rate;
 
 /** Overclock speed multipliers. */
-const OVERCLOCK_MULT = [1.0, 1.5, 2.0];
+const OVERCLOCK_MULT = CONFIG.phase12.overclock.mult;
 
 /** Interval between mine ticks (ms). */
 const MINE_TICK_MS = 1000;

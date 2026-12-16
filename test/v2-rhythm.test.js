@@ -1,9 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  spawnSymbol, spawnSequence, checkKey, checkButton,
-  flushLogLine, seedLog,
+  spawnSymbol, spawnSequence, checkKey, checkButton, updateAutoComplete,
+  getComboMultiplier,
 } from '../src/v2/rhythm.js';
+import { flushLogLine, seedLog } from '../src/v2/hack-log.js';
 import {
   createStateV2, RHYTHM_SYMBOLS, KEY_MAP, COOLDOWN_MS,
 } from '../src/v2/state.js';
@@ -108,7 +109,7 @@ describe('checkKey', () => {
     s.sequence = ['#', '@'];
     s.seqIndex = 1;
     s.currentSymbol = '@';
-    const result = checkKey(s, 'ArrowDown');
+    const result = checkKey(s, 'ArrowRight');
     assert.equal(result, true);
     assert.ok(s.money >= 170 && s.money <= 230, `mail_t2 reward: ${s.money}`);
     assert.equal(s.dayHits, 1);
@@ -251,5 +252,166 @@ describe('earningsLog', () => {
       checkKey(s, KEY_MAP[0].key);
     }
     assert.equal(s.earningsLog.length, 20);
+  });
+});
+
+/** Create a state ready for botnet auto-complete (single-symbol job). */
+function botnetState() {
+  const s = hackState();
+  s.upgrades.botnet = 1;
+  s.windows.botnet = 'open';
+  s.autoComplete = true;
+  s.autoCompleteStep = 0;
+  s.autoCompleteTimer = 0;
+  s.fullSequence = ['#'];
+  s.sequence = ['#'];
+  s.seqIndex = 0;
+  s.currentSymbol = null;
+  return s;
+}
+
+const AUTO_STEP_MS = 150;
+
+describe('updateAutoComplete', () => {
+  it('autoComplete=false → nessun effetto', () => {
+    const s = hackState();
+    s.autoComplete = false;
+    s.money = 0;
+    updateAutoComplete(s, 200);
+    assert.equal(s.money, 0);
+  });
+
+  it('dt piccolo (<AUTO_STEP_MS) → timer si accumula, seqIndex non avanza', () => {
+    const s = botnetState();
+    updateAutoComplete(s, 50);
+    assert.equal(s.autoCompleteTimer, 50);
+    assert.equal(s.autoCompleteStep, 0);
+  });
+
+  it('timer si accumula con dt piccoli successivi (non si resetta)', () => {
+    const s = botnetState();
+    updateAutoComplete(s, 80);
+    updateAutoComplete(s, 80);
+    // 80+80=160 >= 150 → un passo avanzato
+    assert.equal(s.autoCompleteStep, 1);
+  });
+
+  it('dt >= AUTO_STEP_MS → autoCompleteStep avanza e currentSymbol aggiornato', () => {
+    const s = botnetState();
+    updateAutoComplete(s, AUTO_STEP_MS);
+    assert.equal(s.autoCompleteStep, 1);
+    assert.equal(s.currentSymbol, '#');
+  });
+
+  it('a fine sequenza: job completato (money sale, dayHits=1)', () => {
+    const s = botnetState();
+    // Passo 1: advance step (step 0 → 1, currentSymbol impostato)
+    updateAutoComplete(s, AUTO_STEP_MS);
+    assert.equal(s.autoCompleteStep, 1);
+    assert.equal(s.autoComplete, true);
+    // Passo 2: step >= seq.length → applyHit; spawnSequence rilancia autoComplete
+    updateAutoComplete(s, AUTO_STEP_MS);
+    assert.ok(s.money > 0, `money dovrebbe essere > 0: ${s.money}`);
+    assert.equal(s.dayHits, 1);
+    // il botnet ri-spawna subito il prossimo ciclo auto
+    assert.equal(s.autoComplete, true);
+  });
+});
+
+describe('getComboMultiplier', () => {
+  // Senza Pipeline: combo base gratis fino a x1.5
+  it('senza Pipeline: dayHits=0 → x1.0', () => assert.equal(getComboMultiplier(0, 0), 1.0));
+  it('senza Pipeline: dayHits=1 → x1.5', () => assert.equal(getComboMultiplier(1, 0), 1.5));
+  it('senza Pipeline: dayHits=2 → x1.5 (cap free)', () => assert.equal(getComboMultiplier(2, 0), 1.5));
+  it('senza Pipeline: dayHits=99 → x1.5 (cap free)', () => assert.equal(getComboMultiplier(99, 0), 1.5));
+  it('default pipelineLevel=0: dayHits=1 → x1.5', () => assert.equal(getComboMultiplier(1), 1.5));
+  // Pipeline v1: cap x2.5
+  it('Pipeline v1: dayHits=0 → x1.0', () => assert.equal(getComboMultiplier(0, 1), 1.0));
+  it('Pipeline v1: dayHits=1 → x1.5', () => assert.equal(getComboMultiplier(1, 1), 1.5));
+  it('Pipeline v1: dayHits=2 → x2.0', () => assert.equal(getComboMultiplier(2, 1), 2.0));
+  it('Pipeline v1: dayHits=3 → x2.5 (cap)', () => assert.equal(getComboMultiplier(3, 1), 2.5));
+  it('Pipeline v1: dayHits=99 → x2.5 (cap)', () => assert.equal(getComboMultiplier(99, 1), 2.5));
+  // Pipeline v2: cap x3.0
+  it('Pipeline v2: dayHits=0 → x1.0', () => assert.equal(getComboMultiplier(0, 2), 1.0));
+  it('Pipeline v2: dayHits=1 → x1.5', () => assert.equal(getComboMultiplier(1, 2), 1.5));
+  it('Pipeline v2: dayHits=4 → x3.0', () => assert.equal(getComboMultiplier(4, 2), 3.0));
+  it('Pipeline v2: dayHits=99 → x3.0 (cap)', () => assert.equal(getComboMultiplier(99, 2), 3.0));
+});
+
+describe('combo multiplier in applyHit', () => {
+  /** Helper: force a specific symbol and complete one hit. */
+  function doHit(s) {
+    const sym = s.currentSymbol || KEY_MAP[0].symbol;
+    const km = KEY_MAP.find((k) => k.symbol === sym);
+    s.sequence = [sym];
+    s.seqIndex = 0;
+    checkKey(s, km.key);
+  }
+
+  it('senza Pipeline: dayHits=5 → combo x1.5 (cap free), reward base×1.5', () => {
+    const s = hackState(); // pipeline = 0 by default
+    s.dayHits = 5;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.ok(s.money >= 60 && s.money <= 90, `no pipeline cap: ${s.money}`);
+    assert.equal(s.flash.combo, 1.5);
+  });
+
+  it('senza Pipeline: primo hack → reward = base (x1.0)', () => {
+    const s = hackState();
+    s.dayHits = 0;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.ok(s.money >= 40 && s.money <= 60, `primo hack no pipeline: ${s.money}`);
+    assert.equal(s.flash.combo, 1.0);
+  });
+
+  it('con Pipeline v2: primo hack → reward = base (x1.0)', () => {
+    const s = hackState();
+    s.upgrades.pipeline = 2;
+    s.dayHits = 0;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.ok(s.money >= 40 && s.money <= 60, `primo hack: ${s.money}`);
+    assert.equal(s.flash.combo, 1.0);
+  });
+
+  it('con Pipeline v2: secondo hack → reward = base × 1.5', () => {
+    const s = hackState();
+    s.upgrades.pipeline = 2;
+    s.dayHits = 1;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.ok(s.money >= 60 && s.money <= 90, `secondo hack: ${s.money}`);
+    assert.equal(s.flash.combo, 1.5);
+  });
+
+  it('con Pipeline v2: quinto+ hack → reward = base × 3.0', () => {
+    const s = hackState();
+    s.upgrades.pipeline = 2;
+    s.dayHits = 4;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.ok(s.money >= 120 && s.money <= 180, `quinto hack: ${s.money}`);
+    assert.equal(s.flash.combo, 3.0);
+  });
+
+  it('con Pipeline v1: cap x2.5 (dayHits=4 → x2.5)', () => {
+    const s = hackState();
+    s.upgrades.pipeline = 1;
+    s.dayHits = 4;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.equal(s.flash.combo, 2.5);
+  });
+
+  it('dopo reset dayHits con pipeline v2: combo torna a x1.0', () => {
+    const s = hackState();
+    s.upgrades.pipeline = 2;
+    s.dayHits = 0;
+    s.currentSymbol = '#';
+    doHit(s);
+    assert.equal(s.flash.combo, 1.0);
+    assert.ok(s.money >= 40 && s.money <= 60, `dopo reset: ${s.money}`);
   });
 });

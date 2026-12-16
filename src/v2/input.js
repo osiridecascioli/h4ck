@@ -163,5 +163,5 @@ export function handleKeydownV2(state, e) {
 /** Boot message line for the miner window. */
 function minerBootLine(state) {
   const v = state.upgrades.cryptominer || 1;
-  return `⛏️ Cryptominer v${v} initialized... READY`;
+  return `⛏️ Miner v${v} init... READY`;
 }

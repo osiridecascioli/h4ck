@@ -1,23 +1,15 @@
 /**
  * V2 game state — incremental rhythm-hack version.
  */
-
-/** Symbols used in rhythm-hack (terminal/hacker theme). */
-export const RHYTHM_SYMBOLS = ['#', '@', '$', '%'];
-
-/** Key mapping: arrow keys + displayed labels. */
-export const KEY_MAP = [
-  { symbol: '#', key: 'ArrowLeft',  label: '←' },
-  { symbol: '@', key: 'ArrowDown',  label: '↓' },
-  { symbol: '$', key: 'ArrowUp',    label: '↑' },
-  { symbol: '%', key: 'ArrowRight', label: '→' },
-];
-
-/** Base day duration in ms. */
-export const DAY_DURATION_MS = 10_000;
+import CONFIG from './data/config.js';
+import { REWARD_STEP, REWARD_TABLE } from './data/rhythm-data.js';
+export { RHYTHM_SYMBOLS, KEY_MAP, REWARD_STEP, REWARD_TABLE } from './data/rhythm-data.js';
 
 /** Day duration by CPU level (ms). */
-export const CPU_DURATION = [10_000, 13_000, 16_000, 20_000];
+export const CPU_DURATION = CONFIG.phase12.cpu.duration;
+
+/** Base day duration in ms (CPU level 0). */
+export const DAY_DURATION_MS = CPU_DURATION[0];
 
 /**
  * Get day duration based on CPU upgrade level.
@@ -30,19 +22,6 @@ export function getDayDuration(cpuLevel) {
 
 /** Error cooldown in ms (delay after wrong input). */
 export const COOLDOWN_MS = 250;
-
-/** Reward step for random variance within a range. */
-export const REWARD_STEP = 5;
-
-/**
- * Reward ranges by sequence length. Longer = more than proportional.
- */
-export const REWARD_TABLE = [
-  null,                        // index 0 unused
-  { min: 40,  max: 60 },      // 1 symbol
-  { min: 120, max: 180 },     // 2 symbols
-  { min: 300, max: 400 },     // 3 symbols
-];
 
 /** Legacy constants for backward compat (1-symbol range). */
 export const REWARD_MIN = 40;
@@ -69,19 +48,7 @@ export function randomReward(seqLen = 1) {
   return range.min + Math.floor(Math.random() * (steps + 1)) * REWARD_STEP;
 }
 
-/** Hacker operation phrases (decorative, cycle on each hit). */
-export const HACK_OPS = [
-  'SCANNING PORTS...',
-  'BYPASSING FIREWALL...',
-  'CRACKING HASH...',
-  'EXTRACTING DATA...',
-  'SPOOFING CREDENTIALS...',
-  'BRUTE-FORCING AUTH...',
-  'INJECTING PAYLOAD...',
-  'DECRYPTING STREAM...',
-  'TUNNELING THROUGH PROXY...',
-  'DUMPING MEMORY...',
-];
+export { HACK_OPS } from './data/hack-ops.js';
 
 /**
  * Create initial v2 game state.
@@ -89,7 +56,7 @@ export const HACK_OPS = [
  */
 export function createStateV2() {
   return {
-    phase: 'splash',    // 'splash' | 'desktop' | 'hacking'
+    phase: 'splash',    // 'splash'|'desktop'|'hacking'|'report'|'phase3'
     splash: { elapsed: 0, visibleLines: 0, progress: 0, showPrompt: false },
     ticker: { queue: [], belt: [], offset: 0, lastIdx: -1 },
     mouse: null,
@@ -125,6 +92,7 @@ export function createStateV2() {
       vpn: 0,          // 0=none, 1=+20%, 2=+40%
       decoder: 0,      // 0=none, 1=-1sym, 2=-2sym, 3=-3sym
       overclock: 0,    // 0=none, 1=50% faster, 2=100% faster
+      pipeline: 0,     // 0=no combo, 1=max x1.5, 2=max x2.5, 3=max x3.0
       rack_server: false, // endgame flag
     },
 
@@ -143,6 +111,7 @@ export function createStateV2() {
       miner: 'closed',
       jobs: 'closed',
       botnet: 'closed',
+      fleet: 'closed',
     },
     walletVisible: false,  // appears after first hack day
     walletDisplay: 0,      // shown amount (updates only at day end)
@@ -159,6 +128,11 @@ export function createStateV2() {
 
     // Botnet
     botnetJobCount: 0,
+    botnetIncome: 0,
+
+    // Alert flags: flash icon if program bought but window not open
+    alertMiner: false,
+    alertBotnet: false,
 
     // Window z-index counter (incremented on focus/open)
     topZ: 10,
@@ -167,5 +141,17 @@ export function createStateV2() {
     paused: false,
     hintActive: false,
     buttons: [],
+
+    // Phase 3 — Fleet management
+    phase3: {
+      machines: [],       // Array di { id, type, task } — cap: maxMachines (5)
+      megacorp: {
+        hp: 0,            // HP corrente (cresce con fortify ogni tick)
+        damage: 0,        // Danno accumulato dagli hacker
+        breached: false,  // true quando damage >= hp
+      },
+      vulns: 0,           // Vulnerabilità trovate dagli scanner
+      tickAccum: 0,       // Accumulatore ms per tick discreto (1 tick = tickMs)
+    },
   };
 }

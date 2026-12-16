@@ -149,7 +149,9 @@ function renderFlash(state) {
     prev.hasFlash = hasFlash;
   }
   if (hasFlash && state.flash.type === 'correct' && state.flash.reward) {
-    const txt = `+$${state.flash.reward}`;
+    const combo = state.flash.combo;
+    const comboStr = combo && combo > 1.0 ? ` x${combo}` : '';
+    const txt = `+$${state.flash.reward}${comboStr}`;
     if (prev.rewardTxt !== txt) {
       const isBot = state.upgrades && state.upgrades.botnet > 0;
       spawnFloat(txt, isBot);
