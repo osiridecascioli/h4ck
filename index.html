@@ -180,11 +180,23 @@
             </div>
             <div id="symbol-buttons">
               <button class="sym-btn" data-idx="0"><span class="sym">#</span><span class="key-label">←</span></button>
-              <button class="sym-btn" data-idx="1"><span class="sym">@</span><span class="key-label">↓</span></button>
+              <button class="sym-btn" data-idx="1"><span class="sym">@</span><span class="key-label">→</span></button>
               <button class="sym-btn" data-idx="2"><span class="sym">$</span><span class="key-label">↑</span></button>
-              <button class="sym-btn" data-idx="3"><span class="sym">%</span><span class="key-label">→</span></button>
+              <button class="sym-btn" data-idx="3"><span class="sym">%</span><span class="key-label">↓</span></button>
             </div>
           </div>
+        </div>
+
+        <!-- Fleet Manager (Phase 3) -->
+        <div class="terminal-window hidden" id="fleet-window">
+          <div class="title-bar">
+            <span class="title-text">fleet_manager</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="fleet">—</span>
+              <span class="win-close" data-win="fleet">×</span>
+            </div>
+          </div>
+          <div class="win-body" id="fleet-body"></div>
         </div>
 
         <!-- Calendar widget -->
@@ -218,6 +230,7 @@
       <button class="admin-btn" id="admin-day">+1 DAY</button>
       <button class="admin-btn" id="admin-reset">RESET</button>
       <button class="admin-btn" id="admin-report">📋 REPORT</button>
+      <button class="admin-btn" id="admin-phase3">⏩ PHASE 3</button>
     </div>
   </div>
 

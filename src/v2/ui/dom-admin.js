@@ -7,6 +7,7 @@ import { startHack, endHack } from '../day.js';
 import { createStateV2 } from '../state.js';
 import { showSplash } from './dom-splash.js';
 import { resetWindowSync } from './dom-windows.js';
+import { enterPhase3 } from '../phase3-setup.js';
 
 /** Admin enabled only on localhost. */
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', ''];
@@ -30,6 +31,7 @@ export function initAdminDom(state) {
     day: document.getElementById('admin-day'),
     reset: document.getElementById('admin-reset'),
     report: document.getElementById('admin-report'),
+    phase3: document.getElementById('admin-phase3'),
   };
 
   el.pause.addEventListener('click', (e) => {
@@ -76,6 +78,11 @@ export function initAdminDom(state) {
   el.report.addEventListener('click', (e) => {
     e.stopPropagation();
     copyReport(state);
+  });
+
+  el.phase3.addEventListener('click', (e) => {
+    e.stopPropagation();
+    enterPhase3(state);
   });
 
   syncAdminVisibility();

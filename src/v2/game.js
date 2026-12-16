@@ -3,7 +3,9 @@
  * Phases: splash → desktop ↔ hacking
  */
 import { updateDay } from './day.js';
-import { flushLogLine, updateAutoComplete } from './rhythm.js'; // updateAutoComplete: botnet auto-hack
+import { updateAutoComplete } from './rhythm.js';
+import { flushLogLine } from './hack-log.js';
+import { updatePhase3 } from './phase3-tick.js';
 import { updateMiner, getMinerRate } from './cryptominer.js';
 import { updateSplashDom, renderSplashDom, hideSplash } from './ui/dom-splash.js';
 import { updateTickerDom } from './ui/dom-ticker.js';
@@ -15,6 +17,8 @@ import { renderMiner } from './ui/dom-miner.js';
 import { renderJobs } from './ui/dom-jobs.js';
 import { renderBotnet } from './ui/dom-botnet.js';
 import { renderTaskbar } from './ui/dom-taskbar.js';
+import { renderMegacorp } from './ui/dom-megacorp.js';
+import { renderFleet } from './ui/dom-fleet.js';
 
 const LOG_INTERVAL = 250;
 
@@ -34,21 +38,25 @@ export function updateV2(state, dt) {
 
   if (state.paused) return;
 
-  // Cryptominer runs on desktop — only when window is open or minimized
-  if (state.phase === 'desktop') {
-    if (state.upgrades.cryptominer > 0) {
-      state.icons.miner = true;
-      if (state.windows.miner !== 'closed') {
-        updateMiner(state, dt);
-        state.minerRateDisplay = getMinerRate(
-          state.upgrades.cryptominer, state.upgrades.overclock,
-        );
-      }
+  if (state.phase === 'phase3') {
+    updatePhase3(state, dt);
+    return; // phase3 ha la sua logica, non eseguire quella fase 1-2
+  }
+
+  // Cryptominer runs in any phase — window must be open
+  if (state.upgrades.cryptominer > 0) {
+    state.icons.miner = true;
+    if (state.windows.miner !== 'closed') {
+      updateMiner(state, dt);
+      state.minerRateDisplay = getMinerRate(
+        state.upgrades.cryptominer, state.upgrades.overclock,
+      );
     }
-    // Botnet: unlock icon on purchase
-    if (state.upgrades.botnet > 0) {
-      state.icons.botnet = true;
-    }
+  }
+
+  // Botnet: unlock icon on purchase (desktop only for icon visibility)
+  if (state.phase === 'desktop' && state.upgrades.botnet > 0) {
+    state.icons.botnet = true;
   }
 
   if (state.phase === 'hacking') {
@@ -94,6 +102,13 @@ export function renderV2(state) {
     renderGameplay(state);
     renderExploitLog(state);
     renderEarningsLog(state);
+    renderBotnet(state); // syncs botnet-mode class + exploit_runner title
+  }
+
+  // Phase 3
+  if (state.phase === 'phase3') {
+    renderMegacorp(state);
+    if (state.windows.fleet === 'open') renderFleet(state);
   }
 
   // Desktop phase

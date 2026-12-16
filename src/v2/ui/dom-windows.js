@@ -13,6 +13,7 @@ const WIN_MAP = {
   miner: 'miner-window',
   jobs: 'jobs-window',
   botnet: 'botnet-window',
+  fleet: 'fleet-window',
 };
 
 /** Previous state for diff-based updates. */
@@ -60,6 +61,9 @@ export function syncWindows(state) {
     state.focusHackSession = false;
   }
 
+  // Phase3: wallet tracks live money each frame
+  if (state.phase === 'phase3') state.walletDisplay = Math.floor(state.money);
+
   // Wallet widget
   if (prev.walletVisible !== state.walletVisible) {
     const el = document.getElementById('wallet-window');
@@ -92,12 +96,18 @@ export function syncWindows(state) {
 
   // Timer lives inside hack_session — no separate visibility sync needed
 
-  // Unlockable desktop icons
-  syncIcon('icon-activity', state.icons.activityLog);
-  syncIcon('icon-shop', state.icons.shop);
-  syncIcon('icon-jobs', state.icons.jobs);
-  syncIcon('icon-miner', state.icons.miner);
-  syncIcon('icon-botnet', state.icons.botnet);
+  // Phase-2 icons hidden in phase3
+  const isPhase3 = state.phase === 'phase3';
+  syncIcon('icon-hack',     !isPhase3);
+  syncIcon('icon-activity', !isPhase3 && state.icons.activityLog);
+  syncIcon('icon-shop',     !isPhase3 && state.icons.shop);
+  syncIcon('icon-jobs',     !isPhase3 && state.icons.jobs);
+  syncIcon('icon-miner',    !isPhase3 && state.icons.miner);
+  syncIcon('icon-botnet',   !isPhase3 && state.icons.botnet);
+  if (!isPhase3) {
+    syncIconAlert('icon-miner', state.alertMiner);
+    syncIconAlert('icon-botnet', state.alertBotnet);
+  }
 
   // PC upgrade: laptop → desktop monitor
   const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
@@ -116,5 +126,21 @@ function syncIcon(elId, visible) {
     const el = document.getElementById(elId);
     if (el) el.classList.toggle('hidden', !visible);
     prev[elId] = visible;
+  }
+}
+
+/** Pulse a desktop icon to alert the player; clears after animation. */
+function syncIconAlert(elId, alert) {
+  const key = `${elId}_alert`;
+  if (prev[key] === alert) return;
+  prev[key] = alert;
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (alert) {
+    el.classList.add('icon-pulse');
+    setTimeout(() => {
+      el.classList.remove('icon-pulse');
+      prev[key] = false;
+    }, 2400); // 3 pulses × 800ms
   }
 }

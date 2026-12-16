@@ -1,0 +1,21 @@
+[
+  {"hackBase": 40, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 60, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.25, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.40, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 20000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 30000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.30, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.75, "fortify": 25, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 15, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 35, "megacorpHp": 2000},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 1500},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 2500},
+  {"hackBase": 50, "scanBonus": 0.40, "mineBase": 30000, "launderBonus": 0.50, "fortify": 20, "megacorpHp": 2000},
+  {"hackBase": 45, "scanBonus": 0.40, "mineBase": 25000, "launderBonus": 0.50, "fortify": 25, "megacorpHp": 1800},
+  {"hackBase": 55, "scanBonus": 0.30, "mineBase": 25000, "launderBonus": 0.50, "fortify": 20, "megacorpHp": 2000},
+  {"hackBase": 40, "scanBonus": 0.45, "mineBase": 25000, "launderBonus": 0.50, "fortify": 20, "megacorpHp": 1800},
+  {"hackBase": 60, "scanBonus": 0.25, "mineBase": 30000, "launderBonus": 0.50, "fortify": 30, "megacorpHp": 2500},
+  {"hackBase": 50, "scanBonus": 0.35, "mineBase": 25000, "launderBonus": 0.75, "fortify": 20, "megacorpHp": 2000}
+]
