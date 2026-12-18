@@ -100,6 +100,8 @@ export function initInputV2(state) {
         state.windows.jobs = 'closed';
       } else if (win === 'botnet') {
         state.windows.botnet = 'closed';
+      } else if (state.windows[win] != null) {
+        state.windows[win] = 'closed';
       }
     });
   });

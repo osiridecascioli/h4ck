@@ -14,6 +14,8 @@ const WIN_MAP = {
   jobs: 'jobs-window',
   botnet: 'botnet-window',
   fleet: 'fleet-window',
+  detail: 'detail-window',
+  feed: 'feed-window',
 };
 
 /** Previous state for diff-based updates. */
@@ -96,8 +98,11 @@ export function syncWindows(state) {
 
   // Timer lives inside hack_session — no separate visibility sync needed
 
-  // Phase-2 icons hidden in phase3
+  // Hide calendar in phase3 (day counter not relevant)
   const isPhase3 = state.phase === 'phase3';
+  syncIcon('taskbar-cal', !isPhase3);
+
+  // Phase-2 icons hidden in phase3
   syncIcon('icon-hack',     !isPhase3);
   syncIcon('icon-activity', !isPhase3 && state.icons.activityLog);
   syncIcon('icon-shop',     !isPhase3 && state.icons.shop);

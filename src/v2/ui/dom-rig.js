@@ -3,13 +3,10 @@
  * Each upgrade is a visual node; lines connect prerequisites.
  */
 import {
-  UPGRADES, isOwned, reqMet, getUpgradeStatus, buyUpgrade,
+  UPGRADES, isOwned, getUpgradeStatus,
 } from '../upgrades.js';
-import { playUpgradeBuy } from '../../audio.js';
-import { attachTooltip, hideTooltip } from './tooltip.js';
-import { showPhase2Report } from './dom-phase2-report.js';
-import { logPurchase } from '../data/run-log.js';
-import { runReboot } from './dom-reboot.js';
+import { attachTooltip } from './tooltip.js';
+import { handleBuy } from './dom-rig-buy.js';
 import { computeLayout, TOOLBAR_IDS } from '../data/rig-layout.js';
 
 let graph = null;
@@ -132,35 +129,9 @@ function createNode(upg, status, state) {
   return node;
 }
 
-/** Handle purchase click. */
+/** Handle purchase click — delegates to dom-rig-buy. */
 function onBuy(upg, state) {
-  const wasPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
-  if (buyUpgrade(state, upg)) {
-    playUpgradeBuy();
-    state.walletDisplay = state.money;
-    addPurchaseLine(state, upg);
-    logPurchase(state.day, upg.id, upg.cost);
-    prevHash = ''; // force re-render
-    renderRig(state);
-    // Endgame: rack server purchased → phase 2 report
-    if (upg.id === 'rack_server') {
-      hideTooltip();
-      state.paused = true;
-      setTimeout(() => showPhase2Report(state), 400);
-      return;
-    }
-    const isPc = state.upgrades.cpu >= 1 && state.upgrades.ram >= 1;
-    if (isPc && !wasPc) {
-      // Close all windows before reboot so they don't show behind the overlay
-      hideTooltip();
-      for (const key of Object.keys(state.windows)) {
-        state.windows[key] = 'closed';
-      }
-      state.minerLog = [];
-      state.paused = true;
-      runReboot(state.upgrades, () => { state.paused = false; }, state);
-    }
-  }
+  handleBuy(upg, state, () => { prevHash = ''; renderRig(state); });
 }
 
 /** Build SVG connector lines between prerequisite nodes. */
@@ -182,14 +153,6 @@ function buildConnectors(visible, visibleIds, layout, maxX, maxY) {
     svg.appendChild(line);
   }
   return svg;
-}
-
-/** Add purchase line to activity log (amber). */
-function addPurchaseLine(state, upg) {
-  state.earningsLog.push({
-    text: `🔧 INSTALLED ${upg.name}... -$${upg.cost.toLocaleString()}`,
-    purchase: true,
-  });
 }
 
 /** Build a hash string to detect state changes. */

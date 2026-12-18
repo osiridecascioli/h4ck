@@ -11,6 +11,9 @@ const WIN_LABELS = {
   jobs: '📋 jobs',
   miner: '⛏️ miner',
   botnet: '👾 botnet',
+  fleet: '🖥️ fleet',
+  detail: '🔧 detail',
+  feed: '📡 feed',
 };
 
 let taskbarEl = null;

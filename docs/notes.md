@@ -329,14 +329,129 @@ Il simulatore usa ancora "giorni" come tick discreti per praticità, ma nel gioc
 | Repair | Patching |
 | Fortify | Hardening |
 
-### Transizione visiva fase 2 → fase 3 (2026-12-16)
+### Transizione visiva fase 2 → fase 3 (2026-12-16, aggiornato 2026-12-18)
 
-> ✅ Direzione decisa.
+> ✅ Implementato (2026-12-18).
 
-- Le icone fase 2 (shop, miner, botnet, hack session, activity log, jobs) **spariscono** — non servono più.
-- La cornice monitor / desktop **resta** — continuità visiva, il giocatore è ancora "al computer".
-- Il wallet **resta visibile** — i soldi servono per comprare macchine.
-- Appaiono: Fleet Manager (finestra), MEGACORP bar (elemento fisso).
+**Cornice**: la cornice cambia ad ogni fase (il giocatore l'ha apprezzato in fase 1→2).
+- Fase 1: 1 laptop (`#laptop-frame`)
+- Fase 2: 1 monitor PC (`#laptop-frame.pc-frame`)
+- Fase 3: **2 monitor** (`#dual-frame`) — validato con mockup, 3 era troppo denso
+- Fase 4: rack / 3 monitor (parcheggiata)
+
+La transizione avviene con reboot animation al Rack Server purchase. `enterPhase3Dom()` in `phase3-setup.js` gestisce il cambio.
+
+**Implementazione dual-frame**:
+- `#dual-frame` = flex container, 2 monitor 600×540px affiancati, gap 10px
+- `#monitor-left` / `#monitor-right` = cornice #444, sfondo #050510
+- `#dual-bar` = area 1210×46px sotto entrambi, collega i monitor come dashboard
+- Finestre fase 3: `position: relative, width: 100%` — riempiono il monitor, **no drag**
+- `enterPhase3Dom()` nasconde laptop-frame/keyboard-base, mostra dual-frame, reparenta:
+  - Sinistro: fleet-window, wallet-window, cal-widget
+  - Destro: feed-window (+ Machine Detail futuro)
+  - Dual bar: megacorp-panel
+
+**Layout fase 3 (Layout B — due finestre collegate)**:
+- Monitor sinistro: Fleet Manager (lista macchine, buy, assegnazione task)
+- Monitor destro: Machine Detail (stats, moltiplicatori, upgrade) + Activity Feed
+- MEGACORP bar: nel dual-bar sotto entrambi i monitor
+- Wallet e calendar: nel monitor sinistro
+
+Le due finestre fleet/detail sono **evidentemente collegate** — click su macchina nel fleet aggiorna il detail. ✅ Implementato (2026-12-18).
+
+**Machine Detail** (`dom-detail.js`, 125 righe):
+- Header: nome + tipo + tier
+- Tabella moltiplicatori (4 task) con task attivo evidenziato (ciano)
+- Task picker: 4 bottoni per cambiare task (sostituisce cycle nel fleet)
+- Upgrade: bottone + preview diff moltiplicatori. MAX TIER se tier=2
+- Output corrente: stima contributo numerico ($/tick, dmg/tick, ecc.)
+- Fleet Manager semplificato: righe click-to-select, task solo come label
+
+**MEGACORP feedback visivo** (`dom-megacorp.js`, riscritta) ✅ Implementato (2026-12-18):
+- Layout 2 righe nel `#dual-bar`: barra progress + stats
+- Hardening visibile: `🛡️ 3450 (+50/tick)` — il giocatore vede le defenses crescere
+- Patching visibile: `🔧 -84/tick` (arancione) oppure `BLOCKED` (verde con launder)
+- Wallet integrato nel pannello MEGACORP
+- `getMegacorpRates(p3)` esportata da phase3-tick.js (hackRate, patchRate, fortifyRate)
+- Flash verde su fortify
+
+**Onboarding strutturale** ✅ Implementato (2026-12-18):
+- Warning task mancanti nella MEGACORP bar (arancione): "No scanner — Hacking blocked", "No laundering — Patching active", "No hackers assigned". Spariscono quando il task viene assegnato.
+- Pulsazione Buy (box-shadow ciano, 1.5s) se soldi sufficienti e < 3 macchine
+- Feed iniziale: 3 righe sistema all'ingresso fase 3
+- `getMissingTaskWarnings(machines)` esportata da phase3-tick.js
+- Purpose text nel menu Buy: ogni tipo ha descrizione funzione ("Attack machine — damages MEGACORP defenses")
+
+**Splash fase 3** ✅ Implementato (2026-12-18):
+- Mission briefing dopo reboot: "TARGET ACQUIRED — MEGACORP. Breach their defenses."
+- Rimosso endgame fase 2 (non è più la fine del gioco)
+
+**Endgame fase 3** ✅ Implementato (2026-12-18):
+- Trigger: dmg >= currentHp → breach animation → report
+- Report: tempo reale, giorni, fleet, build, defenses/damage
+- Play Again → location.reload()
+
+**UI polish** ✅ Implementato (2026-12-18):
+- Testi tradotti in inglese
+- Finestre draggable (fasi 1-2), fisse in fase 3
+- Icona wallet, calendario in taskbar
+- Rimossi Settings e Trash dal desktop (vuoti, overkill per ora). Da rimettere quando ci sarà contenuto (audio toggle, fullscreen, ecc.)
+- Calendario: nascosto in fase 3 (il giorno non è l'unità di gameplay, il focus è la MEGACORP bar). Futuro: spostare il widget calendario nella taskbar stile orologio Windows (angolo basso destra, sempre visibile, conta in giorni). Fasi 1-2: giorno corrente. Fase 3: nascosto o solo contatore.
+
+### Espansione gameplay fase 3 (2026-12-18)
+
+> ✅ Implementato.
+
+**Problema**: 7 click totali nella fase 3 (4 acquisti + 3 cambi task). Troppo idle.
+
+**Direzione**: 5 macchine restano, ma **upgradabili** (v1→v2→v3). Pattern incremental puro (compra → upgrada → numeri crescono). Crea tensione "compro macchina nuova vs upgrado quelle che ho".
+
+**Tier upgrade (v1→v2→v3)**:
+- Tutti i moltiplicatori migliorano, specialità scala di più
+- Stat principale: 2.0x → 2.8x → 3.5x
+- Stat secondarie: 0.5x → 0.7x → 0.9x, 1.0x → 1.3x → 1.6x
+- Balanced: 1.0x → 1.3x → 1.6x (tutto)
+- Costi validati (sweep 2026-12-18): v2 = **$30k**, v3 = **$70k**
+- Click totali: ~18 (4 buy + 10 upgrade + 4 task change) vs 7 prima
+
+**Parametri MEGACORP aggiornati per tier upgrade** (sweep 414 combo, 2026-12-18):
+
+| Parametro | Pre-tier | Post-tier | Perché |
+|-----------|----------|-----------|--------|
+| megacorp.hp | 1500 | **3000** | Più HP perché v3 brute_node fa 3.5x danno |
+| megacorp.fortify | 30 | **50** | Alza la race condition, forza launder |
+| baseRepair | 0.25 | **0.30** | Parametro chiave: senza launder, repair vince |
+| hackBase | 150 | 150 | Invariato |
+| scanRate | 1.0 | 1.0 | Invariato |
+| scanBonus | 0.35 | 0.35 | Invariato |
+| launderReduction | 0.55 | 0.55 | Invariato |
+| mineBase | 25000 | 25000 | Invariato |
+
+**Build results con tier upgrade** (hp=3000, fort=50, rep=0.30, v2=$30k, v3=$70k):
+
+| Build | Tick | Strategia |
+|-------|:----:|-----------|
+| mine_upg | 11 | GPU prima, upgrade, poi attacco |
+| interleave | 15 | Alterna acquisti e upgrade |
+| mine>atk | 15 | Investi → attacca |
+| upg_focus | 16 | Upgrade tutto prima di fleet |
+| fleet_first | 18 | Compra tutti gli slot, upgrade dopo |
+| base_rush | 19 | No upgrade, attacca subito |
+| no_launder | FAIL | Repair uccide il danno |
+| no_scan | FAIL | 0 vulns = 0 danno |
+
+**Insight**: mine_upg è ottimale (11 tick) — investire in upgrade del miner prima di attaccare paga. base_rush è il peggiore viable (19 tick) — non upgradare è lento. Range 11→19 = scelte significative. Sia no_launder che no_scan FAIL → i 2 assi restano obbligatori.
+
+**Tensione buy vs upgrade**:
+- Slot 2 ($30k) ≈ upgrade v2 ($30k) < slot 3 ($60k) < upgrade v3 ($70k) < slot 4 ($120k)
+- Early: compri slot E upgrade (costo simile). Mid: v3 compete con slot 3. Late: fleet piena, solo upgrade.
+- L'ordine ottimale dipende dalla build → scelta reale
+
+**Scartate**:
+- Eventi dinamici MEGACORP (troppo deliberativo, esce dall'incremental — il giocatore deve AGIRE, non REAGIRE)
+- Più macchine (8-10) — stessa decisione ripetuta, diventa spreadsheet/farm room
+- Upgrade per singola stat — troppo granulare, diventa gestionale
+- Upgrade che cambiano tipo — il tipo è la scelta permanente
 
 ### Da definire
 

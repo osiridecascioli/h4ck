@@ -3,25 +3,32 @@
  * Displays machines, task assignment, buy panel, and stats.
  */
 import CONFIG from '../data/config.js';
-import { TASK_META, TASKS, TYPE_META, BUY_TYPES, DEFAULT_TASK } from '../data/fleet-meta.js';
+import { DEFAULT_TASK } from '../data/fleet-meta.js';
+import { machineRowHtml, buySection, emptySlotHtml, statsHtml } from './dom-fleet-html.js';
 
 const P3 = CONFIG.phase3;
 
 let bodyEl = null;
+let counterEl = null;
 let buyPicking = false;
 let prevKey = null;
 
 /** Cache DOM refs and wire event delegation. */
 export function initFleetDom(state) {
   bodyEl = document.getElementById('fleet-body');
+  counterEl = document.getElementById('fleet-counter');
   if (!bodyEl) return;
   bodyEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-task],[data-buy],#fleet-buy-btn,.fleet-cancel');
-    if (!btn) return;
-    if (btn.dataset.task != null) {
-      cycleTask(state, parseInt(btn.dataset.task, 10));
+    const row = e.target.closest('[data-idx]');
+    const btn = e.target.closest('[data-buy],#fleet-buy-btn,.fleet-cancel');
+    // Row click = select machine (unless clicking a buy/cancel button)
+    if (row && !btn) {
+      selectSlot(state, parseInt(row.dataset.idx, 10));
       dirty();
-    } else if (btn.id === 'fleet-buy-btn') {
+      return;
+    }
+    if (!btn) return;
+    if (btn.id === 'fleet-buy-btn') {
       buyPicking = true;
       dirty();
     } else if (btn.dataset.buy) {
@@ -37,6 +44,24 @@ export function initFleetDom(state) {
 /** Force next render to rebuild DOM. */
 function dirty() { prevKey = null; }
 
+/** Select a machine slot; activate right monitor on first selection. */
+function selectSlot(state, idx) {
+  const wasOff = state.phase3.selectedSlot < 0;
+  state.phase3.selectedSlot = idx;
+  if (wasOff) activateRightMonitor(state);
+}
+
+/** Reveal the right monitor: open detail+feed, animate screen on. */
+function activateRightMonitor(state) {
+  state.windows.detail = 'open';
+  state.windows.feed = 'open';
+  const screen = document.getElementById('desktop-right');
+  if (screen) {
+    screen.classList.add('monitor-wake');
+    setTimeout(() => screen.classList.remove('monitor-wake'), 400);
+  }
+}
+
 /** Buy a machine of `type`, deduct cost, auto-assign best task. */
 function buyMachine(state, type) {
   const idx = state.phase3.machines.length;
@@ -48,33 +73,18 @@ function buyMachine(state, type) {
     id: `node-0${idx + 1}`,
     type,
     task: DEFAULT_TASK[type] || 'MINE',
+    tier: 0,
   });
+  selectSlot(state, idx); // auto-select newly bought machine
   buyPicking = false;
-}
-
-/** Cycle to the next task. */
-function cycleTask(state, i) {
-  const cur = state.phase3.machines[i].task;
-  state.phase3.machines[i].task = TASKS[(TASKS.indexOf(cur) + 1) % TASKS.length];
 }
 
 /** Build a cache key from current fleet state. */
 function cacheKey(state) {
-  const { machines, vulns } = state.phase3;
-  const mTasks = machines.map(m => `${m.type}:${m.task}`).join(',');
+  const { machines, vulns, selectedSlot } = state.phase3;
+  const mKey = machines.map(m => `${m.type}:${m.task}:${m.tier}`).join(',');
   const afford = state.money >= (P3.slotCosts[machines.length] || Infinity);
-  return `${mTasks}|${machines.length}|${afford}|${buyPicking}|${vulns.toFixed(1)}`;
-}
-
-/** Render one machine row with tooltip on task button. */
-function machineRowHtml(m, i) {
-  const tm = TASK_META[m.task];
-  const typ = TYPE_META[m.type];
-  return `<div class="fleet-row" data-idx="${i}">
-    <span class="fleet-node" title="${typ.tip}">${typ.icon} ${m.id}</span>
-    <span class="fleet-type" title="${typ.tip}">(${typ.label})</span>
-    <button class="fleet-task ${tm.cls}" data-task="${i}" title="${tm.tip}">${tm.icon} ${m.task}</button>
-  </div>`;
+  return `${mKey}|${machines.length}|${Math.floor(state.money)}|${afford}|${buyPicking}|${vulns.toFixed(1)}|${selectedSlot}`;
 }
 
 /** Render the full fleet window body. Skips if nothing changed. */
@@ -85,39 +95,17 @@ export function renderFleet(state) {
   prevKey = key;
 
   const { machines, vulns } = state.phase3;
-  let html = machines.map((m, i) => machineRowHtml(m, i)).join('');
+  const count = machines.length;
+
+  if (counterEl) counterEl.textContent = `[${count}/${P3.maxMachines}]`;
+
+  const sel = state.phase3.selectedSlot;
+  let html = machines.map((m, i) => machineRowHtml(m, i, i === sel)).join('');
+
+  html += emptySlotHtml(count);
   html += '<div class="fleet-divider"></div>';
-
-  const nextIdx = machines.length;
-  if (nextIdx < P3.maxMachines) {
-    const cost = P3.slotCosts[nextIdx];
-    const canAfford = state.money >= cost;
-    if (buyPicking) {
-      html += `<div class="fleet-pick">`;
-      for (const t of BUY_TYPES) {
-        const tm = TYPE_META[t];
-        const dis = canAfford ? '' : ' disabled';
-        html += `<button class="fleet-type-btn"${dis} data-buy="${t}" title="${tm.tip}">${tm.icon} ${tm.label}</button>`;
-      }
-      html += `<button class="fleet-cancel">✕</button></div>`;
-    } else {
-      const dis = canAfford ? '' : ' disabled';
-      html += `<button class="fleet-buy${canAfford ? ' affordable' : ''}"${dis} id="fleet-buy-btn">
-        + Buy Node  <span class="fleet-cost">$${cost.toLocaleString()}</span>
-      </button>`;
-    }
-  } else {
-    html += `<div class="fleet-maxed">Fleet full (${P3.maxMachines}/${P3.maxMachines})</div>`;
-  }
-
-  const hackEff = Math.min(vulns * P3.scanBonus, 1.0);
-  const mineIncome = machines.filter(m => m.task === 'MINE')
-    .reduce((s, m) => s + P3.mineBase * P3.machineTypes[m.type].mult[0], 0);
-  html += `<div class="fleet-stats">
-    <span>Income: $${Math.round(mineIncome).toLocaleString()}/tick</span>
-    <span>Vulns: ${vulns.toFixed(1)}</span>
-    <span>Hack eff: ${Math.round(hackEff * 100)}%</span>
-  </div>`;
+  html += buySection(state, count, buyPicking);
+  html += statsHtml(machines, vulns);
 
   bodyEl.innerHTML = html;
 }

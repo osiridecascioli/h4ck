@@ -13,7 +13,7 @@ Finisci con una server room e un hack epico contro una mega-corporation.
 
 **Genere**: Incremental / casual con minigame attivo (rhythm-hack)
 **Piattaforma**: Browser (DOM + vanilla JS), solo desktop
-**Durata**: ~5 minuti, una sola run, niente prestigio/NG+
+**Durata**: ~8-10 minuti, una sola run, niente prestigio/NG+
 
 ---
 
@@ -226,10 +226,11 @@ Tutto in `src/v2/data/upgrades.js` — nome, icona, costo, desc, tooltip, prereq
 Il desktop è lo stato di riposo. Niente schermata day-end separata.
 
 - **Splash** (Enter/click → init audio + boot beep) → desktop
-- Icone sul desktop: hack (avvia giorno), shop/rig, e placeholder (cestino, note, music, settings)
-- Finestre trascinabili con X chiudibile
+- Icone sul desktop: hack (avvia giorno), shop/rig
+- Finestre trascinabili con X chiudibile (fasi 1-2), fisse nel monitor (fase 3)
 - **exploit_runner**: esiste solo durante l'hack, si apre/chiude con la sessione hack
 - **activity_log**: si apre col primo hack, resta aperta, rispetta la chiusura utente
+- **Taskbar**: barra in basso al desktop, contiene calendario (DAY X) a destra stile orologio Windows. Visibile in fasi 1-2, nascosta in fase 3.
 
 ---
 
@@ -250,36 +251,153 @@ Pattern: accumula → spendi tutto → il gioco cambia.
 
 | Fase | Visivo | Gameplay | Gate → prossima fase |
 |------|--------|----------|----------------------|
-| 1. Laptop | Cameretta | Hack manuali, compri pezzi | Compri CPU+RAM → reboot → PC |
-| 2. PC | Scrivania seria | Automazione, il PC lavora per te | Compri seconda macchina (upgrade costoso) |
-| 3. Multi-PC | Stanza piena | Gestisci allocazione N macchine | Compri MEGACORP ACCESS |
-| 4. Server room | Rack, difese | Ti difendi dalla "polizia" (TBD) | Finale del gioco |
+| 1. Laptop | Laptop con tastiera | Hack manuali, compri pezzi | CPU ≥ i5 + RAM ≥ 16GB → reboot → PC |
+| 2. PC | Monitor singolo | Automazione, il PC lavora per te | Rack Server ($150k) → reboot → Dual monitor |
+| 3. Dual Monitor | 2 monitor affiancati | Fleet management, MEGACORP breach | Breach completato (dmg ≥ defenses) |
+| 4. Server room | Rack (📦 parcheggiata) | Difesa — TBD | Finale del gioco |
 
 ### Fase 1 — Laptop (✅ implementata)
 Hack manuali con rhythm-hack. Compri CPU, RAM, Decoder, Miner, Network, VPN, Overclock. Vedi sezione 7.
 
-### Fase 2 — PC
-Il PC lavora per te. Non servono meccaniche nuove — servono **feedback visivi** dell'automazione (Miner, Decoder, Botnet in azione) e scala economica di dopamina. Il giocatore guarda, potenzia, e i numeri salgono.
+### Fase 2 — PC (✅ implementata)
+Il PC lavora per te. Feedback visivi dell'automazione (Miner, Decoder, Botnet in azione) e scala economica di dopamina. Il giocatore guarda, potenzia, e i numeri salgono. Gate: Rack Server ($150k, richiede Botnet v1).
 
-### Fase 3 — Multi-PC
-- **Apertura**: compri macchina #2 (gate da fase 2)
-- **Gameplay**: allochi macchine tra task (mining/hacking/scanning). Interfaccia +/- o click. Compri altre macchine (ogni successiva più costosa). Max 4-5 macchine.
-- **Climax**: compri "MEGACORP ACCESS" — l'upgrade più costoso del gioco. Non è un minigame, è un investimento. Il breach parte da solo (le macchine lo fanno per te).
-- **Chiusura**: animazione breach automatica (log che scorrono, tensione) → si apre fase 4.
-- Le macchine NON si bruciano — servono in fase 4.
-- **[DA DEFINIRE]**: interfaccia allocazione, costi macchine, costo MEGACORP ACCESS, scala economica.
+### Fase 3 — Dual Monitor (✅ implementata)
+
+#### Transizione
+Acquisto Rack Server → sequenza unificata: boot rapido ("RACK SERVER — POST OK, FLEET CONTROLLER ONLINE") → mission briefing ("TARGET ACQUIRED — MEGACORP. Breach their defenses.") → Enter → fase 3.
+
+#### Cornice visiva
+Due monitor affiancati (`#dual-frame`): sinistro 600×540px, destro 600×540px, gap 10px, `#dual-bar` sotto entrambi (1210×46px). Le finestre sono fisse (no drag) — riempiono il proprio monitor.
+
+#### Layout
+- **Monitor sinistro**: Fleet Manager (lista macchine, buy, assegnazione task) + wallet
+- **Monitor destro**: parte spento. Si accende al primo click su una macchina nel fleet → Machine Detail (stats, moltiplicatori, upgrade, task picker) + Activity Feed
+- **Dual bar**: pannello MEGACORP (barra progress, defenses, patching rate, warning) + wallet
+
+#### Gameplay: Fleet Management
+Il PC della fase 2 diventa Node-01 (balanced, 1x/1x/1x/1x, su MINE). Il giocatore compra macchine, sceglie il tipo, assegna task, e upgrada tier.
+
+**5 slot macchina**, costi crescenti per slot:
+
+| Slot | Costo |
+|------|-------|
+| Node-01 | FREE (ex-PC fase 2) |
+| Node-02 | $90,000 |
+| Node-03 | $180,000 |
+| Node-04 | $360,000 |
+| Node-05 | $600,000 |
+
+**4 tipi di macchina** (il tipo si sceglie all'acquisto, non si cambia):
+
+| Tipo | MINE | LAUNDER | HACK | SCAN | Purpose |
+|------|:----:|:-------:|:----:|:----:|---------|
+| GPU Cluster | 2x | 1x | 0.5x | 0.5x | Income machine — generates money fast |
+| Proxy Chain | 0.5x | 2x | 1x | 0.5x | Blocks MEGACORP patching — keeps your damage |
+| Brute Node | 0.5x | 0.5x | 2x | 1x | Attack machine — damages MEGACORP defenses |
+| Sniffer | 1x | 0.5x | 0.5x | 2x | Recon machine — unlocks hacking power |
+
+Auto-assign: ogni tipo parte sul task della sua specialità.
+
+**Tier upgrade (v1 → v2 → v3)** per ogni macchina:
+
+| Tier | Specialità | Secondarie | Costo |
+|------|:----------:|:----------:|------:|
+| v1 | 2.0x | 0.5x / 1.0x | — |
+| v2 | 2.8x | 0.7x / 1.3x | $90,000 |
+| v3 | 3.5x | 0.9x / 1.6x | $210,000 |
+
+Balanced: 1.0x → 1.3x → 1.6x (tutto).
+
+**4 task** — ogni macchina è assegnata a uno:
+
+| Task | Funzione |
+|------|----------|
+| ⛏️ MINE | Genera $. Rate: `mineBase × typeMult` per secondo |
+| 🧹 LAUNDER | Riduce il patching MEGACORP. Senza launder, il danno viene riparato |
+| ⚔️ HACK | Infligge danno alla MEGACORP. Richiede SCAN (senza vulns = 0 danno) |
+| 🔍 SCAN | Trova vulnerabilità. `hack_effectiveness = min(vulns × scanBonus, 1.0)` |
+
+#### Meccanica MEGACORP
+
+La MEGACORP è il boss della fase 3. Ha difese che crescono nel tempo. Il giocatore deve infliggere abbastanza danno da superarle.
+
+**Parametri:**
+
+| Parametro | Valore | Ruolo |
+|-----------|--------|-------|
+| HP iniziali | 3,000 | Difese di partenza |
+| Hardening | +50/s | Le difese crescono ogni secondo (ticking clock) |
+| Patching | 30% del danno/s | La MEGACORP ripara il 30% del danno accumulato ogni secondo |
+| Launder reduction | 0.55 | Ogni punto launder riduce il patching del 55% |
+| Hack base | 150 dmg/s | Danno base per macchina su HACK |
+| Scan rate | 1.0 vuln/s | Vulnerabilità trovate per scanner per secondo |
+| Scan bonus | 0.35 | 3 vulns → effectiveness 1.0 (cap) |
+| Mine base | 4,000 $/s | Income per macchina su MINE |
+
+**Formula per tick:**
+1. Defenses += hardening
+2. Per ogni macchina su MINE: money += mineBase × typeMult
+3. Per ogni macchina su SCAN: vulns += scanRate × typeMult
+4. hack_eff = min(vulns × scanBonus, 1.0)
+5. Per ogni macchina su HACK: rawDmg += hackBase × typeMult × hack_eff
+6. damage += rawDmg
+7. launderPower = Σ (launderReduction × typeMult) per macchine su LAUNDER
+8. repairRate = baseRepair × max(0, 1 - launderPower)
+9. damage -= damage × repairRate
+10. Se damage ≥ defenses → **BREACH**
+
+**Gate obbligatori:**
+- Senza SCAN → hack_eff = 0 → 0 danno → **FAIL**
+- Senza LAUNDER → patching ripara 30%/s → il danno converge a un plateau → **FAIL**
+
+**Tempo fase 3**: continuo reale (~120-150 secondi). Le barre avanzano in real-time. Il giocatore interviene ogni ~8-10 secondi (compra, upgrada, rialloca). ~18 click totali.
+
+#### UI fase 3
+
+**Fleet Manager** (monitor sinistro):
+- Lista macchine: nome, tipo con emoji, tier (v1/v2/v3), task corrente
+- Click su riga → seleziona macchina → aggiorna Machine Detail (monitor destro)
+- Riga selezionata: bordo ciano + sfondo
+- Bottone Buy: mostra costo prossimo slot, pulsazione ciano se affordable e < 3 macchine
+- Counter: "Fleet 3/5"
+
+**Machine Detail** (monitor destro, si accende al primo click):
+- Header: nome + tipo + tier + purpose text
+- Tabella moltiplicatori (4 task) con task attivo evidenziato
+- Task picker: 4 bottoni per cambiare task
+- Upgrade: bottone con costo + preview diff moltiplicatori. "MAX TIER" se v3
+- Output corrente: stima contributo numerico ($/s, dmg/s, ecc.)
+
+**Pannello MEGACORP** (dual bar):
+- Barra progress con percentuale
+- 🛡️ Defenses: X (+50/s) — il giocatore vede le difese crescere
+- 🔧 Patching: -X/s (arancione) oppure BLOCKED (verde con launder sufficiente)
+- Warning task mancanti: "🔍 No scanner — Hacking blocked", "🧹 No laundering — Patching active", "⚔️ No hackers assigned"
+- Warning reassign: "⚠️ All upgrades purchased — reassign miners to HACK" quando il mining è inutile
+- 💰 Wallet integrato
+
+**Activity Feed** (monitor destro, sotto il detail):
+- Log scrollante delle azioni macchine (flavour text per task)
+- Cap 50 righe, ultime 10 visibili con opacity fade
+
+**Tooltip** su tutti gli elementi interattivi: tipi nel menu buy, task nel detail, barra MEGACORP, bottone upgrade.
+
+#### Breach
+Quando damage ≥ defenses: animazione breach (barra lampeggia, "BREACH SUCCESSFUL", flash) → report finale.
 
 ### Fase 4 — Server room (📦 parcheggiata)
-Twist post-megacorp: la "polizia" ti dà la caccia, devi difenderti. L'infrastruttura non è il premio, è il bunker. Detection diventa meccanica vera. Si progetta dopo che le fasi 1-3 funzionano.
+Twist post-megacorp: la "polizia" ti dà la caccia, devi difenderti. L'infrastruttura non è il premio, è il bunker. Detection diventa meccanica vera. Si progetta dopo che le fasi 1-3 funzionano. Teasing nel report: "⚠️ Phase 4: INCOMING TRACE — coming soon".
 
 ### Transizioni visive
-Ogni gate innesca una reboot sequence → il desktop cambia aspetto.
+Ogni transizione cambia la cornice del desktop.
 
-| Transizione | Trigger |
-|-------------|---------|
-| Laptop → PC | CPU ≥ i5 + RAM ≥ 16GB |
-| PC → Multi-PC | Compri macchina #2 |
-| Multi-PC → Server room | MEGACORP breach completato |
+| Transizione | Trigger | Cornice |
+|-------------|---------|---------|
+| Splash → Fase 1 | Enter | Laptop + tastiera |
+| Fase 1 → Fase 2 | CPU ≥ i5 + RAM ≥ 16GB | Monitor singolo (pc-frame) |
+| Fase 2 → Fase 3 | Rack Server ($150k) | Dual monitor (dual-frame) + splash mission briefing |
+| Fase 3 → Report | Breach completato | Schermata piena |
 
 ---
 
@@ -287,12 +405,13 @@ Ogni gate innesca una reboot sequence → il desktop cambia aspetto.
 
 | Schermata | Cosa vedi | Stato |
 |-----------|-----------|-------|
-| **SPLASH** | Boot sequence, richiede Enter/click (gesto utente per audio) | `phase === 'splash'` |
-| **DESKTOP** | Hub: icone, finestre, miner visibile. Il giocatore esplora/compra. | `phase === 'desktop'` |
-| **HACKING** | Rhythm-hack attivo, timer giorno visibile | `phase === 'hacking'` |
+| **SPLASH** | Boot sequence fase 1 (typewriter), richiede Enter | `phase === 'splash'` |
+| **DESKTOP** | Hub fasi 1-2: icone, finestre, miner | `phase === 'desktop'` |
+| **HACKING** | Rhythm-hack attivo, timer giorno | `phase === 'hacking'` |
 | **RIG/SHOP** | Overlay griglia upgrade | `showRig === true` |
-| **REPORT** | Stats finali | `finaleComplete === true` |
-| **GAME-OVER** | **[DA DEFINIRE]** Solo se detection diventa meccanica | — |
+| **SPLASH P3** | Boot rapido + mission briefing, richiede Enter | Transizione fase 2→3 |
+| **PHASE 3** | Dual monitor: fleet manager, detail, MEGACORP | `phase === 'phase3'` |
+| **REPORT** | Report completo + COPY + link form + teasing | `phase === 'report'` |
 
 ---
 
@@ -300,12 +419,12 @@ Ogni gate innesca una reboot sequence → il desktop cambia aspetto.
 
 | Fase | Durata target | Cosa succede |
 |------|---------------|-------------|
-| 1. Laptop | ~2 min | MAIL/WEB/DNS, impari, compri pezzi, $50→$1k |
-| 2. PC | ~3 min | Automazione visibile, miner, botnet, $1k→$20k |
-| 3. Multi-PC | ~5 min | N macchine, allocazione, MEGACORP breach, $20k→$500k |
-| 4. Server room | ~5 min | Difesa (📦 parcheggiata), $500k→$M+ |
+| 1. Laptop | ~2 min | MAIL/WEB/DNS, impari i tasti, compri pezzi, $50→$1k |
+| 2. PC | ~4 min | Automazione (Decoder, Miner, Botnet), $1k→$170k |
+| 3. Dual Monitor | ~2.5 min | Fleet management, MEGACORP breach, $170k→$1M+ |
+| 4. Server room | TBD | Difesa (📦 parcheggiata) |
 
-Totale: ~15 min. Comprimibile per prototipo, diluibile per release.
+Totale fasi 1-3: **~8-10 minuti**. Il giocatore compra qualcosa ogni 10-15 secondi in ogni fase — mai "aspetto e basta".
 
 ---
 
@@ -331,11 +450,8 @@ Totale: ~15 min. Comprimibile per prototipo, diluibile per release.
 
 ## 14. Localizzazione
 
-- **Lingue**: inglese (default) e italiano.
-- **Pulsante cambio lingua**: angolo alto destra, sempre visibile. 🇮🇹 IT / 🇬🇧 EN.
-- **Persistenza**: `localStorage` (`hack-rig-lang`). Priorità: localStorage > URL param `?lang=` > default `'en'`.
-- **Implementazione**: `src/config/i18n/i18n.js` espone `t(key, params)`, `loadI18n(lang)`, `switchLanguage(lang)`, `getCurrentLang()`.
-- **Glossario intoccabile** (uguali in entrambe le lingue): hack, target, tier, reward, combo, skip, breach, detection, auto-hack, rig, exploit, proxy, overclock, scanner, CPU, RAM, VPN, Scripts, DET.
+- **Lingua**: inglese (unica per ora). Tutti i testi UI in inglese.
+- **Futuro**: italiano come seconda lingua, switch button, i18n system. Parcheggiato.
 
 ---
 
@@ -354,17 +470,58 @@ Fase 4: diventa **meccanica vera** (countdown, difesa). Dettagli parcheggiati co
 
 ## 17. Ending / Report Card
 
-**[DA DEFINIRE]** L'ending arriva dopo la fase 4 (parcheggiata). Per il prototipo, MEGACORP breach mostra una report card temporanea:
+Trigger: MEGACORP breach (damage ≥ defenses). Animazione breach (2-3s) → report.
+
+### Report completo (schermata piena)
+
+Include dati di TUTTE le fasi:
 
 ```
-MEGACORP BREACHED
+═══════════════════════════════════
+       MEGACORP — BREACHED
+═══════════════════════════════════
 
-Soldi guadagnati:  $XXX,XXX
-Soldi spesi:       $XXX,XXX
-Macchine:          N
-Hack completati:   XX
+  Time: 8m 42s    Days: 25
+
+  ── HACKING ──
+  181✓ manual  90🤖 botnet  0✗ missed
+  Earned: $240,388 (hack $66,742 + bot $173,646)
+
+  ── BUILD ORDER ──
+  Day 2:  🔗 Pipeline v1 ($1,500)
+  Day 3:  🌐 HTTP Exploit Kit ($1,200)
+  ...
+  Day 13: 🖥️ Rack Server ($150,000)
+
+  ── FLEET ──
+  node-01  Balanced     v3  HACK
+  node-02  GPU Cluster  v3  MINE
+  node-03  Sniffer      v2  SCAN
+  node-04  Brute Node   v3  HACK
+  node-05  Proxy Chain  v1  LAUNDER
+
+  MEGACORP Defenses: 8,250
+  Total Damage:      8,312
+
+  ⚠️ Phase 4: INCOMING TRACE — coming soon
+
+  [PLAY AGAIN]  [COPY REPORT]
+  📋 Help us improve — give feedback: [link]
+═══════════════════════════════════
 ```
 
-Estetica: sfondo scuro, testo verde grande, stile terminale.
-Bottone restart (Enter) per ricominciare.
-Bottone "📋 Copia report" per clipboard.
+### COPY REPORT (testo per social/chat)
+
+```
+H4CK v0.3-alpha — MEGACORP BREACHED 🏴‍☠️
+Time: 8m 42s | Days: 25
+Hacks: 181✓ + 90🤖 | Earned: $240,388
+Fleet: Balanced v3, GPU Cluster v3, Sniffer v2, Brute Node v3, Proxy Chain v1
+Defenses: 8,250 | Damage: 8,312
+Feedback: https://forms.gle/XXX
+```
+
+### Bottoni
+- **PLAY AGAIN**: `location.reload()` — reset completo
+- **COPY REPORT**: copia testo compatto in clipboard, mostra "COPIED!" per 1.5s
+- **Link form**: `<a>` cliccabile al Google Form di feedback

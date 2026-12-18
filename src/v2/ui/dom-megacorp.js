@@ -1,44 +1,58 @@
 /**
- * MEGACORP HP bar — phase 3 boss health panel.
- * Fixed element (not draggable). Shows damage progress, repair rate, hack effectiveness.
+ * MEGACORP panel — phase 3 boss health bar.
+ * Shows damage progress, hardening, patching rate, wallet.
  */
 import CONFIG from '../data/config.js';
+import { getMegacorpRates } from '../phase3-rates.js';
+import { getMissingTaskWarnings, getReassignWarning } from '../phase3-tick.js';
+import { TOOLTIPS } from '../data/fleet-meta.js';
+import { attachTextTip } from './tooltip.js';
 
 const P3 = CONFIG.phase3;
-const IDX_LAUNDER = 1;
+const BASE_HP = P3.megacorp.hp;
 
-/** Cached DOM refs. */
-let elPanel, elFill, elPct, elDmg, elStats, elBreached, elArrow;
-
-/** HP value at last render, for fortify blink detection. */
+let elPanel, elFill, elPct, elInfo, elPatch, elWarn, elWallet, elBreached;
 let prevHp = 0;
 
-/** Build and mount the panel inside #desktop. */
+/** Build and mount the panel inside #desktop (reparented to #dual-bar later). */
 export function initMegacorpDom() {
   elPanel = document.createElement('div');
   elPanel.id = 'megacorp-panel';
   elPanel.className = 'hidden';
   elPanel.innerHTML = `
-    <div class="mc-title">🏢 MEGACORP <span id="mc-arrow" class="mc-arrow">↑</span></div>
-    <div class="mc-bar-wrap"><div id="mc-fill"></div></div>
-    <div id="mc-pct" class="mc-pct">0%</div>
-    <div id="mc-dmg" class="mc-dmg">Hacking: 0 / Defenses: 0</div>
-    <div id="mc-stats" class="mc-stats">🔧 Patching: 0%  ⚔️ Eff: 0%</div>
+    <div class="mc-row1">
+      <span class="mc-label">🏢 MEGACORP</span>
+      <div class="mc-bar-wrap"><div id="mc-fill"></div></div>
+      <span id="mc-pct" class="mc-pct">0%</span>
+    </div>
+    <div class="mc-row2">
+      <span id="mc-info" class="mc-info"></span>
+      <span id="mc-patch" class="mc-patch"></span>
+      <span id="mc-warn" class="mc-warn"></span>
+      <span id="mc-wallet" class="mc-wallet"></span>
+    </div>
     <div id="mc-breached" class="mc-breached hidden">BREACHED</div>
   `.trim();
   document.getElementById('desktop').appendChild(elPanel);
 
-  elFill      = document.getElementById('mc-fill');
-  elPct       = document.getElementById('mc-pct');
-  elDmg       = document.getElementById('mc-dmg');
-  elStats     = document.getElementById('mc-stats');
+  elFill     = document.getElementById('mc-fill');
+  elPct      = document.getElementById('mc-pct');
+  elInfo     = document.getElementById('mc-info');
+  elPatch    = document.getElementById('mc-patch');
+  elWallet   = document.getElementById('mc-wallet');
+  elWarn      = document.getElementById('mc-warn');
   elBreached  = document.getElementById('mc-breached');
-  elArrow     = document.getElementById('mc-arrow');
+
+  // Tooltips on persistent elements
+  const barWrap = elPanel.querySelector('.mc-bar-wrap');
+  if (barWrap) attachTextTip(barWrap, TOOLTIPS.megacorpBar);
+  attachTextTip(elInfo, TOOLTIPS.defenses);
+  attachTextTip(elPatch, TOOLTIPS.patching);
 }
 
 /**
  * Update the MEGACORP panel. Called every frame from render loop.
- * @param {object} state - Game state
+ * @param {object} state
  */
 export function renderMegacorp(state) {
   if (!elPanel) return;
@@ -55,33 +69,45 @@ export function renderMegacorp(state) {
     return;
   }
 
-  // Damage percentage (capped at 100)
+  // Progress bar
   const pct = mc.hp > 0 ? Math.min(mc.damage / mc.hp * 100, 100) : 0;
   const color = pct < 30 ? '#00e878' : pct < 60 ? '#ffdd00' : pct < 85 ? '#ff7700' : '#ff0040';
-
   elFill.style.width = `${pct.toFixed(1)}%`;
   elFill.style.background = color;
   elPct.textContent = `${pct.toFixed(1)}%`;
   elPct.style.color = color;
-  elDmg.textContent = `Hacking: ${Math.floor(mc.damage)} / Defenses: ${Math.floor(mc.hp)}`;
 
-  // Repair rate: same formula as phase3-tick
-  let launderPower = 0;
-  for (const m of p3.machines) {
-    if (m.task !== 'LAUNDER') continue;
-    launderPower += P3.launderReduction * P3.machineTypes[m.type].mult[IDX_LAUNDER];
+  // Rates
+  const { hackRate, patchRate, fortifyRate } = getMegacorpRates(p3);
+  const hardening = Math.floor(mc.hp - BASE_HP);
+
+  // Info line: Defenses + hardening rate
+  elInfo.textContent =
+    `🛡️ ${Math.floor(mc.hp)} (+${fortifyRate}/s)`;
+
+  // Patching indicator
+  if (patchRate < 0.01) {
+    elPatch.textContent = '🔧 Patching: BLOCKED';
+    elPatch.style.color = '#00ff88';
+  } else {
+    elPatch.textContent = `🔧 Patching: -${Math.round(patchRate)}/s`;
+    elPatch.style.color = '#ff7700';
   }
-  const repairRate = P3.baseRepair * Math.max(0, 1 - launderPower);
-  const effectiveness = Math.min(p3.vulns * P3.scanBonus, 1.0);
 
-  elStats.textContent =
-    `🔧 Patching: ${(repairRate * 100).toFixed(0)}%  ⚔️ Eff: ${(effectiveness * 100).toFixed(0)}%`;
+  // Missing-task + reassign warnings (compact, inline in row2)
+  const warnings = getMissingTaskWarnings(p3.machines);
+  const reassign = getReassignWarning(p3.machines);
+  if (reassign) warnings.push(reassign);
+  elWarn.textContent = warnings.length ? warnings.join(' · ') : '';
 
-  // Fortify blink: restart animation when hp grows
+  // Wallet
+  elWallet.textContent = `💰 $${Math.floor(state.money).toLocaleString()}`;
+
+  // Fortify blink
   if (mc.hp > prevHp) {
-    elArrow.classList.remove('mc-arrow-blink');
-    void elArrow.offsetWidth; // reflow to restart
-    elArrow.classList.add('mc-arrow-blink');
+    elPanel.classList.remove('mc-fortify-pulse');
+    void elPanel.offsetWidth;
+    elPanel.classList.add('mc-fortify-pulse');
     prevHp = mc.hp;
   }
 }

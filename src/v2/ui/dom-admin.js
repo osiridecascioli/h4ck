@@ -2,12 +2,12 @@
  * DOM-based admin panel for v2.
  * Localhost-only, Pause + Hint + Report buttons.
  */
-import { getReport } from '../data/run-log.js';
+import { getReport } from '../data/run-log-report.js';
 import { startHack, endHack } from '../day.js';
 import { createStateV2 } from '../state.js';
 import { showSplash } from './dom-splash.js';
 import { resetWindowSync } from './dom-windows.js';
-import { enterPhase3 } from '../phase3-setup.js';
+import { enterPhase3, enterPhase3Dom } from '../phase3-setup.js';
 
 /** Admin enabled only on localhost. */
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', ''];
@@ -83,6 +83,7 @@ export function initAdminDom(state) {
   el.phase3.addEventListener('click', (e) => {
     e.stopPropagation();
     enterPhase3(state);
+    enterPhase3Dom();
   });
 
   syncAdminVisibility();

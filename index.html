@@ -71,12 +71,6 @@
           <span class="icon-emoji">👾</span><span class="icon-label">botnet</span>
         </div>
 
-        <div class="desktop-icon" id="icon-settings" style="top:440px;left:8px">
-          <span class="icon-emoji">⚙️</span><span class="icon-label">settings</span>
-        </div>
-        <div class="desktop-icon" id="icon-trash" style="top:440px;left:68px">
-          <span class="icon-emoji">🗑️</span><span class="icon-label">trash</span>
-        </div>
 
         <!-- Terminal windows (back to front z-order, all hidden initially) -->
         <div class="terminal-window hidden" id="exploit-runner">
@@ -100,7 +94,7 @@
 
         <div class="terminal-window hidden" id="wallet-window">
           <div class="title-bar">
-            <span class="title-text">wallet</span>
+            <span class="title-text">💰 wallet</span>
           </div>
           <div id="wallet-amount">$0</div>
         </div>
@@ -190,7 +184,7 @@
         <!-- Fleet Manager (Phase 3) -->
         <div class="terminal-window hidden" id="fleet-window">
           <div class="title-bar">
-            <span class="title-text">fleet_manager</span>
+            <span class="title-text">fleet_manager <span id="fleet-counter">[0/5]</span></span>
             <div class="win-actions">
               <span class="win-minimize" data-win="fleet">—</span>
               <span class="win-close" data-win="fleet">×</span>
@@ -199,18 +193,45 @@
           <div class="win-body" id="fleet-body"></div>
         </div>
 
-        <!-- Calendar widget -->
-        <div id="cal-widget">
-          <div class="cal-bar">📅 cal</div>
-          <div class="cal-day" id="cal-day">DAY 0</div>
+        <!-- Activity Feed (Phase 3) -->
+        <!-- Machine Detail (Phase 3 — right monitor) -->
+        <div class="terminal-window hidden" id="detail-window">
+          <div class="title-bar">
+            <span class="title-text" id="detail-title">machine_detail</span>
+          </div>
+          <div class="win-body" id="detail-body"></div>
         </div>
 
-        <!-- Taskbar (minimized windows) -->
-        <div id="taskbar"></div>
+        <div class="terminal-window hidden" id="feed-window">
+          <div class="title-bar">
+            <span class="title-text">activity_feed</span>
+            <div class="win-actions">
+              <span class="win-minimize" data-win="feed">—</span>
+              <span class="win-close" data-win="feed">×</span>
+            </div>
+          </div>
+          <div class="win-body" id="feed-body"></div>
+        </div>
+
+        <!-- Taskbar (minimized windows + calendar) -->
+        <div id="taskbar">
+          <span id="taskbar-cal" class="taskbar-cal">📅 <span id="cal-day">DAY 0</span></span>
+        </div>
 
         <!-- Pause overlay -->
         <div id="pause-overlay">⏸ PAUSED</div>
       </div>
+    </div>
+
+    <!-- Dual monitor frame (Phase 3) -->
+    <div id="dual-frame" class="hidden">
+      <div id="monitor-left">
+        <div id="desktop-left"></div>
+      </div>
+      <div id="monitor-right">
+        <div id="desktop-right"></div>
+      </div>
+      <div id="dual-bar"></div>
     </div>
 
     <!-- Keyboard base (decorative) -->

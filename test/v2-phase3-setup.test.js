@@ -37,13 +37,14 @@ describe('enterPhase3', () => {
     assert.equal(m.id, 'node-01');
     assert.equal(m.type, 'balanced');
     assert.equal(m.task, 'MINE');
+    assert.equal(m.tier, 0);
   });
 
-  it('inizializza megacorp con hp=1500 e breached=false', () => {
+  it('inizializza megacorp con hp=3000 e breached=false', () => {
     const state = createStateV2();
     enterPhase3(state);
     const mc = state.phase3.megacorp;
-    assert.equal(mc.hp, 1500);
+    assert.equal(mc.hp, 3000);
     assert.equal(mc.damage, 0);
     assert.equal(mc.breached, false);
   });

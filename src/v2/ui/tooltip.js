@@ -72,6 +72,27 @@ function position(anchor) {
   el.style.top = `${Math.max(10, relTop)}px`;
 }
 
+/**
+ * Attach a simple text tooltip to any element (phase 3 etc.).
+ * @param {HTMLElement} anchor
+ * @param {string} text - plain text tooltip content
+ */
+export function attachTextTip(anchor, text) {
+  anchor.addEventListener('mouseenter', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!el) return;
+      el.innerHTML = `<div class="tt-desc">${text}</div>`;
+      el.classList.remove('hidden');
+      position(anchor);
+    }, DELAY);
+  });
+  anchor.addEventListener('mouseleave', () => {
+    clearTimeout(timer);
+    hide();
+  });
+}
+
 /** Build tooltip HTML content. */
 function buildContent(upg, status) {
   const costColor = status === 'owned' ? '#555'

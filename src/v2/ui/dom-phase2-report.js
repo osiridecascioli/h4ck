@@ -2,7 +2,8 @@
  * Phase 2 completion report — shown when RACK_SERVER is purchased.
  * Full-screen overlay, terminal style matching the boot splash.
  */
-import { getReport, getStats } from '../data/run-log.js';
+import { getReport } from '../data/run-log-report.js';
+import { getStats } from '../data/run-log.js';
 
 let overlayEl = null;
 
@@ -82,8 +83,8 @@ function buildHTML(state) {
         href="https://docs.google.com/forms/d/e/1FAIpQLSe64WCqslGXRysj9S_RMDZjcoWjtq0keGFgX2nAw94kKmvDyw/viewform?usp=header"
         target="_blank"
         rel="noopener noreferrer"
-      >📋 Compila il questionario playtest</a>
-      <div class="p2-form-hint">Incolla il report copiato nell'ultima domanda</div>
+      >📋 Fill out the playtest survey</a>
+      <div class="p2-form-hint">Paste the copied report in the last question</div>
     </div>
   `;
 }

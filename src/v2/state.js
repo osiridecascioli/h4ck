@@ -112,6 +112,7 @@ export function createStateV2() {
       jobs: 'closed',
       botnet: 'closed',
       fleet: 'closed',
+      detail: 'closed',
     },
     walletVisible: false,  // appears after first hack day
     walletDisplay: 0,      // shown amount (updates only at day end)
@@ -152,6 +153,9 @@ export function createStateV2() {
       },
       vulns: 0,           // Vulnerabilità trovate dagli scanner
       tickAccum: 0,       // Accumulatore ms per tick discreto (1 tick = tickMs)
+      feed: [],           // Activity feed lines (capped, newest last)
+      feedTick: 0,        // Counter for round-robin machine selection
+      selectedSlot: -1,   // -1 = no selection (right monitor off), >= 0 = active
     },
   };
 }

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phase 3 — 3 Monitor Mockup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .root {
+    width: 1280px; height: 720px; background: #0a0a0a; position: relative;
+    font-family: "Courier New", monospace; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .monitors { display: flex; gap: 8px; }
+  .monitor {
+    border: 3px solid #444; border-radius: 6px; background: #1a1a1a; padding: 10px;
+  }
+  .monitor-side   { width: 380px; height: 470px; }
+  .monitor-center { width: 440px; height: 470px; }
+  .screen { background: #050510; width: 100%; height: 100%; border-radius: 3px; padding: 8px; overflow: hidden; }
+
+  .green  { color: #00ff88; }
+  .cyan   { color: #00e5ff; }
+  .yellow { color: #ffdd00; }
+  .red    { color: #ff0040; }
+  .grey   { color: #667766; }
+  .dim    { color: #445544; }
+  .white  { color: #ccc; }
+
+  .win { border: 1px solid #1a3a1a; background: #0a150a; border-radius: 3px; margin-bottom: 6px; }
+  .win-header {
+    background: #0d1f0d; border-bottom: 1px solid #1a3a1a; padding: 3px 6px;
+    font-size: 11px; display: flex; justify-content: space-between;
+  }
+  .win-body { padding: 6px; font-size: 10px; line-height: 1.6; }
+
+  /* Fleet */
+  .fleet-row { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+  .fleet-node { flex: 0 0 80px; color: #aaffaa; font-size: 10px; }
+  .fleet-type { flex: 0 0 90px; color: #667766; font-size: 9px; }
+  .fleet-task { font-size: 9px; padding: 1px 5px; border: 1px solid #334433; background: #0a1a0a; border-radius: 2px; }
+  .task-mine    { color: #ffdd00; border-color: #554400; }
+  .task-hack    { color: #ff4444; border-color: #441111; }
+  .task-scan    { color: #44aaff; border-color: #113344; }
+  .task-launder { color: #cc77ff; border-color: #441166; }
+  .fleet-slot   { color: #445544; font-size: 9px; padding: 1px 0; opacity: 0.5; }
+  .fleet-buy    { font-size: 10px; padding: 4px 6px; border: 1px solid #00e5ff; color: #00e5ff; background: #0a1a0a; margin-top: 4px; width: 100%; text-align: left; }
+  .fleet-cost   { float: right; }
+  .fleet-stats  { font-size: 9px; color: #667766; margin-top: 6px; line-height: 1.5; }
+
+  /* Widgets */
+  .widget-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+  .widget {
+    border: 1px solid #1a3a1a; background: #0a150a; padding: 3px 8px;
+    font-size: 10px; border-radius: 3px;
+  }
+
+  /* Detail */
+  .detail-row { display: flex; gap: 8px; font-size: 10px; padding: 1px 0; }
+  .detail-label { flex: 0 0 65px; }
+  .detail-val   { flex: 0 0 35px; text-align: right; }
+  .detail-star  { color: #ffdd00; }
+  .upgrade-box  { border: 1px dashed #334433; padding: 5px 6px; margin-top: 6px; font-size: 9px; }
+
+  /* Feed */
+  .feed-line { font-size: 9px; padding: 1px 0; line-height: 1.5; }
+
+  /* MEGACORP */
+  .megacorp {
+    width: 1220px; border: 2px solid #333; border-radius: 4px;
+    background: #0d0d12; padding: 6px 10px;
+  }
+  .mc-title { font-size: 11px; color: #ff7700; margin-bottom: 3px; }
+  .mc-bar-wrap { background: #111; border-radius: 2px; height: 14px; position: relative; overflow: hidden; margin-bottom: 3px; }
+  .mc-fill { height: 100%; background: #ff7700; width: 42%; border-radius: 2px; }
+  .mc-info { display: flex; justify-content: space-between; font-size: 9px; }
+
+  .base { width: 1220px; height: 5px; background: #333; border-radius: 0 0 4px 4px; margin-top: -6px; }
+</style>
+</head>
+<body>
+<div class="root">
+
+  <div class="monitors">
+    <!-- MONITOR 1 (LEFT): Fleet Manager -->
+    <div class="monitor monitor-side">
+      <div class="screen">
+        <div class="win">
+          <div class="win-header">
+            <span class="green">fleet_manager <span class="grey">[3/5]</span></span>
+            <span class="grey">— ×</span>
+          </div>
+          <div class="win-body">
+            <div class="fleet-row">
+              <span class="fleet-node">🖥️ node-01</span>
+              <span class="fleet-type">(Balanced)</span>
+              <span class="fleet-task task-mine">⛏️ MINE</span>
+            </div>
+            <div class="fleet-row">
+              <span class="fleet-node">🔨 node-02</span>
+              <span class="fleet-type">(Brute Node)</span>
+              <span class="fleet-task task-hack">⚔️ HACK</span>
+            </div>
+            <div class="fleet-row">
+              <span class="fleet-node">📡 node-03</span>
+              <span class="fleet-type">(Sniffer)</span>
+              <span class="fleet-task task-scan">🔍 SCAN</span>
+            </div>
+            <div class="fleet-slot">── slot 4 ── $120,000</div>
+            <div class="fleet-slot">── slot 5 ── $200,000</div>
+            <div class="fleet-buy">+ Buy Node <span class="fleet-cost">$120,000</span></div>
+            <div class="fleet-stats">
+              Income: $25,000/tick<br>
+              Vulns: 3.5<br>
+              Hack eff: 100%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONITOR 2 (CENTER): Machine Detail + Wallet + Day -->
+    <div class="monitor monitor-center">
+      <div class="screen">
+        <div class="widget-bar">
+          <div class="widget cyan">💰 $45,000</div>
+          <div class="widget green">📅 DAY 14</div>
+        </div>
+
+        <div class="win">
+          <div class="win-header">
+            <span class="green">machine_detail</span>
+            <span class="grey">— ×</span>
+          </div>
+          <div class="win-body">
+            <div class="cyan" style="margin-bottom:4px;">node-02 — Brute Node v1</div>
+            <div style="border-top:1px solid #1a3a1a; padding-top:4px;">
+              <div class="detail-row"><span class="detail-label yellow">⛏️ MINE</span><span class="detail-val grey">0.5x</span></div>
+              <div class="detail-row"><span class="detail-label" style="color:#cc77ff">🧹 LAUND</span><span class="detail-val grey">0.5x</span></div>
+              <div class="detail-row"><span class="detail-label red">⚔️ HACK</span><span class="detail-val white">2.0x</span><span class="detail-star"> ★</span></div>
+              <div class="detail-row"><span class="detail-label cyan">🔍 SCAN</span><span class="detail-val grey">1.0x</span></div>
+            </div>
+            <div class="upgrade-box">
+              <div class="cyan">[Upgrade v2]  $40,000</div>
+              <div class="grey" style="margin-top:3px;">HACK 2.0x → <span class="green">2.8x</span></div>
+              <div class="grey">SCAN 1.0x → <span class="green">1.3x</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="win">
+          <div class="win-header">
+            <span class="green">node_status</span>
+            <span class="grey">×</span>
+          </div>
+          <div class="win-body">
+            <div style="font-size:9px;">
+              <span class="grey">Uptime:</span> <span class="green">14m 22s</span><br>
+              <span class="grey">Jobs done:</span> <span class="white">47</span><br>
+              <span class="grey">Vulns found:</span> <span class="cyan">3</span><br>
+              <span class="grey">Total DMG:</span> <span class="red">412</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONITOR 3 (RIGHT): Activity Feed + Stats -->
+    <div class="monitor monitor-side">
+      <div class="screen">
+        <div class="win" style="height: 320px;">
+          <div class="win-header">
+            <span class="green">activity_feed</span>
+            <span class="grey">— ×</span>
+          </div>
+          <div class="win-body">
+            <div class="feed-line"><span class="red">🔨</span> <span class="grey">node-02 →</span> <span class="white">web_proxy brute-force ✓</span></div>
+            <div class="feed-line"><span class="cyan">📡</span> <span class="grey">node-03 →</span> <span class="white">scanning port 8443...</span></div>
+            <div class="feed-line"><span class="red">🔨</span> <span class="grey">node-02 →</span> <span class="white">exploiting vuln #12...</span></div>
+            <div class="feed-line"><span class="yellow">⛏️</span> <span class="grey">node-01 →</span> <span class="white">mining block #4471</span></div>
+            <div class="feed-line"><span class="cyan">📡</span> <span class="grey">node-03 →</span> <span class="green">found vuln on dns_root</span></div>
+            <div class="feed-line"><span class="red">🔨</span> <span class="grey">node-02 →</span> <span class="white">ftp_node firewall bypass ✓</span></div>
+            <div class="feed-line"><span class="yellow">⛏️</span> <span class="grey">node-01 →</span> <span class="white">mining block #4472</span></div>
+            <div class="feed-line"><span class="red">🔨</span> <span class="grey">node-02 →</span> <span class="white">smtp_relay injection ✓</span></div>
+            <div class="feed-line"><span class="cyan">📡</span> <span class="grey">node-03 →</span> <span class="white">scanning port 3306...</span></div>
+            <div class="feed-line"><span class="yellow">⛏️</span> <span class="grey">node-01 →</span> <span class="white">mining block #4473</span></div>
+            <div class="feed-line"><span class="cyan">📡</span> <span class="grey">node-03 →</span> <span class="green">found vuln on mysql_db</span></div>
+            <div class="feed-line"><span class="red">🔨</span> <span class="grey">node-02 →</span> <span class="white">rdp_terminal exploit...</span></div>
+          </div>
+        </div>
+
+        <div class="win">
+          <div class="win-header">
+            <span class="green">fleet_summary</span>
+          </div>
+          <div class="win-body" style="font-size:9px;">
+            <span class="grey">Machines:</span> <span class="white">3/5</span><br>
+            <span class="grey">Mining:</span> <span class="yellow">1 node</span> — $25,000/tick<br>
+            <span class="grey">Hacking:</span> <span class="red">1 node</span> — 2.0x eff<br>
+            <span class="grey">Scanning:</span> <span class="cyan">1 node</span> — 2.0x rate<br>
+            <span class="grey">Total vulns:</span> <span class="cyan">3.5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base"></div>
+
+  <!-- MEGACORP BAR -->
+  <div class="megacorp">
+    <div class="mc-title">🏢 MEGACORP <span style="color:#ff7700; font-size:9px;">↑</span></div>
+    <div class="mc-bar-wrap"><div class="mc-fill"></div></div>
+    <div class="mc-info">
+      <span class="white">Hacking: 630 / Defenses: 1500</span>
+      <span class="grey">🔧 Patching: 25%  ⚔️ Eff: 100%</span>
+      <span style="color:#ff7700; font-size:11px;">42.0%</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

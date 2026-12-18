@@ -17,8 +17,13 @@ import { initJobsDom } from './v2/ui/dom-jobs.js';
 import { initTooltip } from './v2/ui/tooltip.js';
 import { initRebootDom } from './v2/ui/dom-reboot.js';
 import { initPhase2Report } from './v2/ui/dom-phase2-report.js';
+import { initSplashP3Dom } from './v2/ui/dom-splash-p3.js';
+import { initEndgameDom } from './v2/ui/dom-endgame.js';
+import { initDragDom } from './v2/ui/dom-drag.js';
 import { initFleetDom } from './v2/ui/dom-fleet.js';
 import { initMegacorpDom } from './v2/ui/dom-megacorp.js';
+import { initFeedDom } from './v2/ui/dom-feed.js';
+import { initDetailDom } from './v2/ui/dom-detail.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -59,8 +64,13 @@ initJobsDom();
 initTooltip();
 initRebootDom();
 initPhase2Report();
+initSplashP3Dom();
+initEndgameDom();
 initFleetDom(state);
+initDetailDom(state);
 initMegacorpDom();
+initFeedDom();
+initDragDom(state);
 initInputV2(state);
 
 // --- Game Loop (resilient) ---

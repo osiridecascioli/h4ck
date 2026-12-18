@@ -19,6 +19,9 @@ import { renderBotnet } from './ui/dom-botnet.js';
 import { renderTaskbar } from './ui/dom-taskbar.js';
 import { renderMegacorp } from './ui/dom-megacorp.js';
 import { renderFleet } from './ui/dom-fleet.js';
+import { renderFeed } from './ui/dom-feed.js';
+import { renderDetail } from './ui/dom-detail.js';
+import { triggerEndgame } from './ui/dom-endgame.js';
 
 const LOG_INTERVAL = 250;
 
@@ -39,7 +42,11 @@ export function updateV2(state, dt) {
   if (state.paused) return;
 
   if (state.phase === 'phase3') {
+    const wasBreach = state.phase3.megacorp.breached;
     updatePhase3(state, dt);
+    if (!wasBreach && state.phase3.megacorp.breached) {
+      triggerEndgame(state);
+    }
     return; // phase3 ha la sua logica, non eseguire quella fase 1-2
   }
 
@@ -109,6 +116,8 @@ export function renderV2(state) {
   if (state.phase === 'phase3') {
     renderMegacorp(state);
     if (state.windows.fleet === 'open') renderFleet(state);
+    if (state.windows.detail === 'open') renderDetail(state);
+    if (state.windows.feed === 'open') renderFeed(state);
   }
 
   // Desktop phase

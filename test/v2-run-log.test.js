@@ -1,8 +1,9 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  resetRunLog, logHack, logPurchase, getStats, getReport,
+  resetRunLog, logHack, logPurchase, getStats,
 } from '../src/v2/data/run-log.js';
+import { getReport } from '../src/v2/data/run-log-report.js';
 import { createStateV2 } from '../src/v2/state.js';
 import { getJobType } from '../src/v2/jobs.js';
 

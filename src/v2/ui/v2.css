@@ -99,29 +99,13 @@
   color: #00e5ff;
 }
 
-/* === Calendar widget === */
-#cal-widget {
-  position: absolute;
-  top: 22px; right: 12px;
-  width: 90px; height: 44px;
-  background: rgba(8,12,8,0.9);
-  border: 1px solid #444;
-  z-index: 1;
-}
-#cal-widget .cal-bar {
-  background: #1a1a1a;
-  height: 14px;
-  font-size: 9px;
-  color: #888;
-  padding: 2px 4px;
-  line-height: 10px;
-}
-#cal-widget .cal-day {
-  text-align: center;
-  font-size: 18px;
-  font-weight: bold;
+/* === Calendar in taskbar === */
+.taskbar-cal {
+  margin-left: auto;
+  font-size: 10px;
   color: #00e5ff;
-  padding-top: 4px;
+  padding: 0 4px;
+  white-space: nowrap;
 }
 
 /* === Terminal windows === */
@@ -950,79 +934,138 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   100% { opacity: 0; transform: translateY(-48px); }
 }
 
+/* === Phase 3: Endgame report === */
+#endgame-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9990;
+}
+.eg-content {
+  text-align: left;
+  font-size: 13px;
+  color: #e0e0e0;
+  line-height: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+.eg-border { color: #ffaa00; font-size: 11px; }
+.eg-title {
+  text-align: center; font-size: 20px; font-weight: bold;
+  color: #ff0040; letter-spacing: 3px; padding: 4px 0;
+  text-shadow: 0 0 12px rgba(255,0,64,0.6);
+}
+.eg-spacer { height: 8px; }
+.eg-stat { color: #aaa; }
+.eg-stat span { color: #00ff41; }
+.eg-label { color: #00e5ff; font-size: 11px; }
+.eg-fleet, .eg-build {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px; color: #ccc; margin: 0; line-height: 20px;
+}
+.eg-ver { font-size: 10px; color: #555; padding-top: 6px; }
+.eg-form {
+  display: block; margin-top: 10px;
+  font-size: 11px; color: #00e5ff; text-decoration: none;
+}
+.eg-form:hover { text-decoration: underline; }
+.eg-tease {
+  font-size: 11px; color: #ffaa00; padding: 8px 0 4px;
+}
+.eg-buttons { display: flex; gap: 16px; margin-top: 12px; align-items: center; }
+.eg-restart {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px; font-weight: bold;
+  color: #00ff41; background: transparent;
+  border: none; padding: 0; cursor: pointer;
+  animation: blink-cursor 0.8s step-end infinite;
+}
+.eg-copy {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px; color: #888; background: transparent;
+  border: 1px solid #333; padding: 4px 10px; cursor: pointer;
+}
+.eg-copy:hover { color: #ccc; border-color: #555; }
+
+/* === Phase 3: Splash (mission briefing) === */
+#splash-p3-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 58;
+}
+#sp3-lines {
+  font-size: 16px;
+  color: #e0e0e0;
+  line-height: 32px;
+  text-align: left;
+}
+.sp3-line { white-space: pre; }
+.sp3-boot { white-space: pre; color: #888; font-size: 14px; }
+#sp3-prompt {
+  margin-top: 24px;
+  font-size: 15px;
+  color: #00ff41;
+  animation: blink-cursor 0.8s step-end infinite;
+}
+
 /* === Phase 3: MEGACORP HP bar === */
+/* ── MEGACORP panel ──────────────────────────────── */
 #megacorp-panel {
   position: absolute;
   bottom: 32px; left: 50%;
   transform: translateX(-50%);
-  width: 360px;
-  background: rgba(2, 4, 8, 0.94);
-  border: 1px solid #444;
-  padding: 8px 10px;
-  z-index: 20;
+  width: 100%;
+  padding: 4px 10px;
   font-family: "Courier New", Courier, monospace;
 }
-.mc-title {
-  font-size: 10px;
-  color: #888;
-  margin-bottom: 5px;
-  letter-spacing: 1px;
+.mc-row1 {
+  display: flex; align-items: center; gap: 8px;
 }
+.mc-label { font-size: 10px; color: #888; letter-spacing: 1px; white-space: nowrap; }
 .mc-bar-wrap {
-  height: 10px;
+  flex: 1; height: 12px;
   background: rgba(255,255,255,0.06);
   border: 1px solid #333;
-  margin-bottom: 4px;
   overflow: hidden;
 }
 #mc-fill {
-  height: 100%;
-  width: 0%;
+  height: 100%; width: 0%;
   transition: width 0.3s ease, background 0.3s ease;
 }
-.mc-pct {
-  font-size: 11px;
-  font-weight: bold;
-  text-align: right;
-  margin-bottom: 2px;
+.mc-pct { font-size: 11px; font-weight: bold; min-width: 42px; text-align: right; }
+.mc-row2 {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  font-size: 10px; padding-top: 2px;
 }
-.mc-dmg {
-  font-size: 10px;
-  color: #aaa;
-  margin-bottom: 2px;
-}
-.mc-stats {
-  font-size: 10px;
-  color: #666;
-}
+.mc-info   { color: #888; }
+.mc-patch  { color: #ff7700; }
+.mc-wallet { color: #00e5ff; margin-left: auto; }
 .mc-breached {
-  font-size: 20px;
-  font-weight: bold;
-  color: #ff0040;
-  text-align: center;
-  margin-top: 4px;
+  font-size: 20px; font-weight: bold; color: #ff0040;
+  text-align: center; margin-top: 4px;
   text-shadow: 0 0 12px rgba(255,0,64,0.8);
   letter-spacing: 4px;
 }
-.mc-arrow {
-  color: #00e878;
-  opacity: 0;
-}
-@keyframes arrow-blink {
-  0%   { opacity: 1; }
-  60%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-.mc-arrow-blink {
-  animation: arrow-blink 0.5s ease forwards;
-}
 @keyframes mc-flash {
-  0%, 100% { border-color: #444; }
+  0%, 100% { border-color: #333; }
   50%       { border-color: #ff0040; box-shadow: 0 0 16px rgba(255,0,64,0.6); }
 }
-.mc-breached-flash {
-  animation: mc-flash 0.8s ease infinite;
+.mc-breached-flash { animation: mc-flash 0.8s ease infinite; }
+@keyframes mc-pulse {
+  0%   { background: rgba(0,232,120,0.08); }
+  100% { background: transparent; }
 }
+.mc-fortify-pulse { animation: mc-pulse 0.4s ease; }
+.mc-warn { font-size: 9px; color: #ffaa00; }
 
 /* ── Fleet Manager ─────────────────────────────── */
 #fleet-window { width: 320px; top: 60px; left: 120px; }
@@ -1052,19 +1095,30 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   font-family: inherit; font-size: 11px; text-align: left;
 }
 .fleet-buy.affordable { border-color: #00e5ff; color: #00e5ff; }
+@keyframes buy-pulse-anim {
+  0%, 100% { box-shadow: none; }
+  50%       { box-shadow: 0 0 8px rgba(0,229,255,0.4); }
+}
+.fleet-buy-pulse { animation: buy-pulse-anim 1.5s ease-in-out infinite; }
 .fleet-buy:disabled   { opacity: 0.4; cursor: default; }
 .fleet-cost { float: right; }
 
-.fleet-pick { display: flex; gap: 4px; flex-wrap: wrap; }
-.fleet-type-btn {
-  font-size: 10px; padding: 3px 6px; background: #0a1a0a;
+.fleet-pick-list { display: flex; flex-direction: column; gap: 4px; }
+.fleet-pick-btn {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 8px; background: #0a1a0a;
   border: 1px solid #334433; color: #aaffaa; cursor: pointer;
+  text-align: left; font-family: inherit;
 }
-.fleet-type-btn:hover:not(:disabled) { border-color: #00e5ff; color: #00e5ff; }
-.fleet-type-btn:disabled { opacity: 0.4; cursor: default; }
+.fleet-pick-btn:hover:not(:disabled) { border-color: #00e5ff; color: #00e5ff; }
+.fleet-pick-btn:disabled { opacity: 0.4; cursor: default; }
+.fp-name { font-size: 11px; font-weight: bold; }
+.fp-purpose { font-size: 9px; color: #888; font-weight: normal; }
+.fleet-pick-btn:hover:not(:disabled) .fp-purpose { color: #aaa; }
 .fleet-cancel {
   font-size: 10px; padding: 3px 6px; background: #0a1a0a;
   border: 1px solid #443333; color: #ff4444; cursor: pointer;
+  font-family: inherit; margin-top: 2px;
 }
 
 .fleet-maxed { font-size: 10px; color: #667766; padding: 4px 0; text-align: center; }
@@ -1074,3 +1128,153 @@ td.jobs-reward { color: #00ff41; font-weight: bold; text-align: right; }
   font-size: 10px; color: #667766; padding-top: 4px;
   border-top: 1px solid #1a2a1a;
 }
+
+/* ── Activity Feed (Phase 3) ──────────────────── */
+#feed-window { width: 300px; top: 60px; left: 460px; }
+#feed-body {
+  padding: 6px 8px; height: 180px; overflow-y: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.feed-line {
+  font-size: 10px; color: #88cc88; line-height: 1.6;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.fleet-slot-empty { opacity: 0.35; }
+.fleet-slot-label { flex: 1; font-size: 10px; color: #445544; }
+.fleet-slot-cost  { font-size: 10px; color: #556655; }
+#fleet-counter    { color: #667766; font-size: 11px; }
+
+.fleet-tier     { font-size: 9px; color: #667766; padding: 0 4px; }
+.fleet-tier-max { font-size: 9px; color: #445544; padding: 0 4px; }
+.fleet-upgrade  {
+  font-size: 9px; padding: 1px 5px; border: 1px solid #334433;
+  background: #0a1a0a; color: #00e5ff; cursor: pointer; border-radius: 2px;
+}
+.fleet-upgrade:hover:not(:disabled) { border-color: #00e5ff; }
+.fleet-upgrade:disabled { opacity: 0.4; cursor: default; color: #667766; }
+
+/* ── Dual Monitor Frame (Phase 3) ─────────────────── */
+#dual-frame {
+  position: absolute;
+  top: 20px; left: 24px;
+  width: 1232px; height: 660px;
+  display: flex; flex-wrap: wrap;
+  justify-content: center; align-items: flex-start;
+  gap: 10px;
+}
+#monitor-left, #monitor-right {
+  width: 600px; height: 540px;
+  background: #1a1a1a;
+  border: 3px solid #444;
+  border-radius: 6px;
+  padding: 10px;
+}
+#desktop-left, #desktop-right {
+  position: relative;
+  width: 100%; height: 100%;
+  background: #050510;
+  overflow: hidden;
+}
+#dual-bar {
+  width: 1210px; height: 56px;
+  background: #0d0d12;
+  border: 2px solid #333;
+  border-radius: 4px;
+  margin-top: -4px;
+}
+
+/* ── Phase 3: windows fill their monitor ──────────── */
+#desktop-left .terminal-window,
+#desktop-right .terminal-window {
+  position: relative !important;
+  top: auto !important; left: auto !important;
+  width: 100% !important;
+  margin-bottom: 6px;
+}
+#desktop-left, #desktop-right { padding: 6px; }
+
+/* Fleet fills left monitor */
+#desktop-left #fleet-window { max-height: 100%; overflow-y: auto; }
+
+/* Wallet inline as top widget in left monitor */
+#desktop-left #wallet-window {
+  position: relative !important;
+  top: auto !important; right: auto !important; left: auto !important;
+  display: inline-block; vertical-align: top;
+  width: auto !important; height: auto !important;
+  margin-right: 8px; margin-bottom: 6px;
+}
+#desktop-left #wallet-amount { font-size: 14px; padding-top: 2px; }
+
+/* Right monitor: starts dark, wakes on first machine click */
+#desktop-right { background: #020205; transition: background 0.3s ease; }
+#desktop-right.monitor-wake {
+  animation: monitor-on 0.4s ease;
+}
+@keyframes monitor-on {
+  0%   { background: #020205; opacity: 0.3; }
+  50%  { background: #0a0a1a; opacity: 0.8; }
+  100% { background: #050510; opacity: 1; }
+}
+
+/* Feed fills right monitor */
+#desktop-right #feed-window { max-height: 100%; overflow-y: auto; }
+
+/* MEGACORP bar stretches inside dual-bar */
+#dual-bar #megacorp-panel {
+  position: relative !important;
+  top: auto !important; left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  border: none; border-radius: 0;
+  background: transparent;
+  padding: 2px 10px;
+}
+#dual-bar { display: flex; align-items: center; padding: 0 8px; }
+
+/* Taskbar inside dual-frame */
+#dual-frame #taskbar {
+  position: relative; bottom: auto;
+  width: 1210px; height: 24px;
+  margin-top: -2px;
+}
+
+/* ── Machine Detail Panel ─────────────────────────── */
+#detail-window .title-bar { cursor: default; }
+.det-purpose { font-size: 10px; color: #888; padding: 2px 4px 4px; }
+.det-mults { padding: 4px 0; }
+.det-mult-row {
+  display: flex; gap: 8px; padding: 2px 4px; font-size: 11px;
+  color: #667766; border-left: 2px solid transparent;
+}
+.det-mult-row.det-active { color: #fff; border-left-color: #00e5ff; background: #0a1a1a; }
+.det-mult-icon { width: 20px; }
+.det-mult-name { width: 60px; }
+.det-mult-val  { text-align: right; }
+.det-tasks { display: flex; gap: 4px; padding: 6px 0; }
+.det-task-btn {
+  font-size: 9px; padding: 2px 6px; border: 1px solid #334433;
+  background: #0a1a0a; cursor: pointer; border-radius: 2px;
+  font-family: inherit;
+}
+.det-task-btn:hover { border-color: #00e5ff; }
+.det-task-btn.det-task-sel { border-color: #00e5ff; color: #fff; background: #0a1a1a; }
+.det-upgrade { padding: 6px 0; }
+.det-upgrade-btn {
+  font-size: 10px; padding: 4px 8px; border: 1px solid #334433;
+  background: #0a1a0a; color: #667766; cursor: pointer;
+  font-family: inherit; width: 100%;
+}
+.det-upgrade-btn.affordable { border-color: #00e5ff; color: #00e5ff; }
+.det-upgrade-btn:disabled { opacity: 0.4; cursor: default; }
+.det-upgrade-preview { font-size: 9px; color: #667766; padding-top: 3px; }
+.det-new { color: #00ff88; }
+.det-maxed { font-size: 10px; color: #445544; }
+.det-output { font-size: 10px; color: #667766; padding: 4px 0; border-top: 1px solid #1a2a1a; }
+
+/* Fleet: selected row highlight */
+.fleet-selected { background: #0a1a1a; border-left: 2px solid #00e5ff; }
+.fleet-row { cursor: pointer; border-left: 2px solid transparent; }
+.fleet-task-label { font-size: 10px; padding: 2px 6px; }
