@@ -22,6 +22,7 @@ import { renderFleet } from './ui/dom-fleet.js';
 import { renderFeed } from './ui/dom-feed.js';
 import { renderDetail } from './ui/dom-detail.js';
 import { triggerEndgame } from './ui/dom-endgame.js';
+import { renderManualHack, checkBreachClose } from './ui/dom-manual-hack.js';
 
 const LOG_INTERVAL = 250;
 
@@ -44,10 +45,21 @@ export function updateV2(state, dt) {
   if (state.phase === 'phase3') {
     const wasBreach = state.phase3.megacorp.breached;
     updatePhase3(state, dt);
+
+    // Manual hack: update flash + cooldown
+    if (state.phase3.manualHacking) {
+      if (state.flash) {
+        state.flash.timer -= dt;
+        if (state.flash.timer <= 0) state.flash = null;
+      }
+      if (state.cooldown > 0) state.cooldown = Math.max(0, state.cooldown - dt);
+    }
+
     if (!wasBreach && state.phase3.megacorp.breached) {
+      checkBreachClose(state);
       triggerEndgame(state);
     }
-    return; // phase3 ha la sua logica, non eseguire quella fase 1-2
+    return;
   }
 
   // Cryptominer runs in any phase — window must be open
@@ -118,6 +130,7 @@ export function renderV2(state) {
     if (state.windows.fleet === 'open') renderFleet(state);
     if (state.windows.detail === 'open') renderDetail(state);
     if (state.windows.feed === 'open') renderFeed(state);
+    renderManualHack(state);
   }
 
   // Desktop phase

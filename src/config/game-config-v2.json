@@ -79,6 +79,7 @@
     "launderReduction": 0.55,
     "megacorp": { "hp": 3000, "fortify": 50 },
     "tierCosts": { "v2": 90000, "v3": 210000 },
+    "manualHackDmg": 200,
     "startingMoney": 45000,
     "tickMs": 1000
   }

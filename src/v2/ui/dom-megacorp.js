@@ -24,6 +24,7 @@ export function initMegacorpDom() {
       <span class="mc-label">🏢 MEGACORP</span>
       <div class="mc-bar-wrap"><div id="mc-fill"></div></div>
       <span id="mc-pct" class="mc-pct">0%</span>
+      <button id="mc-manual-hack" class="mc-hack-btn" title="Open Zero-Day terminal — manual damage to MEGACORP">⚡ HACK</button>
     </div>
     <div class="mc-row2">
       <span id="mc-info" class="mc-info"></span>

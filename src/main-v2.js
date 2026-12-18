@@ -24,6 +24,7 @@ import { initFleetDom } from './v2/ui/dom-fleet.js';
 import { initMegacorpDom } from './v2/ui/dom-megacorp.js';
 import { initFeedDom } from './v2/ui/dom-feed.js';
 import { initDetailDom } from './v2/ui/dom-detail.js';
+import { initManualHackDom } from './v2/ui/dom-manual-hack.js';
 
 // Hide canvas and loader, show DOM root
 const canvas = document.getElementById('game');
@@ -69,6 +70,7 @@ initEndgameDom();
 initFleetDom(state);
 initDetailDom(state);
 initMegacorpDom();
+initManualHackDom(state);
 initFeedDom();
 initDragDom(state);
 initInputV2(state);

@@ -3,14 +3,11 @@
  * Job system: sequence length and reward come from current job.
  */
 import { RHYTHM_SYMBOLS, KEY_MAP } from './state.js';
-import { pickRandomJob, rollReward } from './jobs.js';
-import { logHack } from './data/run-log.js';
+import { applyWrongInput } from './hack-log.js';
+import { applyManualHack } from './phase3-manual.js';
+import { applyHackReward } from './rhythm-hit.js';
 import {
-  applyWrongInput, pickHackOp, addExploitLines,
-  addEarningsLine, pushTickerNews,
-} from './hack-log.js';
-import {
-  ACTIVE_SYMBOLS, VPN_BONUS,
+  ACTIVE_SYMBOLS,
   getDecoderDisabled, getComboMultiplier,
 } from './data/rhythm-data.js';
 
@@ -38,10 +35,22 @@ function buildSequence(count, startPrev, pool) {
 
 /**
  * Spawn a new sequence of symbols for the current hack.
- * Decoder reduces the active symbol pool permanently per level.
  * @param {object} state
  */
 export function spawnSequence(state) {
+  // Phase 3: full symbol pool, no decoder, no botnet
+  if (state.phase === 'phase3') {
+    const symbols = state.job ? state.job.type.symbols : 4;
+    const seq = buildSequence(symbols, state.currentSymbol, RHYTHM_SYMBOLS);
+    state.fullSequence = seq;
+    state.sequence = seq;
+    state.seqIndex = 0;
+    state.currentSymbol = seq[0];
+    state.autoComplete = false;
+    state.decoderDimmed = [];
+    return;
+  }
+
   const decoder = state.upgrades ? state.upgrades.decoder : 0;
   const botnetOwned = state.upgrades ? state.upgrades.botnet > 0 : false;
   const botnetActive = botnetOwned && state.windows && state.windows.botnet !== 'closed';
@@ -72,7 +81,7 @@ export function spawnSymbol(state) {
 }
 
 /**
- * Update auto-complete animation (botnet). Call from game loop during hacking.
+ * Update auto-complete animation (botnet).
  * @param {object} state
  * @param {number} dt
  */
@@ -94,12 +103,7 @@ export function updateAutoComplete(state, dt) {
   }
 }
 
-/**
- * Check if a key press matches the current symbol.
- * @param {object} state
- * @param {string} key - e.key from KeyboardEvent
- * @returns {boolean}
- */
+/** Check if a key press matches the current symbol. */
 export function checkKey(state, key) {
   if (!state.currentSymbol || state.cooldown > 0) return false;
   const entry = KEY_MAP.find((k) => k.symbol === state.currentSymbol);
@@ -111,12 +115,7 @@ export function checkKey(state, key) {
   return true;
 }
 
-/**
- * Check if a button click matches the current symbol.
- * @param {object} state
- * @param {number} btnIndex - index in KEY_MAP
- * @returns {boolean}
- */
+/** Check if a button click matches the current symbol. */
 export function checkButton(state, btnIndex) {
   if (!state.currentSymbol || state.cooldown > 0) return false;
   const entry = KEY_MAP[btnIndex];
@@ -139,33 +138,12 @@ function applyCorrectStep(state) {
   }
 }
 
-/** Apply a completed hack: job-based reward + flash + log + next job. */
+/** Route completed hack to phase-appropriate handler. */
 function applyHit(state) {
-  const baseReward = state.job ? rollReward(state.job.type) : 50;
-  const vpnLevel = state.upgrades ? state.upgrades.vpn : 0;
-  const pipelineLevel = state.upgrades ? state.upgrades.pipeline : 0;
-  const combo = getComboMultiplier(state.dayHits, pipelineLevel);
-  const reward = Math.round(baseReward * VPN_BONUS[vpnLevel] * combo);
-  const isBot = !!(state.upgrades && state.upgrades.botnet > 0
-    && state.windows && state.windows.botnet !== 'closed');
-  state.money += reward;
-  state.dayMoney += reward;
-  state.dayHits += 1;
-  state.flash = { type: 'correct', timer: 300, reward, combo };
-  if (isBot) {
-    state.botnetJobCount = (state.botnetJobCount || 0) + 1;
-    state.botnetIncome = (state.botnetIncome || 0) + reward;
-  }
-
-  pickHackOp(state);
-  addExploitLines(state);
-  addEarningsLine(state, reward, combo);
-  pushTickerNews(state);
-  if (state.job) logHack(state.day, state.job.type, state.job.name, true, reward, isBot);
-
-  const prevId = state.job ? state.job.type.id : null;
-  if (state.jobPool) {
-    state.job = pickRandomJob(state.jobPool, prevId);
+  if (state.phase === 'phase3') {
+    applyManualHack(state);
+  } else {
+    applyHackReward(state);
   }
   spawnSequence(state);
 }

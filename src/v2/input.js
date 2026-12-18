@@ -5,11 +5,13 @@
 import { initAudio, playBootSequence } from '../audio.js';
 import { triggerBotnetSplash } from './ui/dom-botnet.js';
 import { checkKey, checkButton } from './rhythm.js';
-import { startHack, endHack } from './day.js';
+import { startHack } from './day.js';
 import { toggleAdminDom } from './ui/dom-admin.js';
 import { resetLogCounts } from './ui/dom-logs.js';
 import { hideSplash } from './ui/dom-splash.js';
 import { bringToFront } from './ui/dom-windows.js';
+import { handleManualHackKey } from './ui/dom-manual-hack.js';
+import { initWindowButtons } from './input-windows.js';
 
 /**
  * Wire up all DOM event listeners.
@@ -35,33 +37,33 @@ export function initInputV2(state) {
   // Splash dismiss: click or Enter inits audio + boot sound
   document.getElementById('splash-overlay').addEventListener('click', () => dismissSplash(state));
 
-  // Desktop icon: hack
+  // Desktop icons
+  initDesktopIcons(state);
+
+  // Window close/minimize buttons
+  initWindowButtons(state);
+}
+
+/** Wire desktop icon click handlers. */
+function initDesktopIcons(state) {
   document.getElementById('icon-hack').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     resetLogCounts();
     startHack(state);
   });
-
-  // Desktop icon: activity log (reopen)
   document.getElementById('icon-activity').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     state.windows.activityLog = 'open';
     state.activityClosedByUser = false;
   });
-
-  // Desktop icon: shop (toggle open/closed)
   document.getElementById('icon-shop').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     state.windows.shop = state.windows.shop === 'open' ? 'closed' : 'open';
   });
-
-  // Desktop icon: jobs (toggle open/closed)
   document.getElementById('icon-jobs').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     state.windows.jobs = state.windows.jobs === 'open' ? 'closed' : 'open';
   });
-
-  // Desktop icon: miner (open window and start mining)
   document.getElementById('icon-miner').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     if (state.windows.miner === 'closed') {
@@ -69,8 +71,6 @@ export function initInputV2(state) {
     }
     state.windows.miner = state.windows.miner === 'open' ? 'minimized' : 'open';
   });
-
-  // Desktop icon: botnet (open window and start passive hacks, splash on first open)
   document.getElementById('icon-botnet').addEventListener('click', () => {
     if (state.phase !== 'desktop') return;
     if (state.windows.botnet !== 'open') {
@@ -80,47 +80,10 @@ export function initInputV2(state) {
       state.windows.botnet = 'minimized';
     }
   });
-
-  // Window close buttons (X) — fully close
-  document.querySelectorAll('.win-close').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const win = btn.dataset.win;
-      if (win === 'hackSession' && state.phase === 'hacking') {
-        endHack(state);
-      } else if (win === 'activityLog') {
-        state.windows.activityLog = 'closed';
-        state.activityClosedByUser = true;
-      } else if (win === 'shop') {
-        state.windows.shop = 'closed';
-      } else if (win === 'miner') {
-        state.windows.miner = 'closed';
-        state.minerLog = [];
-      } else if (win === 'jobs') {
-        state.windows.jobs = 'closed';
-      } else if (win === 'botnet') {
-        state.windows.botnet = 'closed';
-      } else if (state.windows[win] != null) {
-        state.windows[win] = 'closed';
-      }
-    });
-  });
-
-  // Window minimize buttons (—) — minimize (hide but keep state)
-  document.querySelectorAll('.win-minimize').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const win = btn.dataset.win;
-      if (state.windows[win] === 'open') {
-        state.windows[win] = 'minimized';
-      }
-    });
-  });
 }
 
 /**
  * Dismiss splash screen: init audio + transition to desktop.
- * Extracted to module scope so both click and keyboard can call it.
  * @param {object} state
  */
 function dismissSplash(state) {
@@ -143,7 +106,6 @@ export function handleKeydownV2(state, e) {
     return;
   }
 
-  // Splash: Enter or Space dismisses
   if (state.phase === 'splash') {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -158,6 +120,12 @@ export function handleKeydownV2(state, e) {
       e.preventDefault();
       checkKey(state, e.key);
     }
+    return;
+  }
+
+  // Phase 3: manual hack (arrow keys)
+  if (state.phase === 'phase3') {
+    handleManualHackKey(state, e);
     return;
   }
 }

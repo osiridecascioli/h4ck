@@ -398,9 +398,28 @@ Le due finestre fleet/detail sono **evidentemente collegate** — click su macch
 - Rimossi Settings e Trash dal desktop (vuoti, overkill per ora). Da rimettere quando ci sarà contenuto (audio toggle, fullscreen, ecc.)
 - Calendario: nascosto in fase 3 (il giorno non è l'unità di gameplay, il focus è la MEGACORP bar). Futuro: spostare il widget calendario nella taskbar stile orologio Windows (angolo basso destra, sempre visibile, conta in giorni). Fasi 1-2: giorno corrente. Fase 3: nascosto o solo contatore.
 
+### Hack manuale in fase 3 — "Zero-Day" (2026-12-18)
+
+> 🔲 Da implementare.
+
+**Problema**: dopo aver comprato tutto (fleet + upgrade), il giocatore non ha niente da fare. L'idle tail è inevitabile con un numero fisso di acquisti.
+
+**Soluzione**: il rhythm-hack della fase 1-2 riusato in fase 3. La fleet hacka in automatico (passivo), il giocatore PUÒ aprire un terminale e fare danno manuale (attivo). Ogni sequenza completata = danno diretto alla MEGACORP. Gratis, infinito, sempre disponibile.
+
+- Chi gioca attivamente breccia più veloce. Chi sta fermo aspetta la fleet.
+- Nessuna complessità nuova: stessa meccanica fase 1-2, reward = danno invece di soldi
+- Tematicamente: la fleet fa il lavoro di routine, tu esegui gli zero-day a mano
+- manualHackDmg: ~200 per sequenza (un giocatore veloce ≈ un brute_node v3)
+- Niente combo, niente timer, niente costo — il minigame è sempre aperto
+
+**Scartate**:
+- Boost consumabili a pagamento ($80k per danno istantaneo) — aggiunge economia, non engagement
+- DDoS/Overclock temporanei — complessità senza beneficio
+- Eventi MEGACORP dinamici — il giocatore reagisce, non agisce (già scartato prima)
+
 ### Espansione gameplay fase 3 (2026-12-18)
 
-> ✅ Implementato.
+> ✅ Implementato (tier upgrade).
 
 **Problema**: 7 click totali nella fase 3 (4 acquisti + 3 cambi task). Troppo idle.
 

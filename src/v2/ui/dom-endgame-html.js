@@ -6,7 +6,7 @@ import { getElapsed, getStats, getPurchases } from '../data/run-log.js';
 import { formatTime } from '../data/format-time.js';
 import { TIER_LABELS, TYPE_META } from '../data/fleet-meta.js';
 import { UPGRADES } from '../data/upgrades.js';
-import { GAME_VERSION } from '../../version.js';
+import { VERSION as GAME_VERSION } from '../../version.js';
 
 export const FORM_URL = 'https://forms.gle/PLACEHOLDER';
 
@@ -38,7 +38,8 @@ export function buildHTML(state) {
     <pre class="eg-fleet">${fleetText(p3.machines)}</pre>
     <div class="eg-spacer"></div>
     <div class="eg-stat">MEGACORP Defenses: <span>${fmt(mc.hp)}</span></div>
-    <div class="eg-stat">Total Damage:      <span>${fmt(mc.damage)}</span></div>
+    <div class="eg-stat">Total Damage:      <span>${fmt(mc.damage)}</span></div>${p3.manualHacks > 0 ? `
+    <div class="eg-stat">Zero-Day Hacks:    <span>${p3.manualHacks}⚡ (${fmt(p3.manualHackDmgTotal)} dmg)</span></div>` : ''}
     <div class="eg-ver">H4CK ${GAME_VERSION}</div>
     <div class="eg-border">═══════════════════════════════════</div>
     <div class="eg-buttons">
@@ -64,7 +65,8 @@ export function buildCopyText(state) {
     + `Time: ${time} | Days: ${state.day}\n`
     + `Hacks: ${stats.hackManual}✓ + ${stats.hackBot}🤖 | Earned: $${fmt(totalEarned)}\n`
     + `Fleet: ${fleet}\n`
-    + `Defenses: ${fmt(mc.hp)} | Damage: ${fmt(mc.damage)}\n`
+    + `Defenses: ${fmt(mc.hp)} | Damage: ${fmt(mc.damage)}`
+    + (p3.manualHacks > 0 ? ` | Zero-Day: ${p3.manualHacks}⚡` : '') + '\n'
     + `Feedback: ${FORM_URL}`;
 }
 

@@ -156,6 +156,9 @@ export function createStateV2() {
       feed: [],           // Activity feed lines (capped, newest last)
       feedTick: 0,        // Counter for round-robin machine selection
       selectedSlot: -1,   // -1 = no selection (right monitor off), >= 0 = active
+      manualHacking: false, // true when manual hack terminal is open
+      manualHacks: 0,       // completed sequences counter
+      manualHackDmgTotal: 0, // total damage dealt manually
     },
   };
 }
